@@ -95,3 +95,5 @@ select { max-width: 100%; }
 .hint { color: var(--muted); font-size: 13px; }
 .footer-hint { text-align: center; }
 button:disabled { opacity: .45; cursor: default; border-color: var(--panel-edge); }
+.amp-switches { display: flex; gap: 16px; }
+.latency-info.warn { color: #e7d24a; }

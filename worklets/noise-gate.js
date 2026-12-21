@@ -14,8 +14,8 @@ class NoiseGateProcessor extends AudioWorkletProcessor {
     this.envAttack = coef(0.0005);
     this.envRelease = coef(0.03);
     this.gainOpen = coef(0.001);
-    this.gainClose = coef(0.06);
-    this.holdSamples = Math.round(0.04 * sampleRate);
+    this.gainClose = coef(0.12);
+    this.holdSamples = Math.round(0.08 * sampleRate);
     this.env = 0;
     this.gain = 1;
     this.hold = 0;

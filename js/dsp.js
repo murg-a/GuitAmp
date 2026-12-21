@@ -4,22 +4,34 @@
 export const dbToGain = (db) => Math.pow(10, db / 20);
 
 /**
- * Curva di saturazione per WaveShaperNode.
- * k = quantità di guadagno nello stadio, bias = asimmetria (armoniche pari, "valvolare").
- * Il risultato è normalizzato in [-1, 1] e privo di offset a x = 0.
+ * Curva di saturazione per WaveShaperNode: y = tanh(k·x + asym) − tanh(asym).
+ * k = guadagno dello stadio, asym = asimmetria (armoniche pari, "valvolare").
+ * L'asimmetria è applicata DOPO il guadagno: così la pendenza attorno a zero resta
+ * k·sech²(asym) anche con gain alto, e i segnali deboli (code delle note) passano.
+ * (Con l'offset applicato all'ingresso, k·bias saturava già a riposo: suono
+ * sputacchiante, crepitii e volume bassissimo sui canali distorti.)
+ * Il risultato è normalizzato in [-1, 1] e vale 0 per x = 0.
  */
-export function makeDriveCurve(k, bias = 0, size = 4096) {
+export function makeDriveCurve(k, asym = 0, size = 8192) {
   const curve = new Float32Array(size);
-  const offset = Math.tanh(k * bias);
+  const offset = Math.tanh(asym);
   let max = 0;
   for (let i = 0; i < size; i++) {
     const x = (i * 2) / (size - 1) - 1;
-    const y = Math.tanh(k * (x + bias)) - offset;
+    const y = Math.tanh(k * x + asym) - offset;
     curve[i] = y;
     if (Math.abs(y) > max) max = Math.abs(y);
   }
   if (max > 0) for (let i = 0; i < size; i++) curve[i] /= max;
   return curve;
+}
+
+/** Guadagno per piccoli segnali della curva (pendenza attorno a zero), dopo la normalizzazione. */
+export function curveSmallSignalGain(curve) {
+  const mid = (curve.length - 1) / 2;
+  const i0 = Math.floor(mid) - 2;
+  const i1 = Math.ceil(mid) + 2;
+  return (curve[i1] - curve[i0]) / (((i1 - i0) * 2) / (curve.length - 1));
 }
 
 // --- Biquad (RBJ Audio EQ Cookbook) usato per costruire le IR offline ---
@@ -121,7 +133,7 @@ export function makeCabinetIR(model, sampleRate, length = 2048) {
   ir[0] = 1;
   for (const [delay, gain] of spec.reflections) {
     const idx = Math.round(delay * sampleRate);
-    if (idx < length) ir[idx] += gain;
+    if (idx < length) ir[idx] += gain * 0.4; // riflessioni leggere: niente effetto "scatola"
   }
   // Un filo di "rumore di cono" smorzato rende la risposta meno sterile.
   const rand = rng(1234);

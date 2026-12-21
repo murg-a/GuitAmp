@@ -11,33 +11,40 @@ export const CHANNELS = {
   clean: {
     label: 'Clean',
     preHpf: 60, preMid: 0,
-    stage1: (drive) => ({ k: 0.6 + drive * 0.35, bias: 0.05 }),
-    stage2: { k: 0.8, bias: 0 },
+    stage1: (drive) => ({ k: 0.2 + drive * 0.25, asym: 0.03 }),
+    stage2: { k: 0.3, asym: 0 }, // quasi lineare: tanto headroom
     interLpf: 9000,
     levelDb: 0,
   },
   crunch: {
     label: 'Crunch',
     preHpf: 90, preMid: 3,
-    stage1: (drive) => ({ k: 1.5 + drive * 2.5, bias: 0.15 }),
-    stage2: { k: 2.5, bias: 0.1 },
+    stage1: (drive) => ({ k: 1.5 + drive * 2.5, asym: 0.3 }),
+    stage2: { k: 2, asym: 0.2 },
     interLpf: 7000,
-    levelDb: -3,
+    levelDb: -10,
   },
   lead: {
     label: 'Lead',
     preHpf: 140, preMid: 6,
-    stage1: (drive) => ({ k: 4 + drive * 14, bias: 0.2 }),
-    stage2: { k: 4, bias: 0.15 },
+    stage1: (drive) => ({ k: 3 + drive * 12, asym: 0.4 }),
+    stage2: { k: 3, asym: 0.25 },
     interLpf: 6000,
-    levelDb: 0,
+    levelDb: -13,
   },
 };
 
+export const LATENCY_HINTS = {
+  min: 0, // il minimo che il sistema concede
+  interactive: 'interactive',
+  safe: 'balanced', // buffer più grande: niente crepitii, un po' più di ritardo
+};
+
 export const DEFAULT_PARAMS = {
-  inputChannel: 'in1', // in1 | in2 | mix
+  inputChannel: 'auto', // auto | in1 | in2
+  bypass: false, // ascolta il segnale diretto, senza ampli né effetti
   gateOn: true,
-  gateThreshold: -60, // dB
+  gateThreshold: -72, // dB
   inputGain: 0, // dB
   channel: 'crunch',
   drive: 5, // 0-10
@@ -55,8 +62,8 @@ export const DEFAULT_PARAMS = {
 };
 
 const toneDb = (v) => (v - 5) * 2.4; // 0..10 -> -12..+12 dB
-// Master: 0..10, con 10 dB di margine così i preset non colpiscono il limiter.
-const masterGain = (v) => (v <= 0 ? 0 : dbToGain((v - 7) * 4 - 10));
+// Master: 0..10 (7 = -4 dB). Il soft clipper finale tiene comunque i picchi sotto 0 dBFS.
+const masterGain = (v) => (v <= 0 ? 0 : dbToGain((v - 7) * 4 - 4));
 
 export async function listDevices() {
   const devices = await navigator.mediaDevices.enumerateDevices();
@@ -86,18 +93,6 @@ export class AmpEngine {
 
   async start({ inputId, outputId, latency = 'interactive' } = {}) {
     await this.stop();
-    const ctx = new AudioContext({ latencyHint: latency === 'min' ? 0 : 'interactive' });
-    this.ctx = ctx;
-
-    if (outputId && canSelectOutput()) {
-      try {
-        await ctx.setSinkId(outputId === 'default' ? '' : outputId);
-      } catch (err) {
-        console.warn('Impossibile selezionare l\'uscita audio:', err);
-      }
-    }
-
-    await ctx.audioWorklet.addModule(new URL('../worklets/noise-gate.js', import.meta.url));
 
     // Niente elaborazioni "da videochiamata": rovinerebbero il segnale della chitarra
     // e aggiungerebbero latenza.
@@ -108,19 +103,40 @@ export class AmpEngine {
         noiseSuppression: false,
         autoGainControl: false,
         channelCount: { ideal: 2 },
-        latency: { ideal: 0 },
       },
       video: false,
     });
+
+    // Il contesto audio lavora alla stessa frequenza della scheda: se le due frequenze
+    // sono diverse il browser deve ricampionare l'ingresso, e su Mac questo produce crepitii.
+    const track = this.stream.getAudioTracks()[0];
+    const inputRate = track && track.getSettings().sampleRate;
+    const options = { latencyHint: LATENCY_HINTS[latency] ?? 'interactive' };
+    if (inputRate) options.sampleRate = inputRate;
+    const sinkId = outputId && outputId !== 'default' && canSelectOutput() ? outputId : '';
+    let ctx;
+    try {
+      // Uscita scelta già alla creazione: evita di cambiare dispositivo "al volo".
+      ctx = new AudioContext(sinkId ? { ...options, sinkId } : options);
+    } catch (err) {
+      console.warn('Opzioni AudioContext non supportate, uso i valori predefiniti:', err);
+      ctx = new AudioContext({ latencyHint: options.latencyHint });
+      if (sinkId) await ctx.setSinkId(sinkId).catch((e) => console.warn(e));
+    }
+    this.ctx = ctx;
+
+    await ctx.audioWorklet.addModule(new URL('../worklets/noise-gate.js', import.meta.url));
 
     this._build();
     this.applyAll();
     if (this.customIR && this.params.cabModel === 'custom') this.n.cab.buffer = this.customIR;
     await ctx.resume();
+    this._autoTimer = setInterval(() => this._autoSelectChannel(), 200);
   }
 
   async stop() {
     clearTimeout(this._reverbTimer);
+    clearInterval(this._autoTimer);
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     this.stream = null;
     if (this.ctx && this.ctx.state !== 'closed') await this.ctx.close();
@@ -143,6 +159,10 @@ export class AmpEngine {
     n.source.connect(n.splitter);
     n.splitter.connect(n.sel1, 0);
     n.splitter.connect(n.sel2, 1);
+    n.meter1 = new AnalyserNode(ctx, { fftSize: 1024 });
+    n.meter2 = new AnalyserNode(ctx, { fftSize: 1024 });
+    n.splitter.connect(n.meter1, 0);
+    n.splitter.connect(n.meter2, 1);
     n.sel1.connect(n.mono);
     n.sel2.connect(n.mono);
 
@@ -195,12 +215,19 @@ export class AmpEngine {
     n.delaySum.connect(n.out);
     chain(n.delaySum, n.reverb, n.reverbWet, n.out);
 
-    // Limiter di sicurezza per proteggere orecchie e cuffie
-    n.limiter = new DynamicsCompressorNode(ctx, {
-      threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.1,
-    });
+    // Bypass: segnale diretto dalla scheda, utile per confrontare.
+    n.ampOut = gain(1);
+    n.bypass = gain(0);
+    n.out.connect(n.ampOut);
+    n.mono.connect(n.bypass);
+
+    // Protezione finale senza latenza (il DynamicsCompressor aggiunge ~6 ms di lookahead):
+    // lineare fino a -3 dBFS, poi arrotonda dolcemente i picchi.
+    n.safety = new WaveShaperNode(ctx, { curve: makeSafetyCurve(), oversample: '2x' });
     n.outMeter = new AnalyserNode(ctx, { fftSize: 1024 });
-    chain(n.out, n.limiter, n.outMeter, ctx.destination);
+    n.ampOut.connect(n.safety);
+    n.bypass.connect(n.safety);
+    chain(n.safety, n.outMeter, ctx.destination);
 
     this.n = n;
   }
@@ -215,11 +242,15 @@ export class AmpEngine {
 
     switch (name) {
       case 'inputChannel': {
-        const [a, b] = { in1: [1, 0], in2: [0, 1], mix: [0.5, 0.5] }[value] || [1, 0];
-        smooth(n.sel1.gain, a);
-        smooth(n.sel2.gain, b);
+        const ch = value === 'auto' ? this.autoChannel || 'in1' : value;
+        smooth(n.sel1.gain, ch === 'in2' ? 0 : 1);
+        smooth(n.sel2.gain, ch === 'in2' ? 1 : 0);
         break;
       }
+      case 'bypass':
+        smooth(n.ampOut.gain, value ? 0 : 1);
+        smooth(n.bypass.gain, value ? 1 : 0);
+        break;
       case 'gateOn':
         n.gate.parameters.get('enabled').setValueAtTime(value ? 1 : 0, t);
         break;
@@ -235,7 +266,7 @@ export class AmpEngine {
         smooth(n.preMid.gain, ch.preMid);
         smooth(n.interLpf.frequency, ch.interLpf);
         smooth(n.level.gain, dbToGain(ch.levelDb));
-        n.shaper2.curve = makeDriveCurve(ch.stage2.k, ch.stage2.bias);
+        n.shaper2.curve = makeDriveCurve(ch.stage2.k, ch.stage2.asym);
         this._updateDrive();
         break;
       }
@@ -265,7 +296,7 @@ export class AmpEngine {
         smooth(n.delayFb.gain, Math.min(value, 95) / 100);
         break;
       case 'reverbOn': case 'reverbMix':
-        smooth(n.reverbWet.gain, this.params.reverbOn ? (this.params.reverbMix / 100) * 1.5 : 0);
+        smooth(n.reverbWet.gain, this.params.reverbOn ? this.params.reverbMix / 100 : 0);
         break;
       case 'reverbDecay':
         clearTimeout(this._reverbTimer);
@@ -301,8 +332,8 @@ export class AmpEngine {
 
   _updateDrive() {
     const ch = CHANNELS[this.params.channel] || CHANNELS.crunch;
-    const { k, bias } = ch.stage1(this.params.drive);
-    this.n.shaper1.curve = makeDriveCurve(k, bias);
+    const { k, asym } = ch.stage1(this.params.drive);
+    this.n.shaper1.curve = makeDriveCurve(k, asym);
   }
 
   _updateCab() {
@@ -334,6 +365,24 @@ export class AmpEngine {
     return { input: peakDb(this.n.inMeter), output: peakDb(this.n.outMeter) };
   }
 
+  /**
+   * In modalità "auto" usa l'ingresso su cui arriva la chitarra. Serve per esempio
+   * con la Scarlett Solo, dove la chitarra (INST) è sull'ingresso 2.
+   */
+  _autoSelectChannel() {
+    if (!this.n || this.params.inputChannel !== 'auto') return;
+    const a = peakDb(this.n.meter1);
+    const b = peakDb(this.n.meter2);
+    let pick = this.autoChannel || 'in1';
+    if (a > -50 && a > b + 10) pick = 'in1';
+    else if (b > -50 && b > a + 10) pick = 'in2';
+    if (pick !== this.autoChannel) {
+      this.autoChannel = pick;
+      this.set('inputChannel', 'auto');
+      if (this.onAutoChannel) this.onAutoChannel(pick);
+    }
+  }
+
   info() {
     if (!this.ctx) return null;
     const track = this.stream && this.stream.getAudioTracks()[0];
@@ -346,6 +395,18 @@ export class AmpEngine {
       inputChannels: settings.channelCount || 1,
     };
   }
+}
+
+function makeSafetyCurve(size = 2048) {
+  const knee = dbToGain(-3);
+  const curve = new Float32Array(size);
+  for (let i = 0; i < size; i++) {
+    const x = ((i * 2) / (size - 1) - 1) * 2; // copre fino a +6 dBFS
+    const ax = Math.abs(x);
+    const y = ax <= knee ? ax : knee + (1 - knee) * Math.tanh((ax - knee) / (1 - knee));
+    curve[i] = Math.sign(x) * y;
+  }
+  return curve;
 }
 
 function chain(...nodes) {

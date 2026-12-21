@@ -34,7 +34,7 @@ const fmt1 = (v) => v.toFixed(1);
 const knobs = {};
 const KNOBS = [
   ['ampKnobs', 'gateThreshold', { label: 'Gate', min: -100, max: -20, step: 1, format: (v) => `${v} dB` }],
-  ['ampKnobs', 'inputGain', { label: 'Input', min: -12, max: 12, step: 0.5, defaultValue: 0, format: (v) => `${v > 0 ? '+' : ''}${v} dB` }],
+  ['ampKnobs', 'inputGain', { label: 'Input', min: -12, max: 24, step: 0.5, defaultValue: 0, format: (v) => `${v > 0 ? '+' : ''}${v} dB` }],
   ['ampKnobs', 'drive', { label: 'Gain', format: fmt1 }],
   ['ampKnobs', 'bass', { label: 'Bass', format: fmt1 }],
   ['ampKnobs', 'mid', { label: 'Middle', format: fmt1 }],
@@ -57,7 +57,7 @@ for (const [container, name, opts] of KNOBS) {
 }
 
 // ---------- Interruttori, canali e cassa ----------
-const TOGGLES = ['gateOn', 'cabOn', 'delayOn', 'reverbOn'];
+const TOGGLES = ['gateOn', 'bypass', 'cabOn', 'delayOn', 'reverbOn'];
 for (const name of TOGGLES) $(name).addEventListener('change', (e) => setParam(name, e.target.checked));
 
 document.querySelectorAll('[data-channel]').forEach((btn) => {
@@ -101,6 +101,7 @@ $('irFile').addEventListener('change', async (e) => {
 function syncUI() {
   for (const [name, knob] of Object.entries(knobs)) knob.setValue(engine.params[name], false);
   for (const name of TOGGLES) $(name).checked = !!engine.params[name];
+  if (!['auto', 'in1', 'in2'].includes(engine.params.inputChannel)) engine.params.inputChannel = 'auto';
   $('inputChannel').value = engine.params.inputChannel;
   $('cabModel').value = engine.params.cabModel === 'custom' && !engine.customIR ? '4x12' : engine.params.cabModel;
   if (engine.params.cabModel === 'custom' && !engine.customIR) engine.params.cabModel = '4x12';
@@ -140,7 +141,7 @@ $('preset').addEventListener('change', (e) => {
 $('savePreset').addEventListener('click', () => {
   const name = prompt('Nome del preset:');
   if (!name) return;
-  const { inputChannel, ...sound } = engine.params; // il canale d'ingresso non fa parte del suono
+  const { inputChannel, bypass, ...sound } = engine.params; // non fanno parte del suono
   saveUserPreset(name.trim(), sound);
   renderPresets(`u:${name.trim()}`);
 });
@@ -252,8 +253,11 @@ $('power').addEventListener('click', async () => {
 
 // ---------- VU meter ----------
 const clipHold = { in: 0, out: 0 };
+let inputPeak = -Infinity;
+let inputPeakAt = 0;
 function drawMeters() {
   const { input, output } = engine.levels();
+  updateInputHint(input);
   const pct = (db) => Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
   $('meterIn').style.width = `${pct(input)}%`;
   $('meterOut').style.width = `${pct(output)}%`;
@@ -264,6 +268,31 @@ function drawMeters() {
   $('clipOut').classList.toggle('on', now < clipHold.out);
   requestAnimationFrame(drawMeters);
 }
+
+// Suggerimento sul livello d'ingresso: tiene il picco degli ultimi 3 secondi.
+function updateInputHint(db) {
+  const now = performance.now();
+  if (db > inputPeak || now - inputPeakAt > 3000) {
+    inputPeak = db;
+    inputPeakAt = now;
+  }
+  const el = $('inputHint');
+  if (!engine.running || inputPeak < -80) {
+    el.textContent = engine.running ? 'Nessun segnale: controlla cavo, tasto INST e canale d\'ingresso.' : '';
+    el.classList.toggle('warn', engine.running);
+    return;
+  }
+  const peak = `picco ingresso ${inputPeak.toFixed(0)} dBFS`;
+  let msg = `${peak} · livello ok`;
+  if (inputPeak < -30) msg = `${peak} · segnale debole: alza il gain sulla Focusrite`;
+  else if (inputPeak > -3) msg = `${peak} · troppo forte: abbassa il gain sulla Focusrite`;
+  el.textContent = msg;
+  el.classList.toggle('warn', inputPeak < -30 || inputPeak > -3);
+}
+
+engine.onAutoChannel = (ch) => {
+  $('inputChannel').options[0].textContent = `Automatico (Input ${ch === 'in2' ? 2 : 1})`;
+};
 
 // ---------- Init ----------
 $('latency').value = devicePrefs.latency;
