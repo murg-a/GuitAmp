@@ -1,6 +1,7 @@
 import { AmpEngine, DEFAULT_PARAMS, listDevices, canSelectOutput } from './amp.js';
 import { Knob } from './knob.js';
 import { AMPS, CAB_IRS } from './library.js';
+import { PEDALS, PEDAL_IDS, PEDAL_DEFAULTS, pedalParam } from './pedals.js';
 import {
   FACTORY_PRESETS, loadUserPresets, saveUserPreset, deleteUserPreset,
 } from './presets.js';
@@ -30,6 +31,10 @@ function migrate(p) {
   }
   if (String(out.cabModel).startsWith('ir:') && !CAB_IRS.some((c) => `ir:${c.id}` === out.cabModel)) {
     out.cabModel = `ir:${(AMPS.find((a) => a.nam === out.namModel) || AMPS[1]).ir}`;
+  }
+  if (!Array.isArray(out.pedalOrder) || out.pedalOrder.length !== PEDAL_IDS.length
+    || !PEDAL_IDS.every((id) => out.pedalOrder.includes(id))) {
+    out.pedalOrder = [...PEDAL_IDS];
   }
   return out;
 }
@@ -81,6 +86,64 @@ for (const [container, name, opts] of KNOBS) {
     value: engine.params[name],
     onChange: (v) => setParam(name, v),
   });
+}
+
+// ---------- Pedaliera ----------
+const pedalEls = {};
+for (const pedal of PEDALS) {
+  const el = document.createElement('div');
+  el.className = `pedal pedal-${pedal.id}`;
+  el.title = pedal.hint;
+  el.innerHTML = `
+    <div class="pedal-head">
+      <button class="pedal-move" data-dir="-1" aria-label="Sposta a sinistra">◀</button>
+      <div class="pedal-title">
+        <div class="pedal-name"></div>
+        <div class="pedal-ref"></div>
+      </div>
+      <button class="pedal-move" data-dir="1" aria-label="Sposta a destra">▶</button>
+    </div>
+    <div class="knobs"></div>
+    <button class="footswitch" aria-pressed="false"><span class="led"></span>ON / OFF</button>`;
+  el.querySelector('.pedal-name').textContent = pedal.name;
+  el.querySelector('.pedal-ref').textContent = `ispirato a ${pedal.ref}`;
+  el.querySelector('.pedal-ref').title = pedal.ref;
+  $('pedalboard').appendChild(el);
+  for (const [k, label, def] of pedal.knobs) {
+    const name = pedalParam(pedal.id, k);
+    knobs[name] = new Knob(el.querySelector('.knobs'), {
+      label, defaultValue: def, format: fmt1, value: engine.params[name],
+      onChange: (v) => setParam(name, v),
+    });
+  }
+  el.querySelector('.footswitch').addEventListener('click', () => {
+    setParam(`${pedal.id}On`, !engine.params[`${pedal.id}On`]);
+    syncPedals();
+  });
+  el.querySelectorAll('.pedal-move').forEach((b) => b.addEventListener('click', () => {
+    const order = [...engine.params.pedalOrder];
+    const i = order.indexOf(pedal.id);
+    const j = i + Number(b.dataset.dir);
+    if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    setParam('pedalOrder', order);
+    syncPedals();
+  }));
+  pedalEls[pedal.id] = el;
+}
+
+function syncPedals() {
+  const order = engine.params.pedalOrder;
+  for (const pedal of PEDALS) {
+    const el = pedalEls[pedal.id];
+    const on = !!engine.params[`${pedal.id}On`];
+    const pos = order.indexOf(pedal.id);
+    el.style.order = String(pos);
+    el.classList.toggle('off', !on);
+    el.querySelector('.footswitch').setAttribute('aria-pressed', String(on));
+    el.querySelector('[data-dir="-1"]').disabled = pos === 0;
+    el.querySelector('[data-dir="1"]').disabled = pos === order.length - 1;
+  }
 }
 
 // ---------- Interruttori, canali e cassa ----------
@@ -210,6 +273,7 @@ function syncUI() {
   $('cabModel').value = engine.params.cabModel;
   syncChannelButtons();
   syncAmpUI();
+  syncPedals();
 }
 
 // ---------- Preset ----------
@@ -237,7 +301,8 @@ $('preset').addEventListener('change', (e) => {
   if (!v) return;
   const preset = v.startsWith('f:') ? FACTORY_PRESETS[v.slice(2)] : loadUserPresets()[v.slice(2)];
   if (!preset) return;
-  engine.setParams(migrate(preset));
+  // Un preset senza pedali (anche quelli salvati prima della pedaliera) li spegne tutti.
+  engine.setParams(migrate({ ...PEDAL_DEFAULTS, pedalOrder: engine.params.pedalOrder, ...preset }));
   syncUI();
   persist();
 });

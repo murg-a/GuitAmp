@@ -114,10 +114,29 @@ preset di fabbrica.
   - I modelli *standard* o *A2* suonano meglio; *lite* / *feather* consumano meno CPU.
 - Il forum e la community di Neural Amp Modeler su [neuralampmodeler.com](https://www.neuralampmodeler.com).
 
+## Pedaliera
+
+Quattro distorsioni davanti all'ampli, ognuna con le manopole del pedale originale.
+Accendile col footswitch (**ON / OFF**) e cambia l'ordine con le frecce ◀ ▶: il segnale
+va dalla chitarra ai pedali, da sinistra a destra, e poi nell'ampli.
+
+| Pedale | Ispirato a | Manopole | Per cosa |
+|---|---|---|---|
+| **Green Screamer** | Ibanez TS808 Tube Screamer | Drive, Tone, Level | Boost davanti al 5153 (Drive 0, Level alto) o overdrive con i medi in avanti |
+| **Chainsaw** | Boss HM-2 (made in Japan) | Distortion, Low, High, **Doma**, Level | Il "chainsaw" svedese. **Doma** (in più rispetto all'originale) stringe i bassi e smussa le spinte del Color Mix, senza togliere grinta |
+| **Blues Cream** | Marshall Bluesbreaker / King of Tone | Gain, Tone, Volume | Overdrive trasparente, dinamico, si pulisce col volume della chitarra |
+| **Ram Fuzz** | Big Muff Pi "Ram's Head" | Sustain, Tone, Volume | Fuzz a muro di sustain, medi scavati col Tone a metà |
+
+I pedali sono ricostruiti dal circuito (filtri, guadagni e diodi dei pedali veri), non
+campionati. Level/Volume a 5 = più o meno lo stesso volume della chitarra; sopra spinge
+l'ampli. Ci sono preset già pronti (*5153 + Screamer*, *Chainsaw svedese*, *Blues cremoso*,
+*Fuzz arrogante*…). I nomi delle marche servono solo a dire a cosa si ispirano i modelli.
+
 ## Cosa c'è nella catena
 
 ```
 Focusrite IN → Input 1/2 → Noise gate → Input gain
+  → Pedaliera (4 distorsioni in ordine libero, AudioWorklet sovracampionato 4x)
   → ampli NAM (rete neurale in WebAssembly, AudioWorklet)
     [di riserva: filtro pre-distorsione → 2 WaveShaper, oversampling 4x]
   → Bass / Middle / Treble / Presence → Master
@@ -175,6 +194,8 @@ js/knob.js              componente manopola
 js/presets.js           preset di fabbrica e salvataggio preset utente
 js/library.js           i tre ampli (modelli NAM) e le IR incluse
 worklets/noise-gate.js  noise gate (AudioWorklet)
+worklets/pedals.js      pedaliera: modelli circuitali dei 4 pedali (AudioWorklet, 4x)
+js/pedals.js            pedali: nomi, manopole, valori di default
 vendor/nam/             motore NAM in WebAssembly (neural-amp-modeler-wasm 4.1.0, MIT)
 assets/nam/             modelli NAM dei tre ampli
 assets/ir/              IR di casse reali incluse

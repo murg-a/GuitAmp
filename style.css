@@ -105,3 +105,37 @@ button:disabled { opacity: .45; cursor: default; border-color: var(--panel-edge)
 .nam-info.warn { color: #e7d24a; }
 .channels button[hidden] { display: none; }
 .mic-head { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 4px 0 6px; }
+
+/* ---------- Pedaliera ---------- */
+.board .section-head .hint { font-size: 12px; text-align: right; }
+.pedalboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.pedal {
+  --body: #3b3a36; --ink: #efe6d8;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 12px; border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--body) 85%, #fff), var(--body));
+  border: 1px solid rgba(0,0,0,.5); box-shadow: 0 5px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+  color: var(--ink); transition: filter .15s;
+}
+.pedal.off { filter: saturate(.55) brightness(.8); }
+.pedal-ts { --body: #2f7a46; }
+.pedal-hm { --body: #1c1c1e; --ink: #ff8a2a; }
+.pedal-bb { --body: #2f4f86; }
+.pedal-bm { --body: #b9bcc0; --ink: #a1171b; }
+.pedal-head { display: flex; align-items: center; gap: 6px; }
+.pedal-title { flex: 1; min-width: 0; }
+.pedal-name { font-weight: 800; letter-spacing: 1px; text-transform: uppercase; font-size: 15px; }
+.pedal-ref { font-size: 11px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pedal-move { padding: 2px 7px; font-size: 12px; background: rgba(0,0,0,.25); border-color: rgba(0,0,0,.35); color: inherit; }
+.pedal .knobs { justify-content: center; gap: 2px 4px; }
+.pedal .knob { width: 66px; }
+.pedal .knob-dial { width: 46px; height: 46px; }
+.pedal .knob-label { font-size: 10px; }
+.pedal .knob-value { font-size: 11px; color: inherit; opacity: .8; }
+.pedal-bm .knob-cap { background: radial-gradient(circle at 35% 30%, #555, #111 70%); }
+.footswitch {
+  align-self: center; display: flex; align-items: center; gap: 8px; margin-top: auto;
+  padding: 6px 18px; border-radius: 20px; font-weight: 700; font-size: 12px; letter-spacing: 1px;
+  background: radial-gradient(circle at 50% 35%, #d9d9d9, #7d7d7d); color: #1a1a1a; border: 1px solid #444;
+}
+.footswitch .led { width: 10px; height: 10px; }
+.footswitch[aria-pressed="true"] .led { background: var(--led); box-shadow: 0 0 10px var(--led); }
