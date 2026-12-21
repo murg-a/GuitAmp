@@ -14,16 +14,20 @@ nessuna dipendenza: sono file HTML/JS statici.
    `http://localhost` (o da https), non aprendo `index.html` con doppio clic.
 
    - Il modo più semplice: doppio clic su **`avvia.command`**. Si apre il Terminale e poi Chrome.
-     La prima volta macOS potrebbe bloccarlo: tasto destro → **Apri** → **Apri**.
+     Non serve installare niente: il server locale usa Perl, già incluso in macOS
+     (`scripts/serve.pl`). Se macOS chiede di installare i *Command Line Tools*, premi pure
+     **Annulla**: non servono.
+     La prima volta macOS potrebbe bloccare il file: tasto destro → **Apri** → **Apri**.
+     Se il doppio clic non fa nulla, apri il Terminale nella cartella e scrivi `bash avvia.command`.
    - Oppure dal Terminale, nella cartella del progetto:
 
      ```bash
-     python3 -m http.server 8000
+     perl scripts/serve.pl 8000
      ```
 
      e apri <http://localhost:8000> in **Google Chrome**.
-     (Se `python3` non c'è, macOS propone di installare i Command Line Tools; in alternativa,
-     con Node.js: `npx http-server -p 8000`.)
+     (Vanno bene anche `python3 -m http.server 8000`, se hai i Command Line Tools,
+     o `npx http-server -p 8000` con Node.js.)
 
 4. Metti le cuffie (o abbassa i monitor), premi **Accendi** e consenti l'accesso al microfono.
    GuitAmp seleziona da solo la Focusrite come ingresso e uscita, se la trova.
@@ -106,6 +110,7 @@ js/knob.js              componente manopola
 js/presets.js           preset di fabbrica e salvataggio preset utente
 worklets/noise-gate.js  noise gate (AudioWorklet)
 avvia.command           avvio con doppio clic su macOS
+scripts/serve.pl        server locale minimo in Perl (nessuna dipendenza)
 ```
 
 Per il debug, dalla console di Chrome l'istanza del motore è disponibile come `window.guitamp`.
