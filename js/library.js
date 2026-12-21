@@ -1,22 +1,20 @@
-// Modelli NAM e IR di cassa inclusi nel progetto (cartella assets/).
+// Ampli (modelli NAM) e IR di cassa inclusi nel progetto (cartella assets/).
 // Provengono dalla libreria open source di TONE3000 (licenza MIT, vedi assets/CREDITS.md).
 
-export const NAM_MODELS = [
-  { id: 'deluxe-a2', name: 'Fender Deluxe Reverb', file: 'assets/nam/deluxe-a2.nam' },
-  { id: 'ac10', name: 'Vox AC10', file: 'assets/nam/ac10.nam' },
-  { id: 'jc', name: 'Roland JC-120', file: 'assets/nam/jc.nam' },
-  { id: 'dumble', name: 'Dumble Overdrive Special', file: 'assets/nam/dumble.nam' },
-  { id: 'jcm', name: 'Marshall JCM800', file: 'assets/nam/jcm.nam' },
-  { id: 'ampeg', name: 'Ampeg V-2', file: 'assets/nam/ampeg.nam' },
-  { id: '5153', name: 'EVH 5153 (con boost)', file: 'assets/nam/5153.nam' },
+export const CAB_IRS = [
+  { id: 'eminence', name: '1x12 Eminence', file: 'assets/ir/eminence.wav' },
+  { id: 'celestion', name: '2x12 Celestion', file: 'assets/ir/celestion.wav' },
+  { id: 'mesa', name: '4x12 Mesa', file: 'assets/ir/mesa.wav' },
 ];
 
-export const CAB_IRS = [
-  { id: 'celestion', name: 'Celestion', file: 'assets/ir/celestion.wav' },
-  { id: 'eminence', name: 'Eminence', file: 'assets/ir/eminence.wav' },
-  { id: 'mesa', name: 'Mesa', file: 'assets/ir/mesa.wav' },
-  { id: 'ampeg', name: 'Ampeg', file: 'assets/ir/ampeg.wav' },
+// I tre canali dell'ampli: ognuno è un ampli vero (modello NAM) con la sua cassa abbinata.
+export const AMPS = [
+  { channel: 'clean', label: 'Clean', name: 'Fender Deluxe Reverb', nam: 'deluxe-a2', file: 'assets/nam/deluxe-a2.nam', ir: 'eminence' },
+  { channel: 'crunch', label: 'Crunch', name: 'Marshall JCM800', nam: 'jcm', file: 'assets/nam/jcm.nam', ir: 'celestion' },
+  { channel: 'lead', label: 'Lead', name: 'EVH 5153', nam: '5153', file: 'assets/nam/5153.nam', ir: 'mesa' },
 ];
+
+export const NAM_MODELS = AMPS.map((a) => ({ id: a.nam, name: a.name, file: a.file }));
 
 const cache = new Map();
 

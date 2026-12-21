@@ -58,35 +58,32 @@
     </section>
 
     <section class="panel amp">
-      <div class="amp-model">
-        <div class="field">
-          <label for="ampSelect">Ampli</label>
-          <select id="ampSelect"></select>
-        </div>
-        <label class="file" title="Carica un modello Neural Amp Modeler (.nam), per esempio scaricato da TONE3000">
-          Carica .nam
-          <input type="file" id="namFile" accept=".nam,application/json">
-        </label>
-        <div class="field nam-only">
-          <label for="namQuality">Qualità NAM</label>
-          <select id="namQuality">
-            <option value="full">Piena</option>
-            <option value="light">Leggera (meno CPU)</option>
-          </select>
-        </div>
-        <div id="namInfo" class="hint nam-info"></div>
-      </div>
       <div class="amp-head">
-        <div class="channels" role="radiogroup" aria-label="Canale dell'ampli">
-          <button data-channel="clean">Clean</button>
-          <button data-channel="crunch">Crunch</button>
-          <button data-channel="lead">Lead</button>
+        <div class="channels" role="radiogroup" aria-label="Ampli">
+          <button data-channel="clean" title="Fender Deluxe Reverb">Clean</button>
+          <button data-channel="crunch" title="Marshall JCM800">Crunch</button>
+          <button data-channel="lead" title="EVH 5153">Lead</button>
+          <button data-channel="custom" id="customAmp" hidden></button>
         </div>
         <div class="amp-switches">
           <label class="toggle"><input type="checkbox" id="gateOn"> Noise gate</label>
           <label class="toggle" title="Ascolta il segnale diretto della scheda, senza ampli né effetti"><input type="checkbox" id="bypass"> Bypass</label>
         </div>
       </div>
+      <div class="amp-sub">
+        <span id="ampName" class="amp-name"></span>
+        <span class="amp-tools">
+          <label class="file small" title="Carica un modello Neural Amp Modeler (.nam), per esempio scaricato da TONE3000">
+            Carica .nam
+            <input type="file" id="namFile" accept=".nam,application/json">
+          </label>
+          <select id="namQuality" title="Qualità del modello: Leggera consuma meno CPU">
+            <option value="full">Qualità piena</option>
+            <option value="light">Qualità leggera (meno CPU)</option>
+          </select>
+        </span>
+      </div>
+      <div id="namInfo" class="hint nam-info"></div>
       <div id="ampKnobs" class="knobs"></div>
     </section>
 
@@ -97,10 +94,11 @@
           <label class="toggle"><input type="checkbox" id="cabOn"> On</label>
         </div>
         <select id="cabModel">
-          <option value="4x12">4x12 chiusa (moderna)</option>
-          <option value="2x12">2x12 (britannica)</option>
-          <option value="1x12">1x12 aperta (vintage)</option>
-          <optgroup label="IR reali" id="cabIrGroup"></optgroup>
+          <optgroup label="Casse sintetiche" id="cabSynthGroup">
+            <option value="4x12">4x12 chiusa (moderna)</option>
+            <option value="2x12">2x12 (britannica)</option>
+            <option value="1x12">1x12 aperta (vintage)</option>
+          </optgroup>
           <option value="custom">IR personalizzata…</option>
         </select>
         <label class="file">
@@ -108,6 +106,8 @@
           <input type="file" id="irFile" accept="audio/*,.wav,.aif,.aiff">
         </label>
         <div id="irName" class="hint"></div>
+        <div class="mic-head">Microfono</div>
+        <div id="micKnobs" class="knobs small"></div>
       </section>
 
       <section class="panel fx">
