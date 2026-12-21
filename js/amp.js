@@ -49,7 +49,7 @@ export const DEFAULT_PARAMS = {
   gateOn: true,
   gateThreshold: -72, // dB
   inputGain: 0, // dB
-  ampModel: 'builtin', // builtin | nam
+  ampModel: 'nam', // nam | builtin (l'ampli interno resta solo come riserva)
   namModel: 'jcm', // id in NAM_MODELS oppure 'custom' (file .nam caricato)
   namQuality: 'full', // full | light (modelli A2: metà rete, meno CPU)
   channel: 'crunch',
@@ -57,7 +57,9 @@ export const DEFAULT_PARAMS = {
   bass: 5, mid: 5, treble: 5, presence: 5, // 0-10, 5 = piatto
   master: 5, // 0-10
   cabOn: true,
-  cabModel: '4x12', // 4x12 | 2x12 | 1x12 | ir:<id> (IR reale) | custom
+  cabModel: 'ir:celestion', // ir:<id> (IR reale) | custom | 4x12 / 2x12 / 1x12 (sintetiche)
+  micPosition: 3, // 0 = centro del cono (brillante) .. 10 = bordo (scuro)
+  micDistance: 2, // 0 = attaccato alla tela .. 10 = circa 30 cm
   delayOn: false,
   delayTime: 350, // ms
   delayFeedback: 30, // %
@@ -243,7 +245,20 @@ export class AmpEngine {
     n.cabWet = gain(1);
     n.cabDry = gain(0);
     n.cabOut = gain(1);
-    chain(n.master, n.cab, n.cabWet, n.cabOut);
+    // Microfono: la IR è registrata in un punto preciso; questi filtri spostano il
+    // microfono virtuale. Posizione: centro = più acuti, bordo = più scuro e corposo.
+    // Distanza: vicino = effetto prossimità (più bassi), lontano = meno bassi e una
+    // riflessione corta (pavimento/tela) che "apre" il suono.
+    n.micHigh = filter('highshelf', 2500, 0.707, 0);
+    n.micBody = filter('peaking', 1200, 0.8, 0);
+    n.micLow = filter('lowshelf', 180, 0.707, 0);
+    n.micDirect = gain(1);
+    n.micRefl = new DelayNode(ctx, { maxDelayTime: 0.01, delayTime: 0.0005 });
+    n.micReflGain = gain(0);
+    chain(n.master, n.cab, n.micHigh, n.micBody, n.micLow);
+    chain(n.micLow, n.micDirect, n.cabWet);
+    chain(n.micLow, n.micRefl, n.micReflGain, n.cabWet);
+    n.cabWet.connect(n.cabOut);
     chain(n.master, n.cabDry, n.cabOut);
 
     // Delay con feedback filtrato (suono "analogico", ripetizioni più scure)
@@ -338,6 +353,18 @@ export class AmpEngine {
       case 'cabModel':
         this._updateCab();
         break;
+      case 'micPosition':
+        smooth(n.micHigh.gain, (3 - value) * 1.2); // +3.6 dB al centro, -8.4 dB al bordo
+        smooth(n.micBody.gain, (value - 3) * 0.35);
+        break;
+      case 'micDistance': {
+        smooth(n.micLow.gain, (2 - value) * 0.9); // prossimità: +1.8 dB attaccato, -7.2 dB lontano
+        const refl = Math.max(0, value - 2) * 0.04;
+        smooth(n.micReflGain.gain, refl);
+        smooth(n.micDirect.gain, 1 / (1 + refl)); // stesso volume a ogni distanza
+        n.micRefl.delayTime.setTargetAtTime(0.00025 + value * 0.00012, t, 0.05);
+        break;
+      }
       case 'delayOn': case 'delayMix':
         smooth(n.delayWet.gain, this.params.delayOn ? this.params.delayMix / 100 : 0);
         break;

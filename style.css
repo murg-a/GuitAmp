@@ -97,10 +97,11 @@ select { max-width: 100%; }
 button:disabled { opacity: .45; cursor: default; border-color: var(--panel-edge); }
 .amp-switches { display: flex; gap: 16px; }
 .latency-info.warn { color: #e7d24a; }
-.amp-model { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #5a4a37; }
-.amp-model .field { flex: 0 1 auto; min-width: 150px; }
-.amp-model #ampSelect { min-width: 260px; }
-.nam-info { flex: 1 1 100%; }
+.amp-sub { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: -2px 0 8px; }
+.amp-name { color: var(--accent); font-size: 14px; letter-spacing: 1px; }
+.amp-tools { display: flex; gap: 8px; align-items: center; }
+.amp-tools select, .file.small { font-size: 12px; padding: 5px 10px; }
+.nam-info:empty { display: none; }
 .nam-info.warn { color: #e7d24a; }
-.amp.nam-mode .channels { visibility: hidden; }
-.amp:not(.nam-mode) .nam-only { display: none; }
+.channels button[hidden] { display: none; }
+.mic-head { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 4px 0 6px; }
