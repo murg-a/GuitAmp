@@ -1,6 +1,7 @@
 // Motore audio: costruisce la catena Web Audio e ne espone i parametri.
 //
 // Ingresso -> selezione canale (Input 1/2) -> Noise gate -> Input gain
+//   -> Pedaliera (4 distorsioni, ordine libero, AudioWorklet sovracampionato 4x)
 //   -> preampli: interno (filtro + 2 WaveShaper 4x) oppure modello NAM (rete neurale, WASM)
 //   -> Tone stack (Bass/Mid/Treble/Presence) -> Master
 //   -> Cassa (ConvolverNode: IR generata o reale) -> Delay -> Riverbero
@@ -9,6 +10,7 @@
 import { dbToGain, makeDriveCurve, makeCabinetIR, makeReverbIR, normalizeEnergy } from './dsp.js';
 import { NamEngine } from '../vendor/nam/index.js';
 import { NAM_MODELS, CAB_IRS, fetchText, fetchArrayBuffer } from './library.js';
+import { PEDAL_DEFAULTS, isPedalParam, pedalMessage } from './pedals.js';
 
 export const CHANNELS = {
   clean: {
@@ -67,6 +69,7 @@ export const DEFAULT_PARAMS = {
   reverbOn: true,
   reverbDecay: 1.8, // s
   reverbMix: 15, // %
+  ...PEDAL_DEFAULTS, // pedali: tsOn, tsDrive, … e pedalOrder
 };
 
 const toneDb = (v) => (v - 5) * 2.4; // 0..10 -> -12..+12 dB
@@ -152,6 +155,7 @@ export class AmpEngine {
     this.ctx = ctx;
 
     await ctx.audioWorklet.addModule(new URL('../worklets/noise-gate.js', import.meta.url));
+    await ctx.audioWorklet.addModule(new URL('../worklets/pedals.js', import.meta.url));
     // Motore NAM (WebAssembly in un AudioWorklet): caricato una volta per contesto audio.
     // Se non parte (browser troppo vecchio), l'ampli interno funziona comunque.
     let namNode = null;
@@ -215,6 +219,10 @@ export class AmpEngine {
       numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
     });
     n.inputGain = gain(1);
+    n.pedals = new AudioWorkletNode(ctx, 'pedalboard', {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+      channelCount: 1, channelCountMode: 'explicit',
+    });
     n.preHpf = filter('highpass', 80, 0.7);
     n.preMid = filter('peaking', 800, 0.9, 0);
     n.shaper1 = new WaveShaperNode(ctx, { oversample: '4x' });
@@ -230,7 +238,7 @@ export class AmpEngine {
     n.master = gain(1);
     // Preampli interno
     n.builtinOut = gain(1);
-    chain(n.mono, n.gate, n.inputGain, n.preHpf, n.preMid, n.shaper1, n.dc1, n.interLpf,
+    chain(n.mono, n.gate, n.inputGain, n.pedals, n.preHpf, n.preMid, n.shaper1, n.dc1, n.interLpf,
       n.shaper2, n.dc2, n.level, n.builtinOut, n.bass);
     // Preampli NAM: collegato solo quando è in uso, così non consuma CPU.
     n.nam = namNode;
@@ -382,8 +390,19 @@ export class AmpEngine {
         this._reverbTimer = setTimeout(() => this._updateReverb(), 150);
         break;
       default:
+        if (isPedalParam(name)) this._queuePedals();
         break;
     }
+  }
+
+  /** Manda al worklet lo stato della pedaliera (una volta sola anche se cambiano più parametri). */
+  _queuePedals() {
+    if (this._pedalsQueued) return;
+    this._pedalsQueued = true;
+    queueMicrotask(() => {
+      this._pedalsQueued = false;
+      if (this.n) this.n.pedals.port.postMessage(pedalMessage(this.params));
+    });
   }
 
   applyAll() {
@@ -449,7 +468,7 @@ export class AmpEngine {
       if (n.namConnected) {
         setTimeout(() => {
           if (this.n === n && this.params.ampModel !== 'nam' && n.namConnected) {
-            n.inputGain.disconnect(n.nam);
+            n.pedals.disconnect(n.nam);
             n.namConnected = false;
           }
         }, 100);
@@ -499,7 +518,7 @@ export class AmpEngine {
     }
     if (this.n !== n || this.params.ampModel !== 'nam') return;
     if (!n.namConnected) {
-      n.inputGain.connect(n.nam);
+      n.pedals.connect(n.nam);
       n.namConnected = true;
     }
     smooth(n.builtinOut.gain, 0);
