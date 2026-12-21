@@ -4,7 +4,20 @@ Amp simulator per chitarra che gira nel browser (Web Audio API), pensato per suo
 dal Mac con una scheda audio Focusrite (Scarlett, Clarett, …). Nessuna installazione e
 nessuna dipendenza: sono file HTML/JS statici.
 
-## Avvio rapido (Mac)
+## Provalo online (il modo più semplice)
+
+Apri **<https://murg-a.github.io/GuitAmp/>** in Google Chrome: non serve scaricare niente.
+Il sito si aggiorna da solo a ogni merge su `main` (ci mette un paio di minuti); per vedere
+l'ultima versione ricarica con **Cmd+Shift+R**.
+
+Valgono gli stessi passi per la Focusrite descritti qui sotto (INST, Direct Monitor spento,
+cuffie). Per usarla offline o modificare il codice, segui l'avvio in locale.
+
+> Per chi gestisce il repo: il sito è servito da GitHub Pages
+> (*Settings → Pages → Deploy from a branch → `main` / root*). Il file `.nojekyll`
+> serve a pubblicare i file così come sono.
+
+## Avvio in locale (Mac)
 
 1. **Collega la chitarra** all'ingresso 1 della Focusrite e premi il tasto **INST**.
    Regola il gain della scheda: l'anello deve restare verde mentre suoni forte (mai rosso).
