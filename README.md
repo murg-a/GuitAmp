@@ -46,8 +46,10 @@ Se il browser non chiede il permesso o non vede l'ingresso, controlla
 
 La pagina mostra una stima della latenza (ingresso + elaborazione + uscita). Per ridurla:
 
-- Lascia **Latenza: Interattiva**. Prova **Minima** solo se il Mac regge: se senti
-  crepitii o click, torna a Interattiva.
+- Lascia **Latenza: Interattiva**. Se senti crepitii o click passa a **Sicura**
+  (qualche ms in più); prova **Minima** solo se il Mac regge.
+- GuitAmp usa la stessa frequenza di campionamento della Focusrite, così il browser non
+  deve ricampionare l'ingresso (una causa tipica di crepitii).
 - In *Applicazione Configurazione MIDI Audio* (Audio MIDI Setup) imposta la Focusrite a
   **48 kHz** (o 44,1 kHz), ingresso e uscita alla stessa frequenza.
 - Chiudi le altre app che usano l'audio (Zoom, DAW, Spotify).
@@ -68,6 +70,8 @@ Focusrite IN → Input 1/2 → Noise gate → Input gain → filtro pre-distorsi
 | Controllo | Cosa fa |
 |---|---|
 | **Clean / Crunch / Lead** | Tre canali con saturazione, filtri e spinta sui medi diversi |
+| **Canale (ingresso)** | *Automatico* usa l'ingresso dove arriva la chitarra (es. Input 2 sulla Scarlett Solo) |
+| **Bypass** | Ascolti il segnale diretto della scheda, per confrontarlo con l'ampli |
 | **Gate** | Soglia del noise gate (più alta = taglia più rumore, ma anche le code delle note) |
 | **Input** | Guadagno in ingresso, da usare se la chitarra arriva troppo debole o forte |
 | **Gain** | Quantità di distorsione del preamp |
@@ -90,6 +94,7 @@ L'IR personalizzata non viene salvata tra una sessione e l'altra: va ricaricata.
 
 | Problema | Soluzione |
 |---|---|
+| Volume basso | Guarda la scritta sotto i meter: se dice "segnale debole", alza il gain sulla Focusrite (o la manopola **Input**). |
 | Non sento niente | Controlla che il LED **IN** si muova. Se no, cambia **Canale** (Input 1/2) o ingresso. Controlla il volume cuffie della Focusrite. |
 | Sento la chitarra pulita sotto il suono | Spegni il Direct Monitor della Focusrite. |
 | Fischi o ronzii | Alza **Gate**, abbassa **Gain** o **Presence**, allontanati dai monitor. |

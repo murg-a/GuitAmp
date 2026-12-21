@@ -25,9 +25,9 @@
       <div class="field">
         <label for="inputChannel">Canale</label>
         <select id="inputChannel">
+          <option value="auto">Automatico</option>
           <option value="in1">Input 1</option>
           <option value="in2">Input 2</option>
-          <option value="mix">Input 1 + 2</option>
         </select>
       </div>
       <div class="field">
@@ -38,6 +38,7 @@
         <label for="latency">Latenza</label>
         <select id="latency">
           <option value="interactive">Interattiva (consigliata)</option>
+          <option value="safe">Sicura (se senti crepitii)</option>
           <option value="min">Minima (rischio crepitii)</option>
         </select>
       </div>
@@ -45,6 +46,7 @@
         <div class="meter"><span>IN</span><div class="bar"><div id="meterIn"></div></div><i id="clipIn" class="clip"></i></div>
         <div class="meter"><span>OUT</span><div class="bar"><div id="meterOut"></div></div><i id="clipOut" class="clip"></i></div>
         <div id="latencyInfo" class="latency-info">–</div>
+        <div id="inputHint" class="latency-info"></div>
       </div>
     </section>
 
@@ -62,7 +64,10 @@
           <button data-channel="crunch">Crunch</button>
           <button data-channel="lead">Lead</button>
         </div>
-        <label class="toggle"><input type="checkbox" id="gateOn"> Noise gate</label>
+        <div class="amp-switches">
+          <label class="toggle"><input type="checkbox" id="gateOn"> Noise gate</label>
+          <label class="toggle" title="Ascolta il segnale diretto della scheda, senza ampli né effetti"><input type="checkbox" id="bypass"> Bypass</label>
+        </div>
       </div>
       <div id="ampKnobs" class="knobs"></div>
     </section>
