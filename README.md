@@ -16,7 +16,7 @@ nessuna dipendenza: sono file HTML/JS statici.
    - Il modo più semplice: doppio clic su **`avvia.command`**. Si apre il Terminale e poi Chrome.
      Non serve installare niente: il server locale usa Perl, già incluso in macOS
      (`scripts/serve.pl`). Se macOS chiede di installare i *Command Line Tools*, premi pure
-     **Non ora**: non servono.
+     **Annulla**: non servono.
      La prima volta macOS potrebbe bloccare il file: tasto destro → **Apri** → **Apri**.
      Se il doppio clic non fa nulla, apri il Terminale nella cartella e scrivi `bash avvia.command`.
    - Oppure dal Terminale, nella cartella del progetto:
