@@ -1,11 +1,14 @@
 // Motore audio: costruisce la catena Web Audio e ne espone i parametri.
 //
 // Ingresso -> selezione canale (Input 1/2) -> Noise gate -> Input gain
-//   -> filtro pre-distorsione -> Stadio 1 (WaveShaper 4x) -> Stadio 2 (WaveShaper 4x)
+//   -> preampli: interno (filtro + 2 WaveShaper 4x) oppure modello NAM (rete neurale, WASM)
 //   -> Tone stack (Bass/Mid/Treble/Presence) -> Master
-//   -> Cassa (ConvolverNode) -> Delay -> Riverbero -> Limiter di sicurezza -> Uscita
+//   -> Cassa (ConvolverNode: IR generata o reale) -> Delay -> Riverbero
+//   -> Limiter di sicurezza -> Uscita
 
 import { dbToGain, makeDriveCurve, makeCabinetIR, makeReverbIR, normalizeEnergy } from './dsp.js';
+import { NamEngine } from '../vendor/nam/index.js';
+import { NAM_MODELS, CAB_IRS, fetchText, fetchArrayBuffer } from './library.js';
 
 export const CHANNELS = {
   clean: {
@@ -46,12 +49,15 @@ export const DEFAULT_PARAMS = {
   gateOn: true,
   gateThreshold: -72, // dB
   inputGain: 0, // dB
+  ampModel: 'builtin', // builtin | nam
+  namModel: 'jcm', // id in NAM_MODELS oppure 'custom' (file .nam caricato)
+  namQuality: 'full', // full | light (modelli A2: metà rete, meno CPU)
   channel: 'crunch',
-  drive: 5, // 0-10
+  drive: 5, // 0-10 (con NAM: quanto spingi il modello, 5 = 0 dB)
   bass: 5, mid: 5, treble: 5, presence: 5, // 0-10, 5 = piatto
   master: 5, // 0-10
   cabOn: true,
-  cabModel: '4x12', // 4x12 | 2x12 | 1x12 | custom
+  cabModel: '4x12', // 4x12 | 2x12 | 1x12 | ir:<id> (IR reale) | custom
   delayOn: false,
   delayTime: 350, // ms
   delayFeedback: 30, // %
@@ -62,6 +68,14 @@ export const DEFAULT_PARAMS = {
 };
 
 const toneDb = (v) => (v - 5) * 2.4; // 0..10 -> -12..+12 dB
+// Gain con NAM: 0..10 -> -18..+18 dB di segnale verso il modello (5 = come esce dalla scheda).
+const namDriveDb = (v) => (v - 5) * 3.6;
+// Livello d'uscita dei modelli NAM: ogni modello viene "ascoltato" una volta, in
+// background, con una DI di riferimento, e il suo volume portato a NAM_TARGET_RMS_DB
+// (scelto per suonare forte quanto i canali interni). Così passare da un ampli
+// all'altro non fa salti di volume, anche con file .nam scaricati da internet.
+const NAM_TARGET_RMS_DB = -17;
+const NAM_MAX_TRIM_DB = 24;
 // Master: 0..10 (7 = -4 dB). Il soft clipper finale tiene comunque i picchi sotto 0 dBFS.
 const masterGain = (v) => (v <= 0 ? 0 : dbToGain((v - 7) * 4 - 4));
 
@@ -84,6 +98,16 @@ export class AmpEngine {
     this.n = null; // nodi
     this.customIR = null; // AudioBuffer caricato dall'utente
     this.customIRName = '';
+    this.customNam = null; // testo del file .nam caricato dall'utente
+    this.customNamName = '';
+    this.namInfo = null; // cosa dice di sé il modello NAM caricato
+    this.namTrimDb = 0;
+    this.namStatus = ''; // '' | loading | ready | error
+    this.namError = '';
+    this._namLoaded = ''; // chiave del modello attualmente nel nodo
+    this._namQueue = Promise.resolve();
+    this._irCache = new Map();
+    this._namTrims = new Map(); // chiave modello -> correzione di livello (dB)
     this._reverbTimer = null;
   }
 
@@ -126,10 +150,23 @@ export class AmpEngine {
     this.ctx = ctx;
 
     await ctx.audioWorklet.addModule(new URL('../worklets/noise-gate.js', import.meta.url));
+    // Motore NAM (WebAssembly in un AudioWorklet): caricato una volta per contesto audio.
+    // Se non parte (browser troppo vecchio), l'ampli interno funziona comunque.
+    let namNode = null;
+    try {
+      const namEngine = await NamEngine.attach(ctx, {
+        assetBaseUrl: new URL('../vendor/nam/', import.meta.url).href,
+      });
+      namNode = await namEngine.createNode();
+    } catch (err) {
+      console.warn('Motore NAM non disponibile:', err);
+      this.namError = err.message || String(err);
+    }
+    if (this.ctx !== ctx) return; // spento nel frattempo
 
-    this._build();
+    this._build(namNode);
+    this._namLoaded = '';
     this.applyAll();
-    if (this.customIR && this.params.cabModel === 'custom') this.n.cab.buffer = this.customIR;
     await ctx.resume();
     this._autoTimer = setInterval(() => this._autoSelectChannel(), 200);
   }
@@ -139,12 +176,15 @@ export class AmpEngine {
     clearInterval(this._autoTimer);
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     this.stream = null;
-    if (this.ctx && this.ctx.state !== 'closed') await this.ctx.close();
+    const ctx = this.ctx;
+    const n = this.n;
     this.ctx = null;
     this.n = null;
+    if (n && n.nam) n.nam.dispose().catch(() => {});
+    if (ctx && ctx.state !== 'closed') await ctx.close();
   }
 
-  _build() {
+  _build(namNode) {
     const ctx = this.ctx;
     const gain = (v = 1) => new GainNode(ctx, { gain: v });
     const filter = (type, frequency, Q = 0.707, g = 0) =>
@@ -186,8 +226,16 @@ export class AmpEngine {
     n.presence = filter('highshelf', 5000);
     n.level = gain(1);
     n.master = gain(1);
+    // Preampli interno
+    n.builtinOut = gain(1);
     chain(n.mono, n.gate, n.inputGain, n.preHpf, n.preMid, n.shaper1, n.dc1, n.interLpf,
-      n.shaper2, n.dc2, n.bass, n.mid, n.treble, n.presence, n.level, n.master);
+      n.shaper2, n.dc2, n.level, n.builtinOut, n.bass);
+    // Preampli NAM: collegato solo quando è in uso, così non consuma CPU.
+    n.nam = namNode;
+    n.namOut = gain(0);
+    if (n.nam) chain(n.nam, n.namOut, n.bass);
+    n.namConnected = false;
+    chain(n.bass, n.mid, n.treble, n.presence, n.master);
 
     // Cassa: convolver oppure bypass
     // Normalizzazione fatta da noi (energia unitaria): livello prevedibile tra IR diverse.
@@ -260,6 +308,9 @@ export class AmpEngine {
       case 'inputGain':
         smooth(n.inputGain.gain, dbToGain(value));
         break;
+      case 'ampModel': case 'namModel': case 'namQuality':
+        this._updateAmpModel();
+        break;
       case 'channel': {
         const ch = CHANNELS[value] || CHANNELS.crunch;
         smooth(n.preHpf.frequency, ch.preHpf);
@@ -272,6 +323,7 @@ export class AmpEngine {
       }
       case 'drive':
         this._updateDrive();
+        if (n.nam) n.nam.inputGain.setTargetAtTime(dbToGain(namDriveDb(value)), t, 0.015);
         break;
       case 'bass': case 'mid': case 'treble': case 'presence':
         smooth(n[name].gain, toneDb(value));
@@ -318,16 +370,156 @@ export class AmpEngine {
   }
 
   async loadImpulseResponse(file) {
+    this.customIR = await this._decodeIR(await file.arrayBuffer());
+    this.customIRName = file.name;
+    this.set('cabModel', 'custom');
+  }
+
+  /** Decodifica un'IR: primo canale, al massimo 1 secondo, normalizzata come le IR interne. */
+  async _decodeIR(bytes) {
     const tmp = this.ctx || new OfflineAudioContext(1, 1, 48000);
-    const decoded = await tmp.decodeAudioData(await file.arrayBuffer());
-    // Usa solo il primo canale, al massimo 1 secondo, normalizzato come le IR interne.
+    const decoded = await tmp.decodeAudioData(bytes);
     const len = Math.min(decoded.length, decoded.sampleRate);
     const data = normalizeEnergy(decoded.getChannelData(0).slice(0, len));
     const buf = new AudioBuffer({ numberOfChannels: 1, length: len, sampleRate: decoded.sampleRate });
     buf.copyToChannel(data, 0);
-    this.customIR = buf;
-    this.customIRName = file.name;
-    this.set('cabModel', 'custom');
+    return buf;
+  }
+
+  /** Carica un file .nam scelto dall'utente e lo usa come preampli. */
+  async loadNamFile(file) {
+    const text = await file.text();
+    let json;
+    try { json = JSON.parse(text); } catch { throw new Error('non è un file .nam valido'); }
+    if (!json || !json.architecture || !json.weights) throw new Error('non è un file .nam valido');
+    this.customNam = text;
+    this.customNamName = file.name;
+    this._namLoaded = '';
+    this.params.ampModel = 'nam';
+    this.params.namModel = 'custom';
+    if (this.n) await this._updateAmpModel();
+  }
+
+  /** Passa dal preampli interno al modello NAM (e carica il modello scelto). */
+  _updateAmpModel() {
+    if (!this.n) return Promise.resolve();
+    this._namQueue = this._namQueue.then(() => this._applyAmpModel()).catch((err) => {
+      console.error(err);
+    });
+    return this._namQueue;
+  }
+
+  async _applyAmpModel() {
+    const n = this.n;
+    if (!n) return;
+    const ctx = this.ctx;
+    const smooth = (param, v) => param.setTargetAtTime(v, ctx.currentTime, 0.015);
+    const useNam = this.params.ampModel === 'nam';
+
+    if (!useNam) {
+      smooth(n.namOut.gain, 0);
+      smooth(n.builtinOut.gain, 1);
+      if (n.namConnected) {
+        setTimeout(() => {
+          if (this.n === n && this.params.ampModel !== 'nam' && n.namConnected) {
+            n.inputGain.disconnect(n.nam);
+            n.namConnected = false;
+          }
+        }, 100);
+      }
+      this._setNamStatus('');
+      return;
+    }
+
+    if (!n.nam) {
+      smooth(n.builtinOut.gain, 1);
+      this.namError = this.namError || 'motore NAM non disponibile in questo browser';
+      this._setNamStatus('error');
+      return;
+    }
+    const id = this.params.namModel === 'custom' && !this.customNam ? 'jcm' : this.params.namModel;
+    const slim = this.params.namQuality === 'light' ? 0.5 : -1;
+    const key = id === 'custom' ? `custom:${this.customNamName}` : id;
+    if (key !== this._namLoaded) {
+      smooth(n.namOut.gain, 0);
+      this._setNamStatus('loading');
+      try {
+        let json;
+        if (id === 'custom') json = this.customNam;
+        else {
+          const model = NAM_MODELS.find((m) => m.id === id) || NAM_MODELS[0];
+          json = await fetchText(new URL(`../${model.file}`, import.meta.url));
+        }
+        if (this.n !== n) return;
+        const [info, trim] = await Promise.all([
+          n.nam.loadModel(json, { slimSize: slim }),
+          this._namAutoLevel(key, json, slim),
+        ]);
+        this.namInfo = info;
+        this.namTrimDb = trim;
+        this._namLoaded = key;
+      } catch (err) {
+        this._namLoaded = '';
+        this.namInfo = null;
+        this.namError = err.message || String(err);
+        this._setNamStatus('error');
+        // Senza modello il nodo NAM lascerebbe passare il segnale pulito: torna all'interno.
+        smooth(n.builtinOut.gain, 1);
+        return;
+      }
+    } else if (this.namInfo && this.namInfo.slimmable) {
+      await n.nam.setSlimSize(slim < 0 ? 1 : slim);
+    }
+    if (this.n !== n || this.params.ampModel !== 'nam') return;
+    if (!n.namConnected) {
+      n.inputGain.connect(n.nam);
+      n.namConnected = true;
+    }
+    smooth(n.builtinOut.gain, 0);
+    smooth(n.namOut.gain, dbToGain(this.namTrimDb || 0));
+    this._setNamStatus('ready');
+  }
+
+  /**
+   * Fa passare la DI di riferimento nel modello (in un contesto offline, fuori dal
+   * percorso audio dal vivo) e restituisce i dB che servono per portarlo al livello
+   * standard. Il risultato viene ricordato per ogni modello.
+   */
+  async _namAutoLevel(key, json, slim) {
+    const cacheKey = `${key}|${slim}|${this.ctx.sampleRate}`;
+    if (this._namTrims.has(cacheKey)) return this._namTrims.get(cacheKey);
+    try {
+      const sr = this.ctx.sampleRate;
+      const bytes = await fetchArrayBuffer(new URL('../assets/di-reference.wav', import.meta.url));
+      const di = await this.ctx.decodeAudioData(bytes);
+      const off = new OfflineAudioContext(1, di.length, sr);
+      const engine = await NamEngine.attach(off, {
+        assetBaseUrl: new URL('../vendor/nam/', import.meta.url).href,
+      });
+      const node = await engine.createNode();
+      await node.loadModel(json, { slimSize: slim });
+      const src = new AudioBufferSourceNode(off, { buffer: di });
+      src.connect(node).connect(off.destination);
+      src.start();
+      const out = (await off.startRendering()).getChannelData(0);
+      // Salta il primo mezzo secondo (il modello si "assesta").
+      let sum = 0;
+      const from = Math.floor(sr / 2);
+      for (let i = from; i < out.length; i++) sum += out[i] * out[i];
+      const rmsDb = 10 * Math.log10(sum / Math.max(1, out.length - from) || 1e-12);
+      const trim = Math.max(-NAM_MAX_TRIM_DB, Math.min(NAM_MAX_TRIM_DB, NAM_TARGET_RMS_DB - rmsDb));
+      this._namTrims.set(cacheKey, trim);
+      return trim;
+    } catch (err) {
+      console.warn('Livello automatico NAM non riuscito, uso 0 dB:', err);
+      return 0;
+    }
+  }
+
+  _setNamStatus(status) {
+    this.namStatus = status;
+    if (status !== 'error' && this.n && this.n.nam) this.namError = '';
+    if (this.onNamStatus) this.onNamStatus(status);
   }
 
   _updateDrive() {
@@ -336,17 +528,34 @@ export class AmpEngine {
     this.n.shaper1.curve = makeDriveCurve(k, asym);
   }
 
-  _updateCab() {
+  async _updateCab() {
     const model = this.params.cabModel;
+    const n = this.n;
     if (model === 'custom' && this.customIR) {
-      this.n.cab.buffer = this.customIR;
+      n.cab.buffer = this.customIR;
       return;
     }
+    if (model.startsWith('ir:')) {
+      const ir = CAB_IRS.find((c) => `ir:${c.id}` === model);
+      if (ir) {
+        try {
+          let buf = this._irCache.get(ir.id);
+          if (!buf || buf.sampleRate !== this.ctx.sampleRate) {
+            buf = await this._decodeIR(await fetchArrayBuffer(new URL(`../${ir.file}`, import.meta.url)));
+            this._irCache.set(ir.id, buf);
+          }
+          if (this.n === n && this.params.cabModel === model) n.cab.buffer = buf;
+          return;
+        } catch (err) {
+          console.error('IR non caricata:', err);
+        }
+      }
+    }
     const sr = this.ctx.sampleRate;
-    const data = makeCabinetIR(model === 'custom' ? '4x12' : model, sr);
+    const data = makeCabinetIR(['4x12', '2x12', '1x12'].includes(model) ? model : '4x12', sr);
     const buf = new AudioBuffer({ numberOfChannels: 1, length: data.length, sampleRate: sr });
     buf.copyToChannel(data, 0);
-    this.n.cab.buffer = buf;
+    n.cab.buffer = buf;
   }
 
   _updateReverb() {

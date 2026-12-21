@@ -23,6 +23,8 @@ my %mime = (
   svg  => 'image/svg+xml',
   ico  => 'image/x-icon',
   wav  => 'audio/wav',
+  wasm => 'application/wasm',
+  nam  => 'application/json',
 );
 
 my $server = IO::Socket::INET->new(

@@ -71,11 +71,47 @@ La pagina mostra una stima della latenza (ingresso + elaborazione + uscita). Per
 Nel browser la latenza tipica su Mac è sui 10–25 ms: sufficiente per provare suoni ed
 esercitarsi. Per suonare dal vivo con latenza minima serve un plugin nativo (AU/VST).
 
+## Modelli NAM (ampli reali)
+
+Oltre all'ampli interno, GuitAmp suona i modelli **NAM** ([Neural Amp Modeler](https://www.neuralampmodeler.com)):
+"fotografie" di ampli e pedali veri, fatte con una rete neurale. Il salto di qualità è
+grande, soprattutto sui suoni crunch e distorti.
+
+- **Ampli → NAM · …**: sette modelli inclusi (Fender Deluxe Reverb, Vox AC10, Roland JC-120,
+  Dumble ODS, Marshall JCM800, Ampeg V-2, EVH 5153). Ci sono anche dei preset **NAM · …** pronti.
+- **Carica .nam**: usa un modello scaricato da internet. L'ultimo caricato resta nel menu
+  anche dopo aver ricaricato la pagina.
+- **Gain**: con NAM decide quanto spingi l'ampli (5 = il segnale come esce dalla Focusrite,
+  ±18 dB). Il carattere del suono dipende soprattutto dal modello che scegli: un modello è
+  la foto di un ampli con le manopole in una certa posizione.
+- **Bass / Middle / Treble / Presence** agiscono dopo il modello, come un EQ.
+- **Volume**: ogni modello viene "ascoltato" una volta con una DI di riferimento e portato
+  allo stesso volume dei canali interni, così cambiando ampli non ci sono salti.
+- **Qualità NAM → Leggera**: per i modelli A2 usa metà rete, meno CPU, se senti crepitii.
+- I modelli sono registrati a **48 kHz**: imposta la Focusrite a 48 kHz in *Configurazione
+  MIDI Audio*, altrimenti il timbro cambia un po' (la pagina te lo segnala).
+
+### Dove trovare modelli .nam gratuiti
+
+- **[TONE3000](https://www.tone3000.com)** (prima si chiamava *ToneHunt*): la libreria più
+  grande, centinaia di migliaia di modelli gratuiti di ampli e pedali. Cerca l'ampli che ti
+  piace, filtra per formato **NAM**, scarica il file `.nam` (serve un account gratuito).
+  - Scegli modelli di tipo **amp** o **preamp** *senza cassa* ("amp only", "no cab", "DI"):
+    la cassa la mette GuitAmp. Se il modello è "full rig" (con cassa), spegni la **Cassa**.
+  - I modelli *standard* o *A2* suonano meglio; *lite* / *feather* consumano meno CPU.
+- Il forum e la community di Neural Amp Modeler su [neuralampmodeler.com](https://www.neuralampmodeler.com).
+
+### IR di casse reali
+
+In **Cassa** ci sono anche quattro IR reali (Celestion, Eminence, Mesa, Ampeg), oltre alle
+tre casse sintetiche. Con un modello NAM "amp only" usa sempre una IR reale.
+
 ## Cosa c'è nella catena
 
 ```
-Focusrite IN → Input 1/2 → Noise gate → Input gain → filtro pre-distorsione
-  → Stadio 1 (WaveShaper, oversampling 4x) → Stadio 2 (WaveShaper, oversampling 4x)
+Focusrite IN → Input 1/2 → Noise gate → Input gain
+  → preampli: GuitAmp interno (filtro pre-distorsione → 2 WaveShaper, oversampling 4x)
+              oppure modello NAM (rete neurale in WebAssembly, AudioWorklet)
   → Bass / Middle / Treble / Presence → Master
   → Cassa (convoluzione con IR) → Delay → Riverbero → Limiter di sicurezza → Focusrite OUT
 ```
@@ -90,7 +126,8 @@ Focusrite IN → Input 1/2 → Noise gate → Input gain → filtro pre-distorsi
 | **Gain** | Quantità di distorsione del preamp |
 | **Bass / Middle / Treble / Presence** | Equalizzatore (5 = piatto, ±12 dB) |
 | **Master** | Volume generale |
-| **Cassa** | Tre casse simulate (4x12, 2x12, 1x12) oppure una tua IR in `.wav` |
+| **Ampli** | L'ampli interno oppure un modello NAM (inclusi o caricati da file) |
+| **Cassa** | Tre casse simulate (4x12, 2x12, 1x12), quattro IR reali oppure una tua IR in `.wav` |
 | **Delay / Riverbero** | Effetti in uscita, con interruttore On/Off |
 
 Manopole: trascina in verticale (Shift = regolazione fine), usa la rotellina o le frecce,
@@ -99,8 +136,9 @@ salvati nel browser; con **Salva come…** crei i tuoi preset.
 
 ### Usare IR di casse reali
 
-Le casse integrate sono sintetiche. Con una IR reale il suono migliora molto: scarica un
-pacchetto di IR gratuite (cerca "free guitar cabinet IR"), poi **Cassa → Carica IR (.wav)**.
+Oltre alle quattro IR reali incluse puoi usare le tue: scarica un pacchetto di IR
+gratuite (anche su [TONE3000](https://www.tone3000.com), oppure cerca "free guitar cabinet IR"),
+poi **Cassa → Carica IR (.wav)**.
 L'IR personalizzata non viene salvata tra una sessione e l'altra: va ricaricata.
 
 ## Problemi comuni
@@ -111,7 +149,8 @@ L'IR personalizzata non viene salvata tra una sessione e l'altra: va ricaricata.
 | Non sento niente | Controlla che il LED **IN** si muova. Se no, cambia **Canale** (Input 1/2) o ingresso. Controlla il volume cuffie della Focusrite. |
 | Sento la chitarra pulita sotto il suono | Spegni il Direct Monitor della Focusrite. |
 | Fischi o ronzii | Alza **Gate**, abbassa **Gain** o **Presence**, allontanati dai monitor. |
-| Crepitii | Latenza su **Interattiva**, chiudi altre app/schede, ricollega la scheda. |
+| Crepitii | Latenza su **Interattiva**, chiudi altre app/schede, ricollega la scheda. Con NAM prova **Qualità NAM → Leggera**. |
+| Il modello NAM non si carica | Deve essere un file `.nam` (non `.json` di altri formati né un'IR `.wav`). Se il browser è vecchio, aggiorna Chrome. |
 | LED rosso su IN | Abbassa il gain sulla Focusrite. |
 | LED rosso su OUT | Abbassa **Master** (il limiter evita comunque picchi pericolosi). |
 | Errore sul permesso | Chrome → icona a sinistra dell'indirizzo → Microfono: Consenti, poi ricarica. |
@@ -126,9 +165,20 @@ js/amp.js               catena Web Audio (AmpEngine)
 js/dsp.js               curve di saturazione, filtri, generazione IR di cassa e riverbero
 js/knob.js              componente manopola
 js/presets.js           preset di fabbrica e salvataggio preset utente
+js/library.js           elenco dei modelli NAM e delle IR incluse
 worklets/noise-gate.js  noise gate (AudioWorklet)
+vendor/nam/             motore NAM in WebAssembly (neural-amp-modeler-wasm 4.1.0, MIT)
+assets/nam/             modelli NAM inclusi
+assets/ir/              IR di casse reali incluse
+assets/di-reference.wav DI di chitarra usata per pareggiare il volume dei modelli
 avvia.command           avvio con doppio clic su macOS
 scripts/serve.pl        server locale minimo in Perl (nessuna dipendenza)
 ```
+
+Crediti: motore NAM e contenuti in `assets/` da [TONE3000](https://github.com/tone-3000/nam-wasm)
+(licenza MIT, vedi `vendor/nam/LICENSE` e `assets/CREDITS.md`), basati su
+[NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) di Steven Atkinson (MIT).
+Per aggiornare il motore: `npm pack neural-amp-modeler-wasm` e copia `dist/index.js`,
+`dist/nam-worklet.js` e `dist/nam-engine.wasm` in `vendor/nam/`.
 
 Per il debug, dalla console di Chrome l'istanza del motore è disponibile come `window.guitamp`.

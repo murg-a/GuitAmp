@@ -1,5 +1,6 @@
 import { AmpEngine, DEFAULT_PARAMS, listDevices, canSelectOutput } from './amp.js';
 import { Knob } from './knob.js';
+import { NAM_MODELS, CAB_IRS } from './library.js';
 import {
   FACTORY_PRESETS, loadUserPresets, saveUserPreset, deleteUserPreset,
 } from './presets.js';
@@ -14,6 +15,12 @@ const saved = (() => {
   try { return JSON.parse(localStorage.getItem(STATE_KEY)) || {}; } catch { return {}; }
 })();
 engine.setParams({ ...DEFAULT_PARAMS, ...(saved.params || {}) });
+const CUSTOM_NAM_KEY = 'guitamp.customNam';
+try {
+  // L'ultimo file .nam caricato resta disponibile anche dopo aver ricaricato la pagina.
+  const c = JSON.parse(localStorage.getItem(CUSTOM_NAM_KEY));
+  if (c && c.text) { engine.customNam = c.text; engine.customNamName = c.name || 'modello.nam'; }
+} catch { /* niente */ }
 const devicePrefs = { inputId: '', outputId: '', latency: 'interactive', ...(saved.devices || {}) };
 
 let persistTimer;
@@ -74,6 +81,94 @@ function syncChannelButtons() {
   });
 }
 
+// ---------- Ampli: interno o modello NAM ----------
+function renderAmpSelect() {
+  const sel = $('ampSelect');
+  sel.innerHTML = '';
+  sel.appendChild(new Option('GuitAmp (interno: Clean / Crunch / Lead)', 'builtin'));
+  const og = document.createElement('optgroup');
+  og.label = 'Modelli NAM (ampli reali)';
+  for (const m of NAM_MODELS) og.appendChild(new Option(`NAM · ${m.name}`, `nam:${m.id}`));
+  if (engine.customNam) og.appendChild(new Option(`NAM · ${engine.customNamName}`, 'nam:custom'));
+  sel.appendChild(og);
+  sel.appendChild(new Option('Carica file .nam…', 'load'));
+}
+
+function ampSelectValue() {
+  const p = engine.params;
+  if (p.ampModel !== 'nam') return 'builtin';
+  if (p.namModel === 'custom') return engine.customNam ? 'nam:custom' : `nam:${NAM_MODELS[0].id}`;
+  return NAM_MODELS.some((m) => m.id === p.namModel) ? `nam:${p.namModel}` : `nam:${NAM_MODELS[0].id}`;
+}
+
+function syncAmpUI() {
+  const nam = engine.params.ampModel === 'nam';
+  $('ampSelect').value = ampSelectValue();
+  $('namQuality').value = engine.params.namQuality === 'light' ? 'light' : 'full';
+  document.querySelector('.panel.amp').classList.toggle('nam-mode', nam);
+  updateNamInfo();
+}
+
+function updateNamInfo(status = engine.namStatus) {
+  const el = $('namInfo');
+  let msg = '';
+  let warn = false;
+  if (engine.params.ampModel === 'nam') {
+    if (!engine.running) msg = 'Modello NAM: si carica quando accendi.';
+    else if (status === 'loading') msg = 'Caricamento del modello NAM…';
+    else if (status === 'error') { msg = `Modello NAM non caricato (${engine.namError}): uso l'ampli interno.`; warn = true; }
+    else if (status === 'ready') {
+      msg = 'Modello NAM attivo. Il Gain decide quanto spingi l\'ampli; i toni agiscono dopo il modello.';
+      const sr = engine.namInfo && engine.namInfo.sampleRate;
+      if (sr && engine.ctx && Math.round(engine.ctx.sampleRate) !== Math.round(sr)) {
+        msg += ` Il modello è a ${sr / 1000} kHz ma la scheda è a ${(engine.ctx.sampleRate / 1000).toFixed(1)} kHz: `
+          + 'il timbro cambia un po\'. Imposta la Focusrite a 48 kHz (Configurazione MIDI Audio) e riaccendi.';
+        warn = true;
+      }
+    }
+  }
+  el.textContent = msg;
+  el.classList.toggle('warn', warn);
+}
+engine.onNamStatus = (status) => updateNamInfo(status);
+
+$('ampSelect').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (v === 'load') {
+    $('ampSelect').value = ampSelectValue();
+    $('namFile').click();
+    return;
+  }
+  if (v === 'builtin') {
+    setParam('ampModel', 'builtin');
+  } else {
+    engine.params.namModel = v.slice(4);
+    setParam('ampModel', 'nam');
+  }
+  syncAmpUI();
+});
+
+$('namQuality').addEventListener('change', (e) => setParam('namQuality', e.target.value));
+
+$('namFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    await engine.loadNamFile(file);
+    try {
+      localStorage.setItem(CUSTOM_NAM_KEY, JSON.stringify({ name: file.name, text: engine.customNam }));
+    } catch {
+      console.warn('Modello troppo grande per essere ricordato: andrà ricaricato dopo un refresh.');
+    }
+    renderAmpSelect();
+    syncAmpUI();
+    persist();
+  } catch (err) {
+    setStatus(`Impossibile caricare il modello: ${err.message}`, true);
+  }
+});
+
 $('inputChannel').addEventListener('change', (e) => setParam('inputChannel', e.target.value));
 
 $('cabModel').addEventListener('change', (e) => {
@@ -103,9 +198,11 @@ function syncUI() {
   for (const name of TOGGLES) $(name).checked = !!engine.params[name];
   if (!['auto', 'in1', 'in2'].includes(engine.params.inputChannel)) engine.params.inputChannel = 'auto';
   $('inputChannel').value = engine.params.inputChannel;
-  $('cabModel').value = engine.params.cabModel === 'custom' && !engine.customIR ? '4x12' : engine.params.cabModel;
   if (engine.params.cabModel === 'custom' && !engine.customIR) engine.params.cabModel = '4x12';
+  if (![...$('cabModel').options].some((o) => o.value === engine.params.cabModel)) engine.params.cabModel = '4x12';
+  $('cabModel').value = engine.params.cabModel;
   syncChannelButtons();
+  syncAmpUI();
 }
 
 // ---------- Preset ----------
@@ -133,7 +230,7 @@ $('preset').addEventListener('change', (e) => {
   if (!v) return;
   const preset = v.startsWith('f:') ? FACTORY_PRESETS[v.slice(2)] : loadUserPresets()[v.slice(2)];
   if (!preset) return;
-  engine.setParams(preset);
+  engine.setParams({ ampModel: 'builtin', ...preset });
   syncUI();
   persist();
 });
@@ -217,6 +314,7 @@ async function powerOn() {
     await engine.start(devicePrefs);
     $('power').setAttribute('aria-pressed', 'true');
     $('power').querySelector('.power-label').textContent = 'Spegni';
+    updateNamInfo();
     const info = engine.info();
     const total = (info.baseLatency + info.outputLatency + info.inputLatency) * 1000;
     $('latencyInfo').textContent =
@@ -236,6 +334,7 @@ async function powerOn() {
 }
 
 function powerOffUI() {
+  setTimeout(() => updateNamInfo(), 0);
   $('power').setAttribute('aria-pressed', 'false');
   $('power').querySelector('.power-label').textContent = 'Accendi';
   $('latencyInfo').textContent = '–';
@@ -295,6 +394,8 @@ engine.onAutoChannel = (ch) => {
 };
 
 // ---------- Init ----------
+for (const ir of CAB_IRS) $('cabIrGroup').appendChild(new Option(`IR · ${ir.name}`, `ir:${ir.id}`));
+renderAmpSelect();
 $('latency').value = devicePrefs.latency;
 syncUI();
 renderPresets();

@@ -58,6 +58,24 @@
     </section>
 
     <section class="panel amp">
+      <div class="amp-model">
+        <div class="field">
+          <label for="ampSelect">Ampli</label>
+          <select id="ampSelect"></select>
+        </div>
+        <label class="file" title="Carica un modello Neural Amp Modeler (.nam), per esempio scaricato da TONE3000">
+          Carica .nam
+          <input type="file" id="namFile" accept=".nam,application/json">
+        </label>
+        <div class="field nam-only">
+          <label for="namQuality">Qualità NAM</label>
+          <select id="namQuality">
+            <option value="full">Piena</option>
+            <option value="light">Leggera (meno CPU)</option>
+          </select>
+        </div>
+        <div id="namInfo" class="hint nam-info"></div>
+      </div>
       <div class="amp-head">
         <div class="channels" role="radiogroup" aria-label="Canale dell'ampli">
           <button data-channel="clean">Clean</button>
@@ -82,6 +100,7 @@
           <option value="4x12">4x12 chiusa (moderna)</option>
           <option value="2x12">2x12 (britannica)</option>
           <option value="1x12">1x12 aperta (vintage)</option>
+          <optgroup label="IR reali" id="cabIrGroup"></optgroup>
           <option value="custom">IR personalizzata…</option>
         </select>
         <label class="file">

@@ -97,3 +97,10 @@ select { max-width: 100%; }
 button:disabled { opacity: .45; cursor: default; border-color: var(--panel-edge); }
 .amp-switches { display: flex; gap: 16px; }
 .latency-info.warn { color: #e7d24a; }
+.amp-model { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #5a4a37; }
+.amp-model .field { flex: 0 1 auto; min-width: 150px; }
+.amp-model #ampSelect { min-width: 260px; }
+.nam-info { flex: 1 1 100%; }
+.nam-info.warn { color: #e7d24a; }
+.amp.nam-mode .channels { visibility: hidden; }
+.amp:not(.nam-mode) .nam-only { display: none; }
