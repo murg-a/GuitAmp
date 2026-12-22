@@ -1,0 +1,36 @@
+name: Core
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila
+        run: |
+          cmake -S core -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --verbose
+      - name: Il file per il browser suona come il nativo
+        if: matrix.os == 'ubuntu-latest'
+        run: node core/tests/web.mjs build/guitamp-render
+
+  web:
+    runs-on: ubuntu-latest
+    container: emscripten/emsdk:7.0.5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila in WebAssembly
+        run: core/build-web.sh

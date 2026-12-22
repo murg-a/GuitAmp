@@ -154,25 +154,27 @@ Ampli NAM, quattro distorsioni, casse, delay e riverbero nel browser.
 
 **Chiusa quando** i due documenti sono approvati.
 
-### Fase 2: core
+### Fase 2: core (da provare)
 
-Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce audio.
+Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce audio. È nella
+cartella [`core/`](../core/README.md), e si prova nel browser con la pagina [`prova/`](../prova/).
 
-- [ ] Struttura del progetto, compilazione nativa e WebAssembly, test automatici a ogni modifica
-- [ ] Elenco unico dei parametri: identificatore, intervallo, valore iniziale, unità
-- [ ] Conversione di quanto già esiste: gate, distorsioni, ampli NAM, cassa
-- [ ] Preset: lettura, scrittura, versione del formato
-- [ ] Secondo microfono e link tra ampli e cassa
-- [ ] EQ a bande, chorus, delay, riverbero, livello di uscita
-- [ ] Pitch e drop tune
-- [ ] Bypass dell'ampli e della cassa, qualità leggera
-- [ ] Accordatore
-- [ ] Comandi MIDI tradotti in parametri
+- [x] Struttura del progetto, compilazione nativa e WebAssembly, test automatici a ogni modifica
+- [x] Elenco unico dei parametri: identificatore, intervallo, valore iniziale, unità
+- [x] Conversione di quanto già esiste: gate, distorsioni, ampli NAM, cassa
+- [x] Preset: lettura, scrittura, versione del formato
+- [x] Secondo microfono e link tra ampli e cassa
+- [x] EQ a bande, chorus, delay, riverbero, livello di uscita
+- [x] Pitch e drop tune
+- [x] Bypass dell'ampli e della cassa, qualità leggera
+- [x] Accordatore
+- [x] Comandi MIDI tradotti in parametri
 
 Il **drop tune** ha un obiettivo semplice: abbassare l'accordatura con una buona resa, anche sugli
 accordi, e con un gesto solo. È semplice da usare ma è il pezzo più incerto da realizzare, perché
-trasporre accordi con poca latenza e senza artefatti è difficile. Si prova da solo all'inizio della
-fase. Se non convince, esce dalla prima versione senza bloccare il resto.
+trasporre accordi con poca latenza e senza artefatti è difficile. Le misure sono buone (vedi il
+[documento tecnico](TECNICO.md#32-pitch)), manca la prova con la chitarra. Se non convince, esce
+dalla prima versione senza bloccare il resto.
 
 **Chiusa quando** l'intera catena gira da riga di comando su un file audio, i test passano su
 Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
@@ -183,7 +185,7 @@ Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
 - [ ] Interfaccia del mockup, collegata ai parametri del core
 - [ ] Knob più rigidi, provati e regolati
 - [ ] MIDI nel browser
-- [ ] Preset di fabbrica rifatti per la nuova catena
+- [ ] Preset di fabbrica rifiniti per la nuova catena (oggi sono quelli del prototipo, convertiti)
 - [ ] Prove con chitarra e scheda audio vere, poi rifinitura
 
 **Chiusa quando** suono e interfaccia convincono e la nuova app sostituisce il prototipo online.
