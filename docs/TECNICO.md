@@ -97,7 +97,7 @@ Un NAM o una IR entra nel repo solo se in `assets/CREDITS.md` ci sono **autore, 
 | T3K | No, senza permesso scritto dell'autore |
 | "Gratis", senza licenza | No |
 
-Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.com/api/terms) vietano di includere il catalogo in un prodotto senza permesso. L'utente può comunque caricare i propri file `.nam` e `.wav`, che restano sul suo computer.
+Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.com/api/terms) vietano di includere il catalogo in un prodotto senza permesso. **Niente file `.nam` dell'utente.** Andre ha deciso che GuitAmp offre solo gli ampli scelti e curati dal progetto. Il pulsante "Carica .nam" del prototipo quindi sparisce. Le IR dell'utente, che oggi si possono caricare, sono ancora da decidere ([sezione 9](#9-da-decidere)).
 
 ### 2.5 Dati tecnici
 
@@ -109,7 +109,7 @@ Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.co
 | Leggera | 1.871 | Qualità leggera, per computer lenti |
 
 - **Frequenza.** Fuori da 48 kHz il timbro cambia. Il browser oggi avvisa soltanto; il core deve convertire a 48 kHz intorno alla rete.
-- **Livello.** Ogni modello viene misurato con la DI di prova e portato a -17 dB RMS, con una correzione massima di ±24 dB. Per gli ampli inclusi il core userà valori già calcolati; la misura resta per i file dell'utente.
+- **Livello.** Ogni modello viene misurato con la DI di prova e portato a -17 dB RMS, con una correzione massima di ±24 dB. Gli ampli sono solo quelli inclusi, quindi il core userà valori già calcolati: niente misura all'avvio.
 - **Eclipse contiene già un boost** davanti all'ampli. Aggiungere Green Scream significa metterne un secondo.
 
 **Casse.**
@@ -128,7 +128,7 @@ Tutte sono mono. Il motore usa al massimo il primo secondo e porta ogni IR a ene
 |---|---|---|
 | [neural-amp-modeler-wasm](https://github.com/tone-3000/nam-wasm) 4.1.0 | Motore NAM del prototipo web | MIT |
 | [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) | Motore A2 in C senza dipendenze, candidato per il core | MIT |
-| [NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) | Motore NAM di riferimento, per i modelli non A2 | MIT |
+| [NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) | Motore NAM di riferimento, per i controlli automatici | MIT |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Candidato da provare per il Drop Tune | MIT |
 
 Sono tutte compatibili con la GPLv3. Le note di copyright vanno distribuite insieme al programma.
@@ -157,7 +157,7 @@ Per tutti, Level o Volume a 5 lascia circa lo stesso volume della chitarra; a 10
 | **Pitch a pedale** (nome da scegliere) | Alza la nota fino a un'ottava seguendo il pedale | Movimento continuo, senza scalini. Va suonato con un pedale d'espressione |
 | **Drop Tune** | Abbassa l'accordatura da 1 a 12 semitoni | Polifonico: deve reggere gli accordi, non solo le note singole |
 
-Il Drop Tune è il blocco più difficile. Ogni metodo polifonico aggiunge ritardo, quindi va fatto un prototipo prima di promettere un risultato. Obiettivo proposto: meno di 15 ms aggiunti, e zero quando è spento.
+Il Drop Tune deve essere **semplice**: un interruttore e una manopola con i semitoni, nient'altro da regolare. Conta la buona resa. È anche il blocco più difficile: ogni metodo polifonico aggiunge ritardo, quindi si parte da un prototipo da provare a orecchio. Obiettivo proposto: meno di 15 ms aggiunti, e zero quando è spento.
 
 "[DigiTech Whammy](https://trademarks.justia.com/762/63/digitech-76263842.html)" è un marchio registrato negli Stati Uniti. Nel codice il pedale si chiama `bend`, così il nome visibile si può scegliere dopo. Una proposta è **Sky Bend**, da verificare prima dell'uso.
 
@@ -227,7 +227,8 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 
 | Identificativo | Valori | Predefinito | Stato |
 |---|---|---|---|
-| `amp.model` | `lagoon`, `vulcan`, `eclipse`, `user` | `vulcan` | C'è |
+| `amp.on` | sì / no | sì | Deciso. Spento, il segnale salta rete, toni e Master |
+| `amp.model` | `lagoon`, `vulcan`, `eclipse` | `vulcan` | C'è |
 | `amp.gain` | 0–10 (da -18 a +18 dB verso la rete, 5 = 0 dB) | 5 | C'è |
 | `amp.bass` | 0–10 (±12 dB, sotto 120 Hz) | 5 | C'è |
 | `amp.middle` | 0–10 (±12 dB, a 650 Hz) | 5 | C'è |
@@ -239,8 +240,8 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 
 | Identificativo | Valori | Predefinito | Stato |
 |---|---|---|---|
-| `cab.on` | sì / no | sì | C'è |
-| `cab.model` | `eminence`, `celestion`, `mesa`, `user` | `celestion` | C'è |
+| `cab.on` | sì / no | sì | C'è. Spento, il segnale salta IR e microfoni |
+| `cab.model` | `eminence`, `celestion`, `mesa` | `celestion` | C'è. Si aggiunge `user` se restano le IR dell'utente |
 | `cab.link` | sì / no | sì | Deciso |
 | `cab.dyn.on`, `cab.cond.on` | sì / no | sì, sì | Deciso |
 | `cab.dyn.position`, `cab.cond.position` | 0–10 (centro–bordo) | 4,5 e 0,5 | C'è per un microfono |
@@ -248,6 +249,8 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 | `cab.blend` | 0–100% di condensatore | 35 | Deciso |
 
 I valori predefiniti sono quelli consigliati per Vulcan.
+
+**Bypass di ampli e cassa.** Sono separati: si può spegnere l'ampli e tenere la cassa, o il contrario, per esempio per usare un ampli o una cassa veri. Il passaggio è in dissolvenza e a volume compensato, perché senza cassa il suono è molto più forte e aspro.
 
 ### EQ, effetti e uscita
 
@@ -270,7 +273,7 @@ I valori predefiniti sono quelli consigliati per Vulcan.
 
 ### Fuori dai preset
 
-Dipendono dal computer o dal momento, non dal suono: scheda audio, canale d'ingresso, latenza, qualità dei modelli (completa o leggera), bypass generale, accordatore e mappa MIDI.
+Dipendono dal computer o dal momento, non dal suono: scheda audio, canale d'ingresso, latenza, qualità dei modelli (completa o leggera, confermata da Andre), bypass generale, accordatore e mappa MIDI.
 
 ## 5. Confini del core
 
@@ -286,7 +289,7 @@ public:
   void prepare(double sampleRate, int maxBlock);       // fuori dal thread audio
   void setParameter(ParamId id, float value);          // da qualsiasi thread
   float parameter(ParamId id) const;
-  void loadAmp(std::span<const std::byte> nam);        // preparato altrove, scambio in dissolvenza
+  void loadAmp(AmpId id, std::span<const std::byte> nam);  // solo ampli inclusi, scambio in dissolvenza
   void loadCab(std::span<const float> ir, double sampleRate);
   void midi(std::span<const std::uint8_t> message, int sampleOffset);
   void process(const float* in, float* outL, float* outR, int frames);  // thread audio
@@ -327,14 +330,12 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
     "green.on": true,
     "green.drive": 0,
     "green.level": 8.5
-  },
-  "files": {}
+  }
 }
 ```
 
 - **I parametri mancanti** prendono il valore predefinito. Salvando, si scrivono tutti.
 - **I parametri sconosciuti** si ignorano senza errore, ma si conservano se il file viene salvato di nuovo.
-- **File dell'utente.** Con `amp.model` o `cab.model` su `user`, `files` contiene nome e SHA-256, mai il file stesso: potrebbe non essere ridistribuibile. Se manca, il programma lo chiede.
 - **Link (proposta).** Un preset deve suonare come è stato salvato, quindi i suoi valori di cassa e microfoni vincono sempre. Il link agisce solo quando si cambia ampli a mano. Nel mockup oggi succede il contrario.
 
 ### Conversione dei preset attuali
@@ -349,6 +350,7 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
 | `micPosition`, `micDistance` | `cab.dyn.position`, `cab.dyn.distance` in cm (1 + 3 × valore), condensatore spento |
 | `delayFeedback` | `delay.repeats` |
 | `pedalOrder` | Eliminato. Chi usava due pedali in un altro ordine sentirà una differenza |
+| `namModel`: `custom` | L'ampli del canale scelto. Il file dell'utente non si usa più |
 | Casse sintetiche `4x12`, `2x12`, `1x12` | La cassa consigliata per l'ampli |
 
 I 13 preset di fabbrica vanno convertiti e rinominati dove contengono un marchio: "JCM800 spinto", "5153 + Screamer", "Chainsaw domato (5153)" e "Fuzz + JCM". Lo stesso vale per i nomi delle tre casse sullo schermo, che per ora sono marchi. L'origine resta indicata nella documentazione.
@@ -377,6 +379,7 @@ GuitAmp ascolta tutti i canali MIDI.
 | **CC 113** | Tap tempo del delay |
 | **CC 114** | Accordatore, con uscita in muto |
 | **CC 115, 116** | Preset precedente, successivo |
+| **CC 117, 118** | Bypass dell'ampli (`amp.on`), bypass della cassa (`cab.on`) |
 
 I numeri 14, 20–31 e 102–119 non hanno un significato fissato dallo standard MIDI, quindi è raro che un controller li usi per altro.
 
@@ -427,6 +430,7 @@ Sono valori di partenza: il peso giusto si trova provandolo. Le costanti vanno t
 |---|---|
 | Ampli e casse senza provenienza chiara: conferma degli autori o sostituzione? | Prima della versione installabile |
 | Nome del pitch a pedale, e conferma di Slow Tide | Prima di mostrarli nel programma |
+| L'utente può caricare una propria IR? | Prima di fissare il formato dei preset |
 | Nomi delle casse senza marchi | Con la nuova interfaccia |
 | Peso delle manopole | Alla prima prova nell'app web |
 | Metodo e ritardo accettabile del Drop Tune | Dopo il prototipo |
