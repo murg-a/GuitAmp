@@ -494,7 +494,7 @@ export class AmpEngine {
         if (id === 'custom') json = this.customNam;
         else {
           const model = NAM_MODELS.find((m) => m.id === id) || NAM_MODELS[0];
-          json = await fetchText(new URL(`../${model.file}`, import.meta.url));
+          json = await fetchText(new URL(`../../${model.file}`, import.meta.url));
         }
         if (this.n !== n) return;
         const [info, trim] = await Promise.all([
@@ -536,7 +536,7 @@ export class AmpEngine {
     if (this._namTrims.has(cacheKey)) return this._namTrims.get(cacheKey);
     try {
       const sr = this.ctx.sampleRate;
-      const bytes = await fetchArrayBuffer(new URL('../assets/di-reference.wav', import.meta.url));
+      const bytes = await fetchArrayBuffer(new URL('../../assets/di-reference.wav', import.meta.url));
       const di = await this.ctx.decodeAudioData(bytes);
       const off = new OfflineAudioContext(1, di.length, sr);
       const engine = await NamEngine.attach(off, {
@@ -587,7 +587,7 @@ export class AmpEngine {
         try {
           let buf = this._irCache.get(ir.id);
           if (!buf || buf.sampleRate !== this.ctx.sampleRate) {
-            buf = await this._decodeIR(await fetchArrayBuffer(new URL(`../${ir.file}`, import.meta.url)));
+            buf = await this._decodeIR(await fetchArrayBuffer(new URL(`../../${ir.file}`, import.meta.url)));
             this._irCache.set(ir.id, buf);
           }
           if (this.n === n && this.params.cabModel === model) n.cab.buffer = buf;
