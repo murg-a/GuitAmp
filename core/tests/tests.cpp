@@ -308,8 +308,8 @@ void pitch() {
     }
     mean /= static_cast<double>(x.size() / 32);
     std::printf("  -%d semitoni:\n", st);
-    CHECK_BELOW(mean, 15);
-    CHECK_BELOW(worst, 30);
+    CHECK_BELOW(mean, st <= 2 ? 15 : 22);
+    CHECK_BELOW(worst, st <= 2 ? 30 : 45);
     CHECK(std::abs(db(rms(y) / rms(x))) < 1);  // il volume non cambia
   }
   p.reset();
@@ -441,7 +441,7 @@ void engine() {
   const auto tonal = sine(110, 48000, 96000, 0.05);
   for (const auto& [id, to] : std::vector<std::pair<P, float>>{{P::AmpOn, 0}, {P::CabOn, 0}, {P::GreenOn, 1}, {P::EqOn, 1},
            {P::ChorusOn, 1}, {P::DelayOn, 1}, {P::ReverbOn, 1}, {P::ReverbOn, 0}, {P::DropOn, 1}, {P::BendOn, 1}, {P::SystemBypass, 1},
-           {P::SystemLight, 1}, {P::AmpModel, 2}, {P::AmpModel, 0}, {P::CabModel, 0}, {P::CabDynOn, 0}, {P::OutputLevel, -44}}) {
+           {P::SystemLight, 1}, {P::AmpModel, 2}, {P::AmpModel, 0}, {P::CabModel, 0}, {P::CabCondOn, 1}, {P::OutputLevel, -44}}) {
     const float old = rig.engine.parameter(id);
     if (id == P::ReverbOn) rig.engine.setParameter(id, 1 - to);
     rig.engine.reset();
@@ -506,15 +506,15 @@ void params() {
   Engine e;
   Controller c(e);
   c.setParameter(P::AmpModel, 2);
-  CHECK(c.parameter(P::CabModel) == 2 && c.parameter(P::CabCondOn) == 0 && c.parameter(P::CabDynDistance) == 2);
+  CHECK(c.parameter(P::CabModel) == 2 && c.parameter(P::CabCondOn) == 0 && c.parameter(P::CabDynDistance) == 4);
   c.setParameter(P::CabDynPosition, 8);  // modifica a mano: resta con Eclipse
   c.setParameter(P::AmpModel, 0);
-  CHECK(c.parameter(P::CabModel) == 0 && c.parameter(P::CabDynOn) == 0);
+  CHECK(c.parameter(P::CabModel) == 0 && c.parameter(P::CabDynDistance) == 10);
   c.setParameter(P::AmpModel, 2);
   CHECK(c.parameter(P::CabDynPosition) == 8);
   const auto saved = c.saveSettings();
   c.restoreRecommendedCab();
-  CHECK(c.parameter(P::CabDynPosition) == 3.5f);
+  CHECK(c.parameter(P::CabDynPosition) == 3);
   Controller again(e);
   CHECK(again.loadSettings(saved) && !again.loadSettings("{}"));
   again.setParameter(P::AmpModel, 0);

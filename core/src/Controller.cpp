@@ -22,10 +22,11 @@ bool isCabParam(P id) {
 
 const CabSetup& recommendedCab(Amp amp) {
   // Cassa, poi per ogni microfono: acceso, posizione, distanza in cm. Infine il bilanciamento.
+  // Sono i suoni del prototipo, con un microfono solo: il secondo si aggiunge a mano.
   static constexpr CabSetup kSetups[] = {
-      {{0, 0, 4.5f, 4, 1, 3, 15, 35}},      // Lagoon: solo condensatore
-      {{1, 1, 4.5f, 4, 1, 0.5f, 18, 35}},   // Vulcan: tutti e due
-      {{2, 1, 3.5f, 2, 0, 0.5f, 18, 35}},   // Eclipse: solo dinamico
+      {{0, 1, 2.5f, 10, 0, 3, 15, 35}},   // Lagoon
+      {{1, 1, 3, 7, 0, 0.5f, 18, 35}},    // Vulcan
+      {{2, 1, 3, 4, 0, 0.5f, 18, 35}},    // Eclipse
   };
   return kSetups[static_cast<size_t>(amp)];
 }

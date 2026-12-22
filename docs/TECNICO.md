@@ -171,9 +171,11 @@ Il Drop Tune deve essere **semplice**: un interruttore e una manopola con i semi
 |---|---|
 | 1 semitono in giù | 6 ms |
 | 2 semitoni in giù | 10 ms |
-| 5 semitoni in giù | 13 ms |
-| 12 semitoni in giù | 14 ms |
+| 5 semitoni in giù | 17 ms |
+| 12 semitoni in giù | 21 ms |
 | Verso l'alto (pitch a pedale) | 16–24 ms |
+
+Oltre i 2 semitoni il ritardo cresce di proposito. Più si scende più i salti sono fitti, e si sentono come una risonanza: con una corsa più lunga sono un terzo in meno e quelli riusciti male circa la metà.
 
 Scendendo, una nota suonata dopo il silenzio parte con meno di 1 ms di ritardo (misurato a 2 semitoni). Salendo il ritardo è più alto: la testina corre verso il presente e deve tenersi un margine.
 
@@ -191,7 +193,7 @@ NAM non cattura gli effetti basati sul tempo, quindi questi sono calcolati dal p
 | **Midnight Echo** | Delay analogico | Time, Repeats, Mix | Ripetizioni sempre più scure, come nel delay di oggi (taglio a 3,5 kHz) |
 | **Marble Plate** | Riverbero a piastra | Decay, Tone, Mix | Calcolato, con lo schema di [Jon Dattorro](https://ccrma.stanford.edu/~dattorro/EffectDesignPart1.pdf) |
 
-La libreria di TONE3000 contiene una IR della piastra EMT 140, ma ha lo stesso problema di provenienza delle casse. Calcolare il riverbero evita il dubbio e permette di muovere Decay e Tone mentre si suona. Il suono è diverso da quello del prototipo.
+La libreria di TONE3000 contiene una IR della piastra EMT 140, ma ha lo stesso problema di provenienza delle casse. Calcolare il riverbero evita il dubbio e permette di muovere Decay e Tone mentre si suona. Volume e timbro sono regolati su quelli del prototipo, entro circa 1 dB. I tempi di Decay dei preset sono aumentati di un quarto, perché la coda si spegne in modo diverso.
 
 ### 3.4 Cassa e microfoni
 
@@ -201,11 +203,13 @@ Le IR attuali sono una registrazione sola per cassa. Posizione, distanza e tipo 
 
 Con il **link** acceso, cambiando ampli cambiano anche cassa e microfoni:
 
-| Ampli | Cassa | Dinamico | Condensatore | Bilanciamento |
-|---|---|---|---|---|
-| **Lagoon** | 1x12 Eminence | spento | posizione 3, 15 cm | solo condensatore |
-| **Vulcan** | 2x12 Celestion | posizione 4,5, 4 cm | posizione 0,5, 18 cm | 65 / 35 |
-| **Eclipse** | 4x12 Mesa | posizione 3,5, 2 cm | spento | solo dinamico |
+| Ampli | Cassa | Dinamico | Condensatore |
+|---|---|---|---|
+| **Lagoon** | 1x12 Eminence | posizione 2,5, 10 cm | spento |
+| **Vulcan** | 2x12 Celestion | posizione 3, 7 cm | spento |
+| **Eclipse** | 4x12 Mesa | posizione 3, 4 cm | spento |
+
+Sono i suoni del prototipo. Gli abbinamenti con due microfoni del mockup, provati nel core, toglievano 1–2 dB tra 600 Hz e 5 kHz e Andre li ha trovati peggiori: il condensatore ora si accende a mano.
 
 Posizione 0 è il centro del cono, 10 il bordo. Le modifiche fatte a mano restano abbinate all'ampli finché non si preme "Torna al consigliato". Con il link spento la cassa non cambia. Sono punti di partenza da regolare a orecchio.
 
@@ -263,9 +267,9 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 | `cab.on` | sì / no | sì | C'è. Spento, il segnale salta IR e microfoni |
 | `cab.model` | `eminence`, `celestion`, `mesa`, `user` | `celestion` | C'è. `user` è la IR caricata dall'utente |
 | `cab.link` | sì / no | sì | Deciso |
-| `cab.dyn.on`, `cab.cond.on` | sì / no | sì, sì | Deciso |
-| `cab.dyn.position`, `cab.cond.position` | 0–10 (centro–bordo) | 4,5 e 0,5 | C'è per un microfono |
-| `cab.dyn.distance`, `cab.cond.distance` | 1–31 cm | 4 e 18 | C'è per un microfono |
+| `cab.dyn.on`, `cab.cond.on` | sì / no | sì, no | Deciso |
+| `cab.dyn.position`, `cab.cond.position` | 0–10 (centro–bordo) | 3 e 0,5 | C'è per un microfono |
+| `cab.dyn.distance`, `cab.cond.distance` | 1–31 cm | 7 e 18 | C'è per un microfono |
 | `cab.blend` | 0–100% di condensatore | 35 | Deciso |
 
 I valori predefiniti sono quelli consigliati per Vulcan.
@@ -286,7 +290,7 @@ I valori predefiniti sono quelli consigliati per Vulcan.
 | `delay.repeats` | 0–90% | 30 | C'è |
 | `delay.mix` | 0–100% | 25 | C'è |
 | `reverb.on` | sì / no | sì | C'è |
-| `reverb.decay` | 0,3–6 s | 1,8 | C'è |
+| `reverb.decay` | 0,3–6 s | 2,2 | C'è |
 | `reverb.tone` | 0–10 (scuro–brillante) | 5 | Deciso |
 | `reverb.mix` | 0–100% | 15 | C'è |
 | `output.level` | da -44 a +6 dB, minimo = muto | 0 | Deciso, predefinito proposto |

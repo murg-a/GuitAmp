@@ -248,7 +248,7 @@ void Plate::prepare(double fs) {
     for (size_t k = 0; k < 7; ++k) tap_[i][k] = len(kTap[i][k]);
   }
   phaseInc_ = 0.7 / fs;
-  lowCut_.set(150, fs);
+  lowCut_.set(200, fs);
   reset();
 }
 
@@ -273,9 +273,9 @@ void Plate::set(float seconds, float tone, float mix) {
   decay_ = std::pow(10.0, -3 * 0.725 / 4 / seconds);
   const double cut = 1200 * std::pow(11.0, tone / 10);  // da 1,2 a 13 kHz
   dampA_ = 1 - std::exp(-2 * kPi * std::min(cut * 1.3, 0.45 * fs_) / fs_);
-  band_.set(cut, fs_);
+  band_.set(2.4 * cut, fs_);
   mix_ = mix;
-  level_ = 0.66 * std::sqrt(1 - decay_ * decay_);  // stesso volume a ogni Decay
+  level_ = 1.02 * std::sqrt(1 - decay_ * decay_);  // stesso volume a ogni Decay, e del prototipo
 }
 
 void Plate::process(float* l, float* r, int n) {

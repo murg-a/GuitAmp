@@ -19,14 +19,16 @@ void PitchShifter::prepare(double sampleRate) {
   fs_ = sampleRate;
   const auto ms = [&](double v) { return std::max(1, static_cast<int>(std::lround(v * 0.001 * fs_))); };
   minLag_ = ms(tuning_.minLagMs);
-  maxLag_ = ms(tuning_.maxLagMs);
+  baseLag_ = ms(tuning_.maxLagMs);
+  deepLag_ = std::max(baseLag_, ms(tuning_.deepLagMs));
+  setRatio(ratio_);
   window_ = ms(tuning_.windowMs);
   fade_ = ms(tuning_.fadeMs);
   attackFade_ = ms(tuning_.attackFadeMs);
   searchEvery_ = ms(1.5);
   dec_ = std::max(1, static_cast<int>(std::lround(fs_ / 6000.0)));
   // Spazio per due salti, il tratto da confrontare e la dissolvenza.
-  const int size = nextPow2(2 * maxLag_ + window_ + 4 * fade_ + 64);
+  const int size = nextPow2(2 * deepLag_ + window_ + 4 * fade_ + 64);
   buf_.assign(static_cast<size_t>(size), 0.f);
   mask_ = size - 1;
   const int lowSize = nextPow2(size / dec_ + 8);
@@ -37,6 +39,13 @@ void PitchShifter::prepare(double sampleRate) {
   fastR_ = 1 - std::exp(-1 / (0.012 * fs_));
   slowA_ = 1 - std::exp(-1 / (0.030 * fs_));
   reset();
+}
+
+void PitchShifter::setRatio(double ratio) {
+  ratio_ = ratio;
+  const double down = -12 * std::log2(ratio);
+  const double deep = std::clamp((down - 2) / 5, 0.0, 1.0);  // da 2 a 7 semitoni in giù
+  maxLag_ = baseLag_ + static_cast<int>(deep * (deepLag_ - baseLag_));
 }
 
 void PitchShifter::reset() {
@@ -108,7 +117,8 @@ void PitchShifter::search() {
     longest = maxLag_;
     urgency = 1 - (delay_ - lower) / (0.2 * maxLag_);
   }
-  if (longest < minLag_) return;
+  // Scendendo non si salta finché c'è corsa: ogni salto in meno è un difetto in meno.
+  if (longest < minLag_ || (down && urgency < 0.6)) return;
   if (!down && urgency < 0) return;
 
   const int l0 = std::max(1, minLag_ / dec_);
