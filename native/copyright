@@ -1,0 +1,12 @@
+GuitAmp
+Codice sorgente: https://github.com/murg-a/guitamp
+Licenza del codice di GuitAmp: GNU General Public License versione 3
+(https://www.gnu.org/licenses/gpl-3.0.html)
+
+Questo programma contiene anche:
+
+- JUCE 9.0.7 (https://github.com/juce-framework/JUCE), GNU Affero General Public License
+  versione 3 (https://www.gnu.org/licenses/agpl-3.0.html).
+- Il motore NAM A2 e i modelli e le IR di TONE3000, licenza MIT: vedi assets/CREDITS.md e
+  core/third_party/nam-a2-engine/LICENSE nel codice sorgente.
+- Il carattere Archivo, SIL Open Font License 1.1: vedi app/fonts/OFL.txt.

@@ -1,7 +1,7 @@
 import { AMPS, CABS, DRIVES, EFFECTS, PEDALS, USER_CAB } from './catalog.js';
 import { Store, h, pressed, svg, text } from './dom.js';
-import { DEMO, Host } from './host.js';
-import { irLibrary, myPresets, session, sha256 } from './storage.js';
+import { DEMO } from './devices.js';
+import { Host, irLibrary, myPresets, session, sha256 } from './platform.js';
 import { ampView, cabView, drivesView, effectsView, eqView, pitchView, tunerView } from './views.js';
 import { Widgets } from './widgets.js';
 
@@ -16,7 +16,8 @@ try { factory = await host.init(); } catch (err) {
   root.replaceChildren(h('p', { class: 'loading' }, `GuitAmp non si avvia: ${err.message}. Prova a ricaricare la pagina.`));
   throw err;
 }
-let mine = myPresets.load().filter(readable);
+let mine = [];
+for (const t of myPresets.load()) if (await readable(t)) mine.push(t);
 let irs = await irLibrary.list().catch(() => []);
 
 const store = new Store(host.params);
@@ -24,8 +25,8 @@ const run = (promise) => Promise.resolve(promise).catch((err) => notice(`Errore:
 const set = (id, value) => run(host.call('set', id, value));
 const ui = new Widgets(store, set);
 
-function readable(text_) {
-  try { host.presetValues(text_); return true; } catch { return false; }
+async function readable(text_) {
+  try { await host.presetValues(text_); return true; } catch { return false; }
 }
 
 // ---------- Avvisi ----------
@@ -77,7 +78,7 @@ const selectPreset = (i) => run(host.call('selectPreset', i));
 const stepPreset = (d) => selectPreset(current < 0 ? 0 : (current + d + list().length) % list().length);
 
 async function changeMine(next, select) {
-  myPresets.save(next); // se lo spazio è finito l'errore arriva qui, prima di toccare l'elenco
+  await myPresets.save(next); // se lo spazio è finito l'errore arriva qui, prima di toccare l'elenco
   mine = next;
   await host.setPresets(list());
   if (select >= 0) await host.call('selectPreset', select);
@@ -95,7 +96,7 @@ const saveName = h('input', { type: 'text', required: true, maxlength: 60, autoc
 const saveButton = h('button', { class: 'strong', value: 'ok' });
 const labelSave = () => text(saveButton, mine.some((t) => nameOf(t) === saveName.value.trim()) ? 'Sostituisci' : 'Salva');
 const saveDialog = h('dialog', {}, h('form', { method: 'dialog' }, h('h2', {}, 'Salva preset'), saveName,
-  h('div', { class: 'buttons' }, h('button', { class: 'plain', value: '', formnovalidate: true }, 'Annulla'), saveButton)));
+  h('div', { class: 'buttons' }, h('button', { class: 'plain', type: 'button', onclick: () => saveDialog.close('') }, 'Annulla'), saveButton)));
 saveDialog.onclose = () => {
   const name = saveName.value.trim();
   if (saveDialog.returnValue !== 'ok' || !name) return;
@@ -149,7 +150,7 @@ async function importPreset() {
   if (!file) return;
   menu.hidePopover();
   const content = await file.text();
-  host.presetValues(content); // se il file non va bene si ferma qui
+  await host.presetValues(content); // se il file non va bene si ferma qui
   await keepPreset(content);
   notice(`Preset aperto: ${nameOf(content)}`);
 }
@@ -261,8 +262,7 @@ async function drawDevices() {
   outputs.title = host.canPickOutput ? '' : 'Questo browser usa l\'uscita di sistema. Con Chrome o Edge si può scegliere.';
 }
 async function connectMidi() {
-  if (!host.hasMidi) throw new Error('questo browser non supporta il MIDI. Prova con Chrome, Edge o Firefox');
-  try { await host.connectMidi(); } catch { throw new Error('il browser non ha dato il permesso per il MIDI'); }
+  await host.connectMidi();
   audio.midi = true;
   save();
 }
@@ -279,10 +279,6 @@ async function powerOn() {
   try {
     const used = await host.powerOn({ ...audio, channel: channel() });
     if (used) Object.assign(audio, used);
-  } catch (err) {
-    if (err.name === 'NotAllowedError') throw new Error('il browser non può usare l\'ingresso audio. Consenti il microfono per questo sito e riprova');
-    if (err.name === 'NotFoundError') throw new Error('nessun ingresso audio trovato. Collega la scheda e riprova');
-    throw err;
   } finally { drawDevices(); }
   save();
 }
@@ -298,6 +294,7 @@ host.on('power', (power) => {
   idleNotice();
 });
 host.on('lost', (why) => notice(why, true));
+host.on('notice', (message) => notice(message, true));
 
 // ---------- Catena ----------
 function meter(label) {
@@ -382,7 +379,7 @@ document.addEventListener('contextmenu', (e) => {
     context.replaceChildren(
       h('h3', {}, now ? `MIDI: CC ${now.cc}${now.channel >= 0 ? `, canale ${now.channel + 1}` : ''}` : 'MIDI: non assegnato'),
       item('Assegna MIDI', async () => {
-        if (!host.midiAccess) await connectMidi();
+        if (!host.midiConnected) await connectMidi();
         await host.call('learn', id);
       }),
       ...(now ? [item('Togli MIDI', async () => {
@@ -407,12 +404,19 @@ function showLearning(id) {
 }
 
 // ---------- Stato dal motore ----------
+async function readBase(i) {
+  const values = await host.presetValues(list()[i]);
+  if (i !== current) return; // nel frattempo ne è stato scelto un altro
+  base = values;
+  showPreset();
+}
 let lastNumbers = 0;
 host.on('state', (s) => {
   const moved = s.preset !== current;
   if (moved) {
     current = s.preset;
-    base = current < 0 ? null : host.presetValues(list()[current]);
+    base = null;
+    if (current >= 0) run(readBase(current));
   }
   const changed = store.update(s.values);
   if (changed || moved) { showPreset(); save(); }
@@ -427,7 +431,7 @@ host.on('state', (s) => {
   if (now - lastNumbers > 1000) {
     lastNumbers = now;
     const input = audio.channel === 'auto' && audio.input !== DEMO ? `ingresso ${s.channel + 1} · ` : '';
-    text(numbers, `${input}${(host.ctx.sampleRate / 1000).toLocaleString('it-IT')} kHz · ritardo circa ${Math.round(host.latency())} ms`);
+    text(numbers, `${input}${(host.sampleRate / 1000).toLocaleString('it-IT')} kHz · ritardo circa ${Math.round(host.latency())} ms`);
   }
 });
 
@@ -438,7 +442,7 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      session.save({
+      await session.save({
         ...await host.snapshot(), preset: current < 0 ? null : { mine: current >= factory.length, name: nameOf(list()[current]) },
         light: store.get('system.light'), ir: host.ir?.sha, view, audio,
       });
@@ -458,7 +462,7 @@ if (lastIr) await run(host.loadIr(lastIr, false));
 const find = (p) => (p.mine ? mine.findIndex((t) => nameOf(t) === p.name) + factory.length : factory.findIndex((t) => nameOf(t) === p.name));
 const at = saved.preset ? find(saved.preset) : -1;
 const first = factory.findIndex((t) => nameOf(t) === 'Rock classico');
-host.restore({
+await host.restore({
   sound: saved.sound, settings: saved.settings, light: saved.light,
   preset: saved.sound ? (saved.preset?.mine && at < factory.length ? -1 : at) : first,
 });
@@ -467,7 +471,6 @@ idleNotice();
 ready = true;
 
 run(drawDevices());
-navigator.mediaDevices?.addEventListener?.('devicechange', () => run(drawDevices()));
-document.addEventListener('visibilitychange', () => host.wakeLock());
+host.on('devices', () => run(drawDevices()));
 if (audio.midi && await host.midiAllowed()) run(host.connectMidi());
 setInterval(() => { if (host.power !== 'on') idleNotice(); }, 1000);

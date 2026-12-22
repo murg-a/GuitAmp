@@ -196,9 +196,11 @@ I preset di fabbrica sono ancora quelli del prototipo, convertiti: si rifanno pr
 
 ### Fase 4: preparazione al porting
 
-- [ ] Misure di latenza e carico, e ottimizzazione dei punti lenti
-- [ ] Interfaccia senza dipendenze dal browser per audio, file e MIDI
-- [ ] Scelta di come costruire le app **[da decidere]**
+- [x] Misure di carico: il motore è già leggero (vedi [`native/`](../native/README.md#misure))
+- [ ] Misure di latenza con una scheda audio vera
+- [x] Interfaccia senza dipendenze dal browser per audio, file e MIDI
+- [ ] Scelta di come costruire le app **[da decidere]**: la prova in [`native/`](../native/README.md) usa JUCE **[proposta]**
+- [ ] Prova su Linux Mint con il pacchetto `.deb`
 - [ ] Provenienza chiarita, o file sostituito, per ogni modello NAM e IR distribuito con GuitAmp
 
 L'idea di partenza è riusare l'interfaccia web e far girare audio e MIDI in codice nativo, perché
