@@ -54,12 +54,7 @@ class GuitAmpProcessor extends AudioWorkletProcessor {
     this.core.process(this._pick(inputs[0]), left, right);
     if (++this.count >= this.every) {
       this.count = 0;
-      this.port.postMessage({
-        state: {
-          values: this.core.values(), ...this.core.meters(), channel: this.channel,
-          preset: this.core.presetIndex(), learning: this.core.learning(),
-        },
-      });
+      this.port.postMessage({ state: { ...this.core.state(), channel: this.channel } });
     }
     return true;
   }

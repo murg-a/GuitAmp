@@ -181,7 +181,7 @@ Scendendo, una nota suonata dopo il silenzio parte con meno di 1 ms di ritardo (
 
 Misure sulla DI di prova; verso l'alto su accordi e note sintetici. Su questi ultimi la somiglianza con la nota giusta, scendendo, è vicina a quella di Signalsmith Stretch con 60–120 ms di ritardo, tranne che sulle note singole acute, dove Stretch è migliore. **Il giudizio a orecchio è ancora da dare.**
 
-"[DigiTech Whammy](https://trademarks.justia.com/762/63/digitech-76263842.html)" è un marchio registrato negli Stati Uniti. Nel codice il pedale si chiama `bend`, così il nome visibile si può scegliere dopo. Una proposta è **Sky Bend**, da verificare prima dell'uso.
+"[DigiTech Whammy](https://trademarks.justia.com/762/63/digitech-76263842.html)" è un marchio registrato negli Stati Uniti. Nel codice il pedale si chiama `bend`, così il nome visibile si può scegliere dopo. Una proposta è **Sky Bend**, da verificare prima dell'uso. Nell'app web per ora si legge "Pitch Bend", un termine generico.
 
 ### 3.3 Effetti
 
@@ -436,7 +436,7 @@ Oggi bastano 150 pixel per tutta la corsa, quindi 1 pixel sposta il valore di qu
 - **Il peso riguarda solo mouse, dito e trackpad.** Il MIDI ha già una resistenza vera e passa diretto.
 - Con l'opzione di sistema "riduci animazioni" l'inerzia si disattiva.
 
-Sono valori di partenza: il peso giusto si trova provandolo. Le costanti vanno tenute in un unico punto del codice, uguali per tutte le manopole.
+Sono valori di partenza: il peso giusto si trova provandolo. Sono quelli in uso nell'app web, dove stanno tutti in `FEEL`, all'inizio di `app/js/knob.js`. I cursori dell'EQ seguono la mano uno a uno, con la stessa resistenza, tacca e inerzia.
 
 ## 9. Da decidere
 

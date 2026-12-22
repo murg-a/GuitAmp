@@ -54,7 +54,7 @@ la pretesa di competere con loro.
 
 Il riferimento è la Versione 5 del
 [mockup](https://claude.ai/artifact/E7ANWYfqiKMfoVxNUW1xwm) (per ora privato). Lo stile è flat e sobrio.
-Nel codice non c'è ancora niente di quanto segue, salvo dove indicato nella sezione 4.
+È realizzata nella cartella `app/`.
 
 ### Catena del segnale
 
@@ -154,7 +154,7 @@ Ampli NAM, quattro distorsioni, casse, delay e riverbero nel browser.
 
 **Chiusa quando** i due documenti sono approvati.
 
-### Fase 2: core (da provare)
+### Fase 2: core ✅
 
 Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce audio. È nella
 cartella [`core/`](../core/README.md), e si prova nel browser con la pagina [`prova/`](../prova/).
@@ -181,10 +181,13 @@ Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
 
 ### Fase 3: app web
 
-- [ ] Core in WebAssembly dentro la pagina
-- [ ] Interfaccia del mockup, collegata ai parametri del core
-- [ ] Knob più rigidi, provati e regolati
-- [ ] MIDI nel browser
+Si prova nella cartella [`app/`](../app/). Il prototipo resta alla pagina principale finché la nuova app non convince.
+
+- [x] Core in WebAssembly dentro la pagina
+- [x] Interfaccia del mockup, collegata ai parametri del core
+- [ ] Knob più rigidi: ci sono, il peso va provato e regolato
+- [x] MIDI nel browser, con "Assegna MIDI" dal tasto destro
+- [x] Preset e IR dell'utente salvati nel browser, apertura ed esportazione dei preset
 - [ ] Preset di fabbrica rifiniti per la nuova catena (oggi sono quelli del prototipo, convertiti)
 - [ ] Prove con chitarra e scheda audio vere, poi rifinitura
 
