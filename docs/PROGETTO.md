@@ -25,8 +25,7 @@ la pretesa di competere con loro.
 1. **Plug and play.** Si installa, si collega la chitarra e si suona. Scheda audio, canale e
    latenza partono da valori sensati.
 2. **Scelte già fatte.** Pochi ampli, pedali e casse, scelti e regolati per funzionare insieme.
-   Per
-   questo **non si caricano file `.nam` propri**: gli ampli sono quelli scelti per GuitAmp.
+   Per questo **non si caricano file `.nam` propri**: gli ampli sono quelli scelti per GuitAmp.
 3. **Solido.** Niente crepitii, niente salti di volume, comandi che danno un senso di peso.
 4. **Un solo motore.** Il suono è lo stesso nel browser e nelle app, con qualsiasi interfaccia.
 5. **Aperto davvero.** Codice, modelli e IR distribuiti con GuitAmp devono avere una licenza che
