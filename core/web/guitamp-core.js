@@ -82,7 +82,7 @@ export class GuitAmpCore {
   // ---------- Preset ----------
   loadPreset(json) {
     this._with([json], ([p]) => this._check(this.x.ga_preset_load(this.h, p)));
-    return this._text(this.x.ga_missing_ir(this.h)); // SHA-256 della IR che manca, o ''
+    return this.missingIr();
   }
   savePreset(name, author = '') {
     return this._with([name, author], ([a], [b]) => this._text(this.x.ga_preset_save(this.h, a, b)));
@@ -93,6 +93,8 @@ export class GuitAmpCore {
   }
   selectPreset(i) { return this.x.ga_list_select(this.h, i) === 1; }
   presetIndex() { return this.x.ga_list_index(this.h); }
+  /** SHA-256 della IR che il preset in uso aspetta, o ''. */
+  missingIr() { return this._text(this.x.ga_missing_ir(this.h)); }
 
   // ---------- MIDI e impostazioni ----------
   midi(bytes, timeMs) { this.x.ga_midi(this.h, bytes[0], bytes[1] ?? 0, bytes[2] ?? 0, timeMs); }
@@ -115,5 +117,13 @@ export class GuitAmpCore {
     this.x.ga_meters(this.h, this.scratch);
     const [input, left, right, gate, tunerHz, latency] = this._floats(this.scratch, 6);
     return { input, left, right, gateOpen: gate > 0, tunerHz, latency };
+  }
+
+  /** Quello che serve a un'interfaccia per disegnarsi. */
+  state() {
+    return {
+      values: this.values(), ...this.meters(),
+      preset: this.presetIndex(), learning: this.learning(), missingIr: this.missingIr(),
+    };
   }
 }

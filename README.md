@@ -182,6 +182,19 @@ L'IR personalizzata non viene salvata tra una sessione e l'altra: va ricaricata.
 | LED rosso su OUT | Abbassa **Master** (il limiter evita comunque picchi pericolosi). |
 | Errore sul permesso | Chrome → icona a sinistra dell'indirizzo → Microfono: Consenti, poi ricarica. |
 
+## La nuova app
+
+La cartella `app/` contiene la nuova interfaccia, sopra il nuovo motore:
+<https://murg-a.github.io/GuitAmp/app/> (in locale, aggiungi `app/` all'indirizzo che apre
+`avvia.command`). Prenderà il posto della pagina attuale quando sarà rifinita.
+
+- Un clic su un riquadro della catena apre la sua schermata.
+- Manopole: trascina in verticale, **Shift** per la regolazione fine, doppio clic per il valore
+  iniziale. La rotellina funziona dopo aver cliccato la manopola.
+- Senza chitarra: **Audio → Ingresso → Chitarra registrata**.
+- MIDI: **Audio → MIDI → Collega**. Poi clic destro su un comando e **Assegna MIDI**.
+- Preset, IR e impostazioni restano nel browser. I preset si esportano e si riaprono come file `.guitamp`.
+
 ## Il nuovo motore
 
 La cartella [`core/`](core/README.md) contiene il motore in C++ che sostituirà quello del prototipo, con
@@ -195,6 +208,12 @@ aggiungere `prova/` all'indirizzo che apre `avvia.command`.
 index.html              interfaccia
 style.css               grafica
 core/                   nuovo motore in C++, compilato anche per il browser
+app/                    nuova app: interfaccia sopra il nuovo motore
+  js/host.js            tutto ciò che dipende dal browser (audio, MIDI, file)
+  js/main.js            intestazione, catena, preset, avvio
+  js/views.js           le schermate
+  js/knob.js            manopole e loro peso
+  js/catalog.js         nomi, colori, disposizione
 prova/                  pagina di prova del nuovo motore
 presets/                preset nel nuovo formato .guitamp
 js/main.js              collegamento interfaccia ↔ motore audio, dispositivi, preset

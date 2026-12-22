@@ -1,0 +1,473 @@
+import { AMPS, CABS, DRIVES, EFFECTS, PEDALS, USER_CAB } from './catalog.js';
+import { Store, h, pressed, svg, text } from './dom.js';
+import { DEMO, Host } from './host.js';
+import { irLibrary, myPresets, session, sha256 } from './storage.js';
+import { ampView, cabView, drivesView, effectsView, eqView, pitchView, tunerView } from './views.js';
+import { Widgets } from './widgets.js';
+
+const host = new Host();
+window.guitamp = host; // per il debug dalla console
+const saved = session.load();
+const audio = { input: '', output: '', channel: 'auto', latency: 'interactive', midi: false, ...saved.audio };
+
+const root = document.getElementById('app');
+let factory;
+try { factory = await host.init(); } catch (err) {
+  root.replaceChildren(h('p', { class: 'loading' }, `GuitAmp non si avvia: ${err.message}. Prova a ricaricare la pagina.`));
+  throw err;
+}
+let mine = myPresets.load().filter(readable);
+let irs = await irLibrary.list().catch(() => []);
+
+const store = new Store(host.params);
+const run = (promise) => Promise.resolve(promise).catch((err) => notice(`Errore: ${err.message}`, true));
+const set = (id, value) => run(host.call('set', id, value));
+const ui = new Widgets(store, set);
+
+function readable(text_) {
+  try { host.presetValues(text_); return true; } catch { return false; }
+}
+
+// ---------- Avvisi ----------
+const status = h('span', { role: 'status' });
+const numbers = h('span', { class: 'numbers' });
+let noticeUntil = 0;
+function notice(message, warn = false) {
+  text(status, message);
+  status.classList.toggle('warn', warn);
+  noticeUntil = performance.now() + 6000;
+}
+/** Cosa dire quando non c'è un avviso: lo stato, o cosa non va nel segnale. */
+let loudest = 0;
+let loudestAt = 0;
+function idleNotice(s) {
+  const now = performance.now();
+  if (s && (s.input > loudest || now - loudestAt > 4000)) { loudest = s.input; loudestAt = now; }
+  if (now < noticeUntil) return;
+  const db = 20 * Math.log10(loudest + 1e-9);
+  let message = 'Collega la chitarra, metti le cuffie e premi Accendi.';
+  let warn = false;
+  if (host.power === 'starting') message = 'Accendo…';
+  else if (host.power === 'on') {
+    warn = true;
+    if (audio.input === DEMO) { message = 'Suona la chitarra registrata. Per la tua, apri Audio e scegli l\'ingresso.'; warn = false; }
+    else if (db < -80) message = 'Non arriva segnale: controlla il cavo, il tasto INST della scheda e il canale in Audio.';
+    else if (db > -1) message = 'Segnale troppo forte: abbassa il gain sulla scheda audio.';
+    else if (host.usingBuiltIn) message = 'Stai usando il microfono del computer: metti le cuffie, o può fischiare.';
+    else { message = 'Acceso.'; warn = false; }
+  }
+  text(status, message);
+  status.classList.toggle('warn', warn);
+}
+
+// ---------- Preset ----------
+const presetName = h('span', { class: 'preset-name' });
+const presetNote = h('small');
+let current = -1; // posizione nell'elenco: prima quelli di fabbrica, poi i propri
+let base = null; // valori del preset scelto, per capire se il suono è stato toccato
+const list = () => [...factory, ...mine];
+const nameOf = (text_) => JSON.parse(text_).name || 'Senza nome';
+
+function showPreset() {
+  text(presetName, current < 0 ? 'Scegli un preset' : nameOf(list()[current]));
+  const touched = base && host.params.some((p, i) => p.preset && Math.abs(base[i] - store.values[i]) > 1e-3 * (p.max - p.min));
+  text(presetNote, touched ? 'modificato' : '');
+}
+const selectPreset = (i) => run(host.call('selectPreset', i));
+const stepPreset = (d) => selectPreset(current < 0 ? 0 : (current + d + list().length) % list().length);
+
+async function changeMine(next, select) {
+  myPresets.save(next); // se lo spazio è finito l'errore arriva qui, prima di toccare l'elenco
+  mine = next;
+  await host.setPresets(list());
+  if (select >= 0) await host.call('selectPreset', select);
+}
+
+/** Aggiunge un preset ai propri; con lo stesso nome lo sostituisce. */
+async function keepPreset(text_) {
+  const name = nameOf(text_);
+  const at = mine.findIndex((t) => nameOf(t) === name);
+  const next = at < 0 ? [...mine, text_] : mine.with(at, text_);
+  await changeMine(next, factory.length + (at < 0 ? mine.length : at));
+}
+
+const saveName = h('input', { type: 'text', required: true, maxlength: 60, autocomplete: 'off', 'aria-label': 'Nome del preset', oninput: () => labelSave() });
+const saveButton = h('button', { class: 'strong', value: 'ok' });
+const labelSave = () => text(saveButton, mine.some((t) => nameOf(t) === saveName.value.trim()) ? 'Sostituisci' : 'Salva');
+const saveDialog = h('dialog', {}, h('form', { method: 'dialog' }, h('h2', {}, 'Salva preset'), saveName,
+  h('div', { class: 'buttons' }, h('button', { class: 'plain', value: '', formnovalidate: true }, 'Annulla'), saveButton)));
+saveDialog.onclose = () => {
+  const name = saveName.value.trim();
+  if (saveDialog.returnValue !== 'ok' || !name) return;
+  run((async () => {
+    await keepPreset(await host.call('savePreset', name));
+    notice(`Preset salvato: ${name}`);
+  })());
+};
+function askSave() {
+  const name = current < 0 ? '' : nameOf(list()[current]);
+  saveName.value = current >= factory.length ? name : name && `${name} (mio)`;
+  labelSave();
+  saveDialog.returnValue = '';
+  saveDialog.showModal();
+  saveName.select();
+}
+
+const menu = h('div', { class: 'menu presets-menu', popover: 'auto' });
+function drawMenu() {
+  const item = (text_, i) => h('div', { class: 'menu-row' },
+    h('button', { class: 'menu-item', 'aria-pressed': String(i === current), onclick: () => { menu.hidePopover(); selectPreset(i); } }, h('small', {}, i + 1), nameOf(text_)),
+    i >= factory.length && removeButton(text_, i));
+  menu.replaceChildren(
+    h('h3', {}, 'Di fabbrica'), ...factory.map(item),
+    ...(mine.length ? [h('h3', {}, 'I tuoi'), ...mine.map((t, i) => item(t, factory.length + i))] : []),
+    h('div', { class: 'buttons' },
+      h('button', { class: 'plain', onclick: () => run(importPreset()) }, 'Apri un file'),
+      h('button', { class: 'plain', onclick: () => run(exportPreset()) }, 'Esporta')));
+}
+function removeButton(text_, i) {
+  const b = h('button', { class: 'menu-remove', 'aria-label': `Elimina ${nameOf(text_)}` }, '×');
+  b.onclick = () => {
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure');
+      text(b, 'Elimina');
+      return;
+    }
+    const left = mine.filter((t) => t !== text_);
+    // Il suono resta com'è: sparisce solo dall'elenco.
+    run((async () => {
+      const { sound } = await host.snapshot();
+      await changeMine(left, current === i ? -1 : current > i ? current - 1 : current);
+      await host.call('loadPreset', sound);
+      drawMenu();
+    })());
+  };
+  return b;
+}
+async function importPreset() {
+  const file = await host.openFile('.guitamp,application/json');
+  if (!file) return;
+  menu.hidePopover();
+  const content = await file.text();
+  host.presetValues(content); // se il file non va bene si ferma qui
+  await keepPreset(content);
+  notice(`Preset aperto: ${nameOf(content)}`);
+}
+async function exportPreset() {
+  const name = current < 0 ? 'GuitAmp' : nameOf(list()[current]);
+  host.saveFile(`${name.replace(/[\\/:*?"<>|]/g, '-')}.guitamp`, await host.call('savePreset', name));
+}
+/** Apre un menu sotto (o accanto a) un punto, senza uscire dalla finestra. */
+function popAt(el, x, y) {
+  el.showPopover();
+  const r = el.getBoundingClientRect();
+  el.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
+  el.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+}
+
+// ---------- IR dell'utente ----------
+const actions = {
+  irs: () => irs,
+  useIr: (ir) => run(host.ir?.sha === ir.sha ? set('cab.model', USER_CAB) : host.loadIr(ir)),
+  addIr: () => run((async () => {
+    const file = await host.openFile('.wav,audio/wav');
+    if (!file) return;
+    const bytes = await file.arrayBuffer();
+    const ir = { sha: await sha256(bytes), name: file.name, bytes };
+    irs = [...irs.filter((i) => i.sha !== ir.sha), ir];
+    try { await host.loadIr(ir); } catch (err) {
+      irs = irs.filter((i) => i !== ir);
+      throw err;
+    }
+    await irLibrary.put(ir).catch(() => notice('La IR suona, ma non riesco a salvarla: andrà ricaricata.', true));
+  })()),
+  removeIr: (ir) => run((async () => {
+    await irLibrary.remove(ir.sha);
+    irs = irs.filter((i) => i !== ir);
+    host._emit('ir');
+  })()),
+};
+let missing = '';
+function findIr(sha) {
+  if (sha === missing) return;
+  missing = sha;
+  if (!sha) return;
+  const ir = irs.find((i) => i.sha === sha);
+  if (ir) run(host.loadIr(ir, false));
+  else {
+    const name = current < 0 ? '' : JSON.parse(list()[current]).files?.ir?.name;
+    notice(`Questo preset usa una IR che non è su questo computer${name ? ` (${name})` : ''}: suona la cassa consigliata.`, true);
+  }
+}
+
+// ---------- Intestazione ----------
+const powerLabel = h('span', {}, 'Accendi');
+const powerButton = h('button', { class: 'power', onclick: () => run(togglePower()) }, h('i', { class: 'led' }), powerLabel);
+const tunerButton = h('button', { class: 'tab', 'data-param': 'tuner.on', onclick: () => set('tuner.on', store.on('tuner.on') ? 0 : 1) }, 'Accorda');
+const audioButton = h('button', { class: 'tab', onclick: () => { panel.hidden = !panel.hidden; pressed(audioButton, !panel.hidden); } }, 'Audio');
+pressed(audioButton, false);
+const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', title: 'Tutti i preset', onclick: () => {
+  drawMenu();
+  const r = presetButton.getBoundingClientRect();
+  popAt(menu, r.left + r.width / 2 - 170, r.bottom + 6);
+} }, presetName, presetNote);
+const header = h('header', { class: 'top' }, h('div', { class: 'logo' }, 'GuitAmp'),
+  h('div', { class: 'preset-box' },
+    h('button', { class: 'arrow', 'aria-label': 'Preset precedente', onclick: () => stepPreset(-1) }, '‹'), presetButton,
+    h('button', { class: 'arrow', 'aria-label': 'Preset successivo', onclick: () => stepPreset(1) }, '›'),
+    h('button', { class: 'save', onclick: askSave }, 'Salva')),
+  h('div', { class: 'tabs' }, tunerButton, audioButton, powerButton));
+
+// ---------- Pannello audio ----------
+const field = (label, el) => h('label', { class: 'field' }, label, el);
+const select = (options, value, onchange) => {
+  const el = h('select', {}, options.map(([v, t]) => new Option(t, v)));
+  el.value = value;
+  el.onchange = () => run(onchange(el.value));
+  return el;
+};
+const restart = async (change) => {
+  Object.assign(audio, change);
+  if (host.power === 'on') await powerOn();
+  save();
+};
+const inputs = select([], '', (v) => restart({ input: v }));
+const outputs = select([], '', (v) => restart({ output: v }));
+const channels = select([['auto', 'Automatico'], ['0', 'Ingresso 1'], ['1', 'Ingresso 2']], audio.channel, async (v) => {
+  audio.channel = v;
+  if (host.power === 'on') await host.call('setInput', channel());
+  save();
+});
+const channel = () => (audio.channel === 'auto' ? 'auto' : +audio.channel);
+const latency = select([['min', 'Minima'], ['interactive', 'Interattiva'], ['safe', 'Sicura, se senti crepitii']], audio.latency, (v) => restart({ latency: v }));
+const quality = select([['0', 'Completa'], ['1', 'Leggera, per computer lenti']], '0', (v) => set('system.light', +v));
+store.watch(['system.light'], () => { quality.value = String(store.get('system.light')); });
+const midiButton = h('button', { class: 'plain', onclick: () => run(connectMidi()) }, 'Collega');
+const panel = h('div', { class: 'audio-panel', hidden: true },
+  field('Ingresso', inputs), field('Canale', channels), field('Uscita', outputs), field('Latenza', latency), field('Qualità degli ampli', quality),
+  h('div', { class: 'field' }, 'MIDI', midiButton),
+  h('p', {}, 'Per comandare qualcosa dalla pedaliera, clic destro su una manopola o un interruttore e scegli "Assegna MIDI".'));
+
+async function drawDevices() {
+  const found = await host.devices();
+  const fill = (el, first, devices, value) => {
+    el.replaceChildren(...first.map(([v, t]) => new Option(t, v)), ...devices.map((d, i) => new Option(d.label || `Dispositivo ${i + 1}`, d.deviceId)));
+    el.value = value;
+    if (el.selectedIndex < 0) el.selectedIndex = 0;
+  };
+  fill(inputs, [['', 'Scelta automatica'], [DEMO, 'Chitarra registrata, per provare']], found.inputs, audio.input);
+  fill(outputs, [['', 'Predefinita del sistema']], found.outputs, audio.output);
+  outputs.disabled = !host.canPickOutput;
+  outputs.title = host.canPickOutput ? '' : 'Questo browser usa l\'uscita di sistema. Con Chrome o Edge si può scegliere.';
+}
+async function connectMidi() {
+  if (!host.hasMidi) throw new Error('questo browser non supporta il MIDI. Prova con Chrome, Edge o Firefox');
+  try { await host.connectMidi(); } catch { throw new Error('il browser non ha dato il permesso per il MIDI'); }
+  audio.midi = true;
+  save();
+}
+host.on('midi', (names) => {
+  text(midiButton, names.length ? names.join(', ') : 'Nessun controller');
+  midiButton.classList.toggle('live', names.length > 0);
+});
+
+// ---------- Accensione ----------
+async function powerOn() {
+  noticeUntil = 0;
+  loudest = 0;
+  loudestAt = performance.now();
+  try {
+    const used = await host.powerOn({ ...audio, channel: channel() });
+    if (used) Object.assign(audio, used);
+  } catch (err) {
+    if (err.name === 'NotAllowedError') throw new Error('il browser non può usare l\'ingresso audio. Consenti il microfono per questo sito e riprova');
+    if (err.name === 'NotFoundError') throw new Error('nessun ingresso audio trovato. Collega la scheda e riprova');
+    throw err;
+  } finally { drawDevices(); }
+  save();
+}
+const togglePower = () => (host.power === 'on' ? host.powerOff() : powerOn());
+host.on('power', (power) => {
+  document.body.dataset.power = power;
+  pressed(powerButton, power === 'on');
+  powerButton.disabled = power === 'starting';
+  text(powerLabel, { off: 'Accendi', starting: 'Avvio…', on: 'Acceso' }[power]);
+  powerButton.title = power === 'on' ? 'Spegni' : '';
+  if (power !== 'on') { text(numbers, ''); levels.input.set(0, true); levels.output.set(0, true); }
+  tuner.draw(0);
+  idleNotice();
+});
+host.on('lost', (why) => notice(why, true));
+
+// ---------- Catena ----------
+function meter(label) {
+  const bar = h('div', { class: 'meter-bar' });
+  const el = h('div', { class: 'meter', role: 'img', 'aria-label': `Livello ${label}` }, bar);
+  let level = 0;
+  return {
+    el,
+    set(peak, now = false) {
+      level = now ? peak : Math.max(peak, level * 0.86);
+      const db = 20 * Math.log10(level + 1e-9);
+      bar.style.transform = `scaleY(${Math.min(1, Math.max(0, (db + 60) / 60)).toFixed(3)})`;
+      bar.classList.toggle('hot', db > -3);
+    },
+  };
+}
+const levels = { input: meter('in ingresso'), output: meter('in uscita') };
+
+const tile = (label, color, watchOn, name) => {
+  const box = h('i');
+  const title = h('span');
+  const el = h('span', { class: 'mini' }, box, title);
+  if (watchOn) store.watch([watchOn], () => el.classList.toggle('on', store.on(watchOn)));
+  if (color) box.style.background = color;
+  if (typeof name === 'function') name(title); else text(title, label);
+  return el;
+};
+const pedalTile = (id) => tile(PEDALS[id].short ?? PEDALS[id].name, PEDALS[id].color, `${id}.on`);
+const SECTIONS = [
+  { view: 'pitch', label: 'Pitch', grow: 1.9, items: ['bend', 'drop'].map(pedalTile) },
+  { view: 'drives', label: 'Distorsioni', grow: 2.5, items: DRIVES.flat().map(pedalTile), two: true },
+  { view: 'amp', label: 'Ampli', grow: 1.3, items: [tile('', 'var(--room)', 'amp.on', (t) => store.watch(['amp.model'], () => text(t, AMPS[store.get('amp.model')].name)))] },
+  { view: 'cab', label: 'Cassa', grow: 1.4, items: [tile('', 'var(--panel)', 'cab.on', (t) => store.watch(['cab.model'], () => text(t, CABS[store.get('cab.model')]?.name ?? 'La tua IR')))] },
+  { view: 'eq', label: 'EQ', grow: 1, items: [tile('8 bande', '#5b7f86', 'eq.on')] },
+  { view: 'effects', label: 'Effetti', grow: 2.3, items: EFFECTS.map(pedalTile) },
+];
+for (const s of SECTIONS) {
+  s.button = h('button', { class: `tile${s.two ? ' two' : ''}`, style: { '--grow': s.grow }, onclick: () => go(s.view) }, h('b', {}, s.label), h('span', { class: 'minis' }, s.items));
+}
+const link = h('button', { class: 'link', 'data-param': 'cab.link', title: 'Cambiando ampli cambiano anche cassa e microfoni', 'aria-label': 'Link tra ampli e cassa', onclick: () => set('cab.link', store.on('cab.link') ? 0 : 1) },
+  svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3M8.5 12h7"/></svg>'), h('span', {}, 'Link'));
+store.watch(['cab.link'], () => pressed(link, store.on('cab.link')));
+const tiles = SECTIONS.map((s) => s.button);
+tiles.splice(3, 0, link);
+const chain = h('nav', { class: 'chain', 'aria-label': 'Catena del segnale' }, h('div', { class: 'chain-in' },
+  h('div', { class: 'end' }, levels.input.el, ui.knob('input.level', 'Input')), tiles,
+  h('div', { class: 'end' }, ui.knob('output.level', 'Output'), levels.output.el)));
+
+// ---------- Schermate ----------
+const app = { store, set, ui, host, actions };
+const tuner = tunerView(app);
+const views = { pitch: pitchView(app), drives: drivesView(app), amp: ampView(app), cab: cabView(app), eq: eqView(app), effects: effectsView(app) };
+let view = views[saved.view] ? saved.view : 'amp';
+function draw() {
+  const tuning = store.on('tuner.on');
+  for (const [k, el] of Object.entries(views)) el.hidden = tuning || k !== view;
+  tuner.el.hidden = !tuning;
+  pressed(tunerButton, tuning);
+  for (const s of SECTIONS) s.button.toggleAttribute('aria-current', !tuning && s.view === view);
+}
+function go(next) {
+  view = next;
+  if (store.on('tuner.on')) set('tuner.on', 0);
+  draw();
+  save();
+}
+store.watch(['tuner.on'], draw);
+store.watch(['amp.model'], () => { document.body.dataset.amp = AMPS[store.get('amp.model')].id; });
+
+// ---------- MIDI: clic destro su un comando ----------
+const context = h('div', { class: 'menu', popover: 'auto' });
+let learning = '';
+document.addEventListener('contextmenu', (e) => {
+  const el = e.target.closest('[data-param]');
+  if (!el) return;
+  e.preventDefault();
+  run((async () => {
+    const id = el.dataset.param;
+    const settings = JSON.parse(await host.call('saveSettings'));
+    const now = settings.midi.find((b) => b.target === id);
+    const item = (label, fn) => h('button', { class: 'menu-item', onclick: () => { context.hidePopover(); run(fn()); } }, label);
+    context.replaceChildren(
+      h('h3', {}, now ? `MIDI: CC ${now.cc}${now.channel >= 0 ? `, canale ${now.channel + 1}` : ''}` : 'MIDI: non assegnato'),
+      item('Assegna MIDI', async () => {
+        if (!host.midiAccess) await connectMidi();
+        await host.call('learn', id);
+      }),
+      ...(now ? [item('Togli MIDI', async () => {
+        settings.midi = settings.midi.filter((b) => b.target !== id);
+        await host.call('loadSettings', JSON.stringify(settings));
+        save();
+      })] : []),
+      ...(el.reset ? [item('Valore iniziale', async () => el.reset())] : []));
+    const r = el.getBoundingClientRect();
+    popAt(context, e.clientX || r.left, e.clientY || r.bottom);
+  })());
+});
+const learnBar = h('div', { class: 'learn', hidden: true }, h('span', {}, 'Muovi una manopola o premi un interruttore sul controller…'),
+  h('button', { class: 'plain', onclick: () => run(host.call('learn', '')) }, 'Annulla'));
+function showLearning(id) {
+  if (id === learning) return;
+  for (const el of document.querySelectorAll('.learning')) el.classList.remove('learning');
+  if (id) document.querySelector(`[data-param="${id}"]`)?.classList.add('learning');
+  learnBar.hidden = !id;
+  learning = id;
+  if (!id) save();
+}
+
+// ---------- Stato dal motore ----------
+let lastNumbers = 0;
+host.on('state', (s) => {
+  const moved = s.preset !== current;
+  if (moved) {
+    current = s.preset;
+    base = current < 0 ? null : host.presetValues(list()[current]);
+  }
+  const changed = store.update(s.values);
+  if (changed || moved) { showPreset(); save(); }
+  showLearning(s.learning);
+  findIr(s.missingIr);
+  if (host.power !== 'on') return;
+  levels.input.set(s.input);
+  levels.output.set(Math.max(s.left, s.right));
+  if (store.on('tuner.on')) tuner.draw(s.tunerHz);
+  idleNotice(s);
+  const now = performance.now();
+  if (now - lastNumbers > 1000) {
+    lastNumbers = now;
+    const input = audio.channel === 'auto' && audio.input !== DEMO ? `ingresso ${s.channel + 1} · ` : '';
+    text(numbers, `${input}${(host.ctx.sampleRate / 1000).toLocaleString('it-IT')} kHz · ritardo circa ${Math.round(host.latency())} ms`);
+  }
+});
+
+let saveTimer;
+let ready = false;
+function save() {
+  if (!ready) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      session.save({
+        ...await host.snapshot(), preset: current < 0 ? null : { mine: current >= factory.length, name: nameOf(list()[current]) },
+        light: store.get('system.light'), ir: host.ir?.sha, view, audio,
+      });
+    } catch (err) { console.warn('Sessione non salvata:', err); }
+  }, 400);
+}
+
+// ---------- Avvio ----------
+root.replaceChildren(header, panel, chain, h('main', {}, Object.values(views), tuner.el), h('footer', {}, status, numbers), learnBar, menu, context, saveDialog);
+document.body.dataset.power = 'off';
+pressed(powerButton, false);
+draw();
+
+host.list = list();
+const lastIr = irs.find((i) => i.sha === saved.ir);
+if (lastIr) await run(host.loadIr(lastIr, false));
+const find = (p) => (p.mine ? mine.findIndex((t) => nameOf(t) === p.name) + factory.length : factory.findIndex((t) => nameOf(t) === p.name));
+const at = saved.preset ? find(saved.preset) : -1;
+const first = factory.findIndex((t) => nameOf(t) === 'Rock classico');
+host.restore({
+  sound: saved.sound, settings: saved.settings, light: saved.light,
+  preset: saved.sound ? (saved.preset?.mine && at < factory.length ? -1 : at) : first,
+});
+showPreset();
+idleNotice();
+ready = true;
+
+run(drawDevices());
+navigator.mediaDevices?.addEventListener?.('devicechange', () => run(drawDevices()));
+document.addEventListener('visibilitychange', () => host.wakeLock());
+if (audio.midi && await host.midiAllowed()) run(host.connectMidi());
+setInterval(() => { if (host.power !== 'on') idleNotice(); }, 1000);

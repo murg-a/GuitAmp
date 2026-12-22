@@ -25,6 +25,8 @@ my %mime = (
   wav  => 'audio/wav',
   wasm => 'application/wasm',
   nam  => 'application/json',
+  woff2 => 'font/woff2',
+  guitamp => 'application/json',
 );
 
 my $server = IO::Socket::INET->new(

@@ -26,6 +26,9 @@ jobs:
       - name: Il file per il browser suona come il nativo
         if: matrix.os == 'ubuntu-latest'
         run: node core/tests/web.mjs build/guitamp-render
+      - name: Il peso delle manopole
+        if: matrix.os == 'ubuntu-latest'
+        run: node app/tests/knob.mjs
 
   web:
     runs-on: ubuntu-latest
