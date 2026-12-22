@@ -6,7 +6,7 @@ Questo documento dice **cosa c'è dentro GuitAmp e con quali parametri si contro
 
 Come leggere le tabelle:
 
-- **C'è**: funziona già nel prototipo web. Nel [core](../core/README.md) sono scritte anche le voci **Deciso**.
+- **C'è**: funziona già nel [prototipo web](../prototipo/). Nel [core](../core/README.md) sono scritte anche le voci **Deciso**.
 - **Deciso**: scelto da Andre, ancora da scrivere.
 - **Proposta**: scelta tecnica fatta scrivendo questo documento, da confermare o cambiare.
 
@@ -436,7 +436,7 @@ Oggi bastano 150 pixel per tutta la corsa, quindi 1 pixel sposta il valore di qu
 - **Il peso riguarda solo mouse, dito e trackpad.** Il MIDI ha già una resistenza vera e passa diretto.
 - Con l'opzione di sistema "riduci animazioni" l'inerzia si disattiva.
 
-Sono valori di partenza: il peso giusto si trova provandolo. Sono quelli in uso nell'app web, dove stanno tutti in `FEEL`, all'inizio di `app/js/knob.js`. I cursori dell'EQ seguono la mano uno a uno, con la stessa resistenza, tacca e inerzia.
+Andre li ha provati e confermati il 22 dicembre 2026. "Oggi" nella tabella è il prototipo. Nell'app web stanno tutti in `FEEL`, all'inizio di `app/js/knob.js`. I cursori dell'EQ seguono la mano uno a uno, con la stessa resistenza, tacca e inerzia.
 
 ## 9. Da decidere
 
@@ -445,7 +445,6 @@ Sono valori di partenza: il peso giusto si trova provandolo. Sono quelli in uso 
 | Ampli e casse senza provenienza chiara: conferma degli autori o sostituzione? | Prima della versione installabile |
 | Nome del pitch a pedale, e conferma di Slow Tide | Prima di mostrarli nel programma |
 | Nomi delle casse senza marchi | Con la nuova interfaccia |
-| Peso delle manopole | Alla prima prova nell'app web |
 | Resa del Drop Tune | Provandolo con la chitarra, nella pagina `prova/` |
 
 ## 10. Impronte dei file

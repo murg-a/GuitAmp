@@ -1,5 +1,5 @@
 // Genera i riferimenti delle distorsioni facendo girare il codice del prototipo
-// (worklets/pedals.js) fuori dal browser. Uso: node core/tests/golden/drives.mjs
+// (prototipo/worklets/pedals.js) fuori dal browser. Uso: node core/tests/golden/drives.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const at = (p) => new URL(p, import.meta.url);
@@ -16,7 +16,7 @@ globalThis.registerProcessor = (_, c) => { Pedalboard = c; };
 // Nel prototipo la classe Cream usa per il Tone una proprietà, "mix", che la pedaliera
 // sovrascrive con la dissolvenza: la manopola Tone non ha effetto. Qui si corregge, perché il
 // riferimento sia il pedale com'era pensato.
-const source = readFileSync(at('../../../worklets/pedals.js'), 'utf8').replace(
+const source = readFileSync(at('../../../prototipo/worklets/pedals.js'), 'utf8').replace(
   /class Cream \{[\s\S]*?\n\}/, (c) => c.replaceAll('this.mix', 'this.toneMix'));
 new Function(source)();
 

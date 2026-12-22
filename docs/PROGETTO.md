@@ -9,7 +9,7 @@ Dove trovi **[proposta]**, la scelta non è ancora confermata.
 ## 1. Il progetto
 
 GuitAmp è un amp simulator per chitarra, open source, per **Windows, macOS e Linux** (Linux Mint e
-le altre distribuzioni che installano pacchetti `.deb`). Oggi è un prototipo che gira nel browser.
+le altre distribuzioni che installano pacchetti `.deb`). Oggi è un'app che gira nel browser.
 
 L'attenzione principale è per Linux. Gli amp sim liberi ci sono già:
 [Guitarix](https://www.linuxlinks.com/guitarix/),
@@ -134,8 +134,8 @@ Nel browser il MIDI funziona con Chrome, Edge e Firefox,
 | Livelli | Barre e guadagno in ingresso | Knob Output |
 | Pitch, chorus, EQ a bande, accordatore, MIDI | Assenti | Da sviluppare |
 
-Il prototipo resta online finché la nuova app web non lo può sostituire, e fa da riferimento per
-controllare che il core suoni allo stesso modo.
+Tutto quello che è in "Da fare" oggi c'è, nell'app web. Il prototipo sta in
+[`prototipo/`](../prototipo/) e fa da riferimento per controllare che il core suoni allo stesso modo.
 
 ## 5. Roadmap
 
@@ -179,17 +179,18 @@ dalla prima versione senza bloccare il resto.
 **Chiusa quando** l'intera catena gira da riga di comando su un file audio, i test passano su
 Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
 
-### Fase 3: app web
+### Fase 3: app web ✅
 
-Si prova nella cartella [`app/`](../app/). Il prototipo resta alla pagina principale finché la nuova app non convince.
+È alla pagina principale del sito; il codice sta in [`app/`](../app/).
 
 - [x] Core in WebAssembly dentro la pagina
 - [x] Interfaccia del mockup, collegata ai parametri del core
-- [ ] Knob più rigidi: ci sono, il peso va provato e regolato
+- [x] Knob più rigidi, provati da Andre
 - [x] MIDI nel browser, con "Assegna MIDI" dal tasto destro
 - [x] Preset e IR dell'utente salvati nel browser, apertura ed esportazione dei preset
-- [ ] Preset di fabbrica rifiniti per la nuova catena (oggi sono quelli del prototipo, convertiti)
-- [ ] Prove con chitarra e scheda audio vere, poi rifinitura
+- [x] Prove con chitarra e scheda audio vere (Focusrite)
+
+I preset di fabbrica sono ancora quelli del prototipo, convertiti: si rifanno prima delle app native.
 
 **Chiusa quando** suono e interfaccia convincono e la nuova app sostituisce il prototipo online.
 
@@ -205,6 +206,14 @@ la latenza non dipenda dal browser **[proposta]**. Va verificata con una prova s
 
 **Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera, e ogni modello
 e IR incluso ha autore, fonte e licenza noti.
+
+### Preset di fabbrica
+
+Tra la fase 4 e la fase 5, quando ampli e casse sono definitivi: cambiarne uno cambia il suono di
+tutti i preset.
+
+- [ ] Scelta dei suoni (li sceglie Andre)
+- [ ] Preset rifiniti per la nuova catena
 
 ### Fase 5: app native
 
@@ -222,8 +231,8 @@ e suona senza aiuto.
 |---|---|
 | Nuovo nome per il pedale tipo whammy | Prima di pubblicarlo |
 | Il delay resta analogico (Midnight Echo) o diventa digitale? | Fase 2 |
-| Conferma del nome Slow Tide e del gate sull'ampli | Fase 3 |
-| Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Fase 3 |
+| Conferma del nome Slow Tide e del gate sull'ampli | Prima delle app installabili |
+| Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Prima delle app installabili |
 | Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
 | Tecnologia delle app native | Fase 4 |
 | Firma delle app su macOS e Windows, che può avere un costo | Fase 5 |
