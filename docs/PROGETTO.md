@@ -15,15 +15,18 @@ L'attenzione principale è per Linux. Gli amp sim liberi ci sono già:
 [Guitarix](https://www.linuxlinks.com/guitarix/),
 [NeuralBlender](https://sourceforge.net/projects/neuralblender/) e
 [AmpForge](https://www.linuxlinks.com/ampforge-guitar-amp-simulator-effects-processor/), per esempio,
-caricano anche modelli NAM. GuitAmp non punta ad avere più funzioni di loro: punta a suonare bene
-appena aperto.
+caricano anche modelli NAM. GuitAmp vuole aggiungere un'altra cosa: la sensazione di un **prodotto
+finito e completo**, con un aspetto curato. Colleghi la chitarra, scegli un preset, suoni e funziona.
+Il riferimento per solidità ed efficacia sono plugin commerciali come quelli di Neural DSP, senza
+la pretesa di competere con loro.
 
 ### Principi
 
 1. **Plug and play.** Si installa, si collega la chitarra e si suona. Scheda audio, canale e
    latenza partono da valori sensati.
 2. **Scelte già fatte.** Pochi ampli, pedali e casse, scelti e regolati per funzionare insieme.
-   Chi vuole può cambiare, ma non è obbligato a farlo.
+   Per
+   questo **non si caricano file `.nam` propri**: gli ampli sono quelli scelti per GuitAmp.
 3. **Solido.** Niente crepitii, niente salti di volume, comandi che danno un senso di peso.
 4. **Un solo motore.** Il suono è lo stesso nel browser e nelle app, con qualsiasi interfaccia.
 5. **Aperto davvero.** Codice, modelli e IR distribuiti con GuitAmp devono avere una licenza che
@@ -67,12 +70,13 @@ di livello a sinistra di Input e a destra di Output.
 
 | Sezione | Contenuto |
 |---|---|
-| **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune polifonico |
+| **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune: un pedale semplice per abbassare l'accordatura, con un solo comando per i semitoni |
 | **Distorsioni** | Green Scream e Blue Drive a sinistra, Chainsaw Grit e Wizard Fuzz a destra. Ordine fisso, manopole tutte uguali. Chainsaw Grit su due righe: Low, High / Dist, Tight, Level |
-| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Noise gate sul pannello, prima del Gain **[proposta]** |
-| **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]** |
+| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli. Noise gate sul pannello, prima del Gain **[proposta]** |
+| **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]**. Bypass della cassa (IR), separato da quello dell'ampli |
 | **EQ** | EQ a bande in una schermata sua. Nel mockup le bande sono 8 **[proposta]** |
 | **Effetti** | Un riquadro unico: chorus (Slow Tide **[proposta]**), delay (Midnight Echo), riverbero (Marble Plate) |
+| **Audio** | Scheda, canale, latenza e qualità leggera, per i computer meno potenti |
 | **Accordatore** | A tutto schermo, con l'uscita in muto **[proposta]** |
 
 ### Link tra ampli e cassa
@@ -119,7 +123,9 @@ Nel browser il MIDI funziona con Chrome, Edge e Firefox,
 
 | Cosa | Nel prototipo | Da fare |
 |---|---|---|
-| Ampli | 3 modelli NAM: Clean, Crunch, Lead | Nuovi nomi |
+| Ampli | 3 modelli NAM: Clean, Crunch, Lead, più il caricamento di un `.nam` | Nuovi nomi, via il caricamento |
+| Bypass | Unico, su tutta la catena | Due separati: ampli e cassa |
+| Qualità leggera | Presente | Resta |
 | Distorsioni | 4 pedali: Green Screamer, Blues Cream, Chainsaw, Ram Fuzz | Conversione in C++, nuovi nomi, "Doma" diventa "Tight", ordine fisso |
 | Cassa | 3 IR reali, 3 sintetiche, IR dell'utente, un microfono | Secondo microfono, bilanciamento, link |
 | Delay e riverbero | Presenti, generici | Midnight Echo e Marble Plate |
@@ -158,13 +164,15 @@ Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce
 - [ ] Preset: lettura, scrittura, versione del formato
 - [ ] Secondo microfono e link tra ampli e cassa
 - [ ] EQ a bande, chorus, delay, riverbero, livello di uscita
-- [ ] Pitch e drop tune polifonico
+- [ ] Pitch e drop tune
+- [ ] Bypass dell'ampli e della cassa, qualità leggera
 - [ ] Accordatore
 - [ ] Comandi MIDI tradotti in parametri
 
-Il **drop tune polifonico è il pezzo più incerto**: trasporre accordi con poca latenza e senza
-artefatti è difficile. Va provato da solo all'inizio della fase. Se non convince, esce dalla prima
-versione senza bloccare il resto.
+Il **drop tune** ha un obiettivo semplice: abbassare l'accordatura con una buona resa, anche sugli
+accordi, e con un gesto solo. È semplice da usare ma è il pezzo più incerto da realizzare, perché
+trasporre accordi con poca latenza e senza artefatti è difficile. Si prova da solo all'inizio della
+fase. Se non convince, esce dalla prima versione senza bloccare il resto.
 
 **Chiusa quando** l'intera catena gira da riga di comando su un file audio, i test passano su
 Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
@@ -210,7 +218,7 @@ e suona senza aiuto.
 | Nuovo nome per il pedale tipo whammy | Prima di pubblicarlo |
 | Il delay resta analogico (Midnight Echo) o diventa digitale? | Fase 2 |
 | Conferma del nome Slow Tide e del gate sull'ampli | Fase 3 |
-| Nel mockup mancano tre funzioni del prototipo: caricare un proprio `.nam`, il bypass, la qualità leggera. Si tengono? | Fase 3 |
+| Si può caricare una propria IR, come nel mockup, o vale la stessa regola dei file `.nam`? | Fase 3 |
 | Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Fase 3 |
 | Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
 | Tecnologia delle app native | Fase 4 |
