@@ -104,7 +104,7 @@ juce::String AudioHost::open(const Setup& s) {
 
   manager_.setCurrentAudioDeviceType(s.type, true);
   auto* type = manager_.getCurrentDeviceTypeObject();
-  if (type == nullptr || type->getTypeName() != s.type) return "questo tipo di scheda audio non c'è";
+  if (type == nullptr || type->getTypeName() != s.type) return juce::String::fromUTF8("questo tipo di scheda audio non c'è");
   type->scanForDevices();
 
   juce::AudioDeviceManager::AudioDeviceSetup setup;

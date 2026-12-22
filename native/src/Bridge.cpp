@@ -227,7 +227,7 @@ void Bridge::addFileCalls() {
   calls_["removeIr"] = [this](Args a) -> var { irFile(a[0].toString()).deleteFile(); return {}; };
   calls_["loadStoredIr"] = [this](Args a) -> var {
     juce::MemoryBlock wav;
-    if (!irFile(a[0].toString()).loadFileAsData(wav)) fail("il file della IR non c'è più");
+    if (!irFile(a[0].toString()).loadFileAsData(wav)) fail(String::fromUTF8("il file della IR non c'è più"));
     audio_.withEngine([&](ga_engine* e) {
       check(ga_load_user_ir(e, utf8(a[1].toString()), static_cast<const uint8_t*>(wav.getData()),
                             static_cast<int>(wav.getSize()), static_cast<bool>(a[2]) ? 1 : 0));

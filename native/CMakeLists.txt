@@ -43,10 +43,11 @@ juce_add_gui_app(guitamp
   MICROPHONE_PERMISSION_TEXT "GuitAmp ascolta la chitarra collegata alla scheda audio.")
 target_sources(guitamp PRIVATE src/Main.cpp src/Bridge.cpp src/AudioHost.cpp)
 target_compile_definitions(guitamp PRIVATE
-  JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_ASIO=1 JUCE_JACK=1 JUCE_JACK_CLIENT_NAME="GuitAmp"
+  JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_ASIO=1 JUCE_JACK=$<PLATFORM_ID:Linux> JUCE_JACK_CLIENT_NAME="GuitAmp"
   JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
   JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:guitamp,JUCE_PRODUCT_NAME>"
   JUCE_APPLICATION_VERSION_STRING="$<TARGET_PROPERTY:guitamp,JUCE_VERSION>")
+target_compile_options(guitamp PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 target_link_libraries(guitamp PRIVATE guitamp-core guitamp-web
   juce::juce_audio_devices juce::juce_audio_formats juce::juce_cryptography juce::juce_gui_extra
   juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
