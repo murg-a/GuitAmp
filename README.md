@@ -210,4 +210,12 @@ Crediti: motore NAM e contenuti in `assets/` da [TONE3000](https://github.com/to
 Per aggiornare il motore: `npm pack neural-amp-modeler-wasm` e copia `dist/index.js`,
 `dist/nam-worklet.js` e `dist/nam-engine.wasm` in `vendor/nam/`.
 
+## Progetto e licenza
+
+Visione, decisioni e roadmap sono in [docs/PROGETTO.md](docs/PROGETTO.md).
+
+Il codice di GuitAmp è distribuito con licenza **GNU GPL versione 3** (testo completo in
+[LICENSE](LICENSE)). I componenti di terzi in `vendor/` e `assets/` mantengono la loro licenza,
+indicata nelle rispettive cartelle.
+
 Per il debug, dalla console di Chrome l'istanza del motore è disponibile come `window.guitamp`.

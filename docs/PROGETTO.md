@@ -1,0 +1,220 @@
+# GuitAmp: progetto e roadmap
+
+Questo documento dice cosa vuole essere GuitAmp, cosa è già deciso e in che ordine lo costruiamo.
+I dettagli tecnici (modelli NAM, IR, pedali, parametri, preset, licenze delle catture) stanno nel
+[documento tecnico](TECNICO.md).
+
+Dove trovi **[proposta]**, la scelta non è ancora confermata.
+
+## 1. Il progetto
+
+GuitAmp è un amp simulator per chitarra, open source, per **Windows, macOS e Linux** (Linux Mint e
+le altre distribuzioni che installano pacchetti `.deb`). Oggi è un prototipo che gira nel browser.
+
+L'attenzione principale è per Linux. Gli amp sim liberi ci sono già:
+[Guitarix](https://www.linuxlinks.com/guitarix/),
+[NeuralBlender](https://sourceforge.net/projects/neuralblender/) e
+[AmpForge](https://www.linuxlinks.com/ampforge-guitar-amp-simulator-effects-processor/), per esempio,
+caricano anche modelli NAM. GuitAmp non punta ad avere più funzioni di loro: punta a suonare bene
+appena aperto.
+
+### Principi
+
+1. **Plug and play.** Si installa, si collega la chitarra e si suona. Scheda audio, canale e
+   latenza partono da valori sensati.
+2. **Scelte già fatte.** Pochi ampli, pedali e casse, scelti e regolati per funzionare insieme.
+   Chi vuole può cambiare, ma non è obbligato a farlo.
+3. **Solido.** Niente crepitii, niente salti di volume, comandi che danno un senso di peso.
+4. **Un solo motore.** Il suono è lo stesso nel browser e nelle app, con qualsiasi interfaccia.
+5. **Aperto davvero.** Codice, modelli e IR distribuiti con GuitAmp devono avere una licenza che
+   permette di ridistribuirli.
+
+### Fuori dal progetto, per ora
+
+- Plugin per DAW (VST3, AU, LV2). Il core separato lascia aperta la strada.
+- Versione su pedale fisico.
+- Catalogo online di modelli, account, funzioni social.
+
+## 2. Decisioni di base
+
+| Tema | Decisione |
+|---|---|
+| Licenza | GPLv3 per il codice di GuitAmp. I componenti di terzi mantengono la propria |
+| Core | C++: compilato in WebAssembly per il browser, nativo per le app |
+| Interfaccia | Separata dal core: legge e scrive solo parametri |
+| Preset | Un formato unico, valido con ogni interfaccia |
+| Controllo | Mouse, tastiera e MIDI (pedaliere e controller) |
+| Qualità | Test automatici su suono, latenza e carico del processore |
+| Marchi | Nessun marchio altrui come nome di un pedale o di un ampli. "Whammy" va sostituito |
+
+## 3. L'interfaccia da realizzare
+
+Il riferimento è la Versione 5 del
+[mockup](https://claude.ai/artifact/E7ANWYfqiKMfoVxNUW1xwm) (per ora privato). Lo stile è flat e sobrio.
+Nel codice non c'è ancora niente di quanto segue, salvo dove indicato nella sezione 4.
+
+### Catena del segnale
+
+```
+Input | Pitch | Distorsioni | Ampli =link= Cassa | EQ | Effetti | Output
+```
+
+La catena è sempre in alto e fa da menu: un clic su un riquadro apre la sua schermata.
+**Input e Output non sono riquadri**, sono knob da girare direttamente nella catena, con la barra
+di livello a sinistra di Input e a destra di Output.
+
+### Sezioni
+
+| Sezione | Contenuto |
+|---|---|
+| **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune polifonico |
+| **Distorsioni** | Green Scream e Blue Drive a sinistra, Chainsaw Grit e Wizard Fuzz a destra. Ordine fisso, manopole tutte uguali. Chainsaw Grit su due righe: Low, High / Dist, Tight, Level |
+| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Noise gate sul pannello, prima del Gain **[proposta]** |
+| **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]** |
+| **EQ** | EQ a bande in una schermata sua. Nel mockup le bande sono 8 **[proposta]** |
+| **Effetti** | Un riquadro unico: chorus (Slow Tide **[proposta]**), delay (Midnight Echo), riverbero (Marble Plate) |
+| **Accordatore** | A tutto schermo, con l'uscita in muto **[proposta]** |
+
+### Link tra ampli e cassa
+
+Un tasto tra i due riquadri. Quando è acceso, cambiando ampli cambiano anche IR e microfoni:
+
+| Ampli | Cassa | Microfoni |
+|---|---|---|
+| **Lagoon** | 1x12 Eminence | Solo condensatore, 15 cm |
+| **Vulcan** | 2x12 Celestion | Dinamico a 4 cm e condensatore a 18 cm, 65/35 |
+| **Eclipse** | 4x12 Mesa | Solo dinamico, molto vicino, tra centro e bordo |
+
+Sono punti di partenza, da rifinire a orecchio. Le modifiche fatte a mano restano abbinate a
+quell'ampli e "Torna al consigliato" le annulla **[proposta]**. Con il link spento, cassa e
+microfoni non si muovono.
+
+### Knob con il mouse
+
+I knob devono essere più rigidi di oggi, per regolarli con precisione e perché sembrino solidi.
+Oggi bastano 150 pixel di trascinamento per l'intera corsa. Come ottenerlo **[proposta]**:
+
+- una corsa più lunga e una regolazione fine con Shift, con passi più piccoli anche per la rotellina;
+- un movimento visivo leggermente smorzato, che dia peso alla manopola;
+- nessun ritardo sul suono: il peso riguarda la mano e l'occhio, non l'audio.
+
+I valori stanno nel documento tecnico e si confermano provandoli, nella fase 3.
+
+### MIDI
+
+GuitAmp deve potersi usare senza toccare il mouse:
+
+- ogni parametro ha un identificatore stabile e può essere comandato via MIDI;
+- gli interruttori della pedaliera accendono i pedali, i Program Change cambiano preset, il pedale
+  d'espressione muove il pitch;
+- "MIDI learn": si sceglie un comando, si muove il controller, sono abbinati **[proposta]**;
+- una mappa di partenza già pronta, in linea con il plug and play **[proposta]**;
+- cambiando preset, un knob fisico non fa saltare il valore: lo riprende quando lo raggiunge
+  **[proposta]**.
+
+Nel browser il MIDI funziona con Chrome, Edge e Firefox,
+[non con Safari](https://caniuse.com/midi). Nelle app native il limite non c'è.
+
+## 4. Da dove partiamo
+
+| Cosa | Nel prototipo | Da fare |
+|---|---|---|
+| Ampli | 3 modelli NAM: Clean, Crunch, Lead | Nuovi nomi |
+| Distorsioni | 4 pedali: Green Screamer, Blues Cream, Chainsaw, Ram Fuzz | Conversione in C++, nuovi nomi, "Doma" diventa "Tight", ordine fisso |
+| Cassa | 3 IR reali, 3 sintetiche, IR dell'utente, un microfono | Secondo microfono, bilanciamento, link |
+| Delay e riverbero | Presenti, generici | Midnight Echo e Marble Plate |
+| Noise gate | Presente | Conversione in C++ |
+| Preset | Salvati nel browser | Formato unico, importazione ed esportazione |
+| Livelli | Barre e guadagno in ingresso | Knob Output |
+| Pitch, chorus, EQ a bande, accordatore, MIDI | Assenti | Da sviluppare |
+
+Il prototipo resta online finché la nuova app web non lo può sostituire, e fa da riferimento per
+controllare che il core suoni allo stesso modo.
+
+## 5. Roadmap
+
+Le fasi sono in ordine e senza date. Si passa alla successiva quando la precedente soddisfa la sua
+condizione di chiusura.
+
+### Fase 0: prototipo web ✅
+
+Ampli NAM, quattro distorsioni, casse, delay e riverbero nel browser.
+
+### Fase 1: documentazione (in corso)
+
+- [x] Progetto e roadmap (questo documento)
+- [x] Licenza GPLv3 nel repository
+- [ ] [Documento tecnico](TECNICO.md): NAM, IR, pedali, parametri, formato dei preset, licenze
+
+**Chiusa quando** i due documenti sono approvati e ogni modello e IR ha autore, fonte e licenza noti.
+
+### Fase 2: core
+
+Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce audio.
+
+- [ ] Struttura del progetto, compilazione nativa e WebAssembly, test automatici a ogni modifica
+- [ ] Elenco unico dei parametri: identificatore, intervallo, valore iniziale, unità
+- [ ] Conversione di quanto già esiste: gate, distorsioni, ampli NAM, cassa
+- [ ] Preset: lettura, scrittura, versione del formato
+- [ ] Secondo microfono e link tra ampli e cassa
+- [ ] EQ a bande, chorus, delay, riverbero, livello di uscita
+- [ ] Pitch e drop tune polifonico
+- [ ] Accordatore
+- [ ] Comandi MIDI tradotti in parametri
+
+Il **drop tune polifonico è il pezzo più incerto**: trasporre accordi con poca latenza e senza
+artefatti è difficile. Va provato da solo all'inizio della fase. Se non convince, esce dalla prima
+versione senza bloccare il resto.
+
+**Chiusa quando** l'intera catena gira da riga di comando su un file audio, i test passano su
+Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
+
+### Fase 3: app web
+
+- [ ] Core in WebAssembly dentro la pagina
+- [ ] Interfaccia del mockup, collegata ai parametri del core
+- [ ] Knob più rigidi, provati e regolati
+- [ ] MIDI nel browser
+- [ ] Preset di fabbrica rifatti per la nuova catena
+- [ ] Prove con chitarra e scheda audio vere, poi rifinitura
+
+**Chiusa quando** suono e interfaccia convincono e la nuova app sostituisce il prototipo online.
+
+### Fase 4: preparazione al porting
+
+- [ ] Misure di latenza e carico, e ottimizzazione dei punti lenti
+- [ ] Interfaccia senza dipendenze dal browser per audio, file e MIDI
+- [ ] Scelta di come costruire le app **[da decidere]**
+
+L'idea di partenza è riusare l'interfaccia web e far girare audio e MIDI in codice nativo, perché
+la latenza non dipenda dal browser **[proposta]**. Va verificata con una prova su Linux Mint.
+
+**Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera.
+
+### Fase 5: app native
+
+- [ ] Linux: pacchetto `.deb`, provato su Linux Mint
+- [ ] Windows: installer
+- [ ] macOS: app
+- [ ] Prima versione pubblica, con guida all'installazione e per chi vuole contribuire
+
+**Chiusa quando** su ognuno dei tre sistemi una persona che non conosce il progetto installa GuitAmp
+e suona senza aiuto.
+
+## 6. Questioni aperte
+
+| Questione | Quando serve |
+|---|---|
+| Nuovo nome per il pedale tipo whammy | Prima di pubblicarlo |
+| Il delay resta analogico (Midnight Echo) o diventa digitale? | Fase 2 |
+| Conferma del nome Slow Tide e del gate sull'ampli | Fase 3 |
+| Nel mockup mancano tre funzioni del prototipo: caricare un proprio `.nam`, il bypass, la qualità leggera. Si tengono? | Fase 3 |
+| Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Fase 3 |
+| Tecnologia delle app native | Fase 4 |
+| Firma delle app su macOS e Windows, che può avere un costo | Fase 5 |
+
+## 7. Come lavoriamo
+
+- Ogni sezione del lavoro ha il suo thread: progetto, documento tecnico, core, app web, porting.
+- Le modifiche passano da una pull request verso `main`.
+- Se una decisione cambia, si aggiorna questo documento nella stessa pull request.
