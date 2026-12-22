@@ -97,7 +97,9 @@ Un NAM o una IR entra nel repo solo se in `assets/CREDITS.md` ci sono **autore, 
 | T3K | No, senza permesso scritto dell'autore |
 | "Gratis", senza licenza | No |
 
-Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.com/api/terms) vietano di includere il catalogo in un prodotto senza permesso. **Niente file `.nam` dell'utente.** Andre ha deciso che GuitAmp offre solo gli ampli scelti e curati dal progetto. Il pulsante "Carica .nam" del prototipo quindi sparisce. Le IR dell'utente, che oggi si possono caricare, sono ancora da decidere ([sezione 9](#9-da-decidere)).
+Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.com/api/terms) vietano di includere il catalogo in un prodotto senza permesso.
+
+**Niente file `.nam` dell'utente.** Andre ha deciso che GuitAmp offre solo gli ampli scelti e curati dal progetto. Il pulsante "Carica .nam" del prototipo quindi sparisce. Le IR dell'utente, che oggi si possono caricare, sono ancora da decidere ([sezione 9](#9-da-decidere)).
 
 ### 2.5 Dati tecnici
 
