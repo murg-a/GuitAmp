@@ -1,0 +1,32 @@
+{
+  "format": "guitamp-preset",
+  "version": 1,
+  "name": "Clean con delay",
+  "author": "GuitAmp",
+  "params": {
+    "amp.model": "lagoon",
+    "cab.model": "eminence",
+    "cab.dyn.on": true,
+    "cab.cond.on": false,
+    "cab.dyn.distance": 13,
+    "amp.gain": 5.5,
+    "input.level": 0,
+    "gate.on": false,
+    "gate.threshold": -78,
+    "amp.bass": 5,
+    "amp.middle": 5,
+    "amp.treble": 5,
+    "amp.presence": 5,
+    "amp.master": 6,
+    "cab.on": true,
+    "cab.dyn.position": 4,
+    "delay.on": true,
+    "delay.time": 420,
+    "delay.repeats": 30,
+    "delay.mix": 22,
+    "reverb.on": true,
+    "reverb.decay": 2.2,
+    "reverb.mix": 20
+  },
+  "files": {}
+}

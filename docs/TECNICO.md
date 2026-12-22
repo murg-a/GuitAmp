@@ -6,7 +6,7 @@ Questo documento dice **cosa c'è dentro GuitAmp e con quali parametri si contro
 
 Come leggere le tabelle:
 
-- **C'è**: funziona già nel prototipo web.
+- **C'è**: funziona già nel prototipo web. Nel [core](../core/README.md) sono scritte anche le voci **Deciso**.
 - **Deciso**: scelto da Andre, ancora da scrivere.
 - **Proposta**: scelta tecnica fatta scrivendo questo documento, da confermare o cambiare.
 
@@ -43,7 +43,7 @@ Input ─ Pitch ─ Distorsioni ─ Gate ─ Ampli ─ Cassa ─ EQ ─ Effetti 
 | Output | stereo | Deciso | Volume finale, separato dal Master dell'ampli |
 | Protezione | stereo | C'è | Lineare fino a -3 dBFS, poi arrotonda i picchi. Sempre attiva, non è un controllo |
 
-**Gate (proposta).** Oggi ascolta e taglia all'ingresso, quindi non toglie il fruscio aggiunto dai pedali. Nel core conviene che *ascolti* la chitarra pulita, dove capisce meglio quando smetti di suonare, e *tagli* appena prima dell'ampli. La manopola resta sull'ampli, prima del Gain, come nel mockup.
+**Gate.** Nel prototipo ascolta e taglia all'ingresso, quindi non toglie il fruscio aggiunto dai pedali. Nel core *ascolta* la chitarra pulita, dove capisce meglio quando smetti di suonare, e *taglia* appena prima dell'ampli. La manopola resta sull'ampli, prima del Gain, come nel mockup.
 
 ## 2. Ampli e casse: fonti e licenze
 
@@ -112,8 +112,8 @@ Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.co
 | Completa | 12.146 | Predefinita |
 | Leggera | 1.871 | Qualità leggera, per computer lenti |
 
-- **Frequenza.** Fuori da 48 kHz il timbro cambia. Il browser oggi avvisa soltanto; il core deve convertire a 48 kHz intorno alla rete.
-- **Livello.** Ogni modello viene misurato con la DI di prova e portato a -17 dB RMS, con una correzione massima di ±24 dB. Gli ampli sono solo quelli inclusi, quindi il core userà valori già calcolati: niente misura all'avvio.
+- **Frequenza.** Fuori da 48 kHz il timbro cambia. Il browser oggi avvisa soltanto; il core converte a 48 kHz intorno alla rete, con circa 0,8 ms di ritardo in più.
+- **Livello.** Ogni modello viene misurato con la DI di prova e portato a -17 dB RMS, con una correzione massima di ±24 dB. Gli ampli sono solo quelli inclusi, quindi il core usa valori già calcolati (`guitamp-render --measure` li rifà): niente misura all'avvio.
 - **Eclipse contiene già un boost** davanti all'ampli. Aggiungere Green Scream significa metterne un secondo.
 
 **Casse.**
@@ -131,9 +131,9 @@ Tutte sono mono. Il motore usa al massimo il primo secondo e porta ogni IR a ene
 | Componente | Uso | Licenza |
 |---|---|---|
 | [neural-amp-modeler-wasm](https://github.com/tone-3000/nam-wasm) 4.1.0 | Motore NAM del prototipo web | MIT |
-| [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) | Motore A2 in C senza dipendenze, candidato per il core | MIT |
+| [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) | Motore A2 in C senza dipendenze: è quello del core (versione 2.1.0) | MIT |
 | [NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) | Motore NAM di riferimento, per i controlli automatici | MIT |
-| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Candidato da provare per il Drop Tune | MIT |
+| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Provato per il Drop Tune e scartato: serve troppo ritardo | MIT |
 
 Sono tutte compatibili con la GPLv3. Le note di copyright vanno distribuite insieme al programma.
 
@@ -141,7 +141,7 @@ Sono tutte compatibili con la GPLv3. Le note di copyright vanno distribuite insi
 
 ### 3.1 Distorsioni
 
-Sono ricostruite dal circuito, non campionate. Lavorano a 4 volte la frequenza della scheda, con un ulteriore filtro contro l'aliasing (ADAA). Nel calcolo 0 dBFS vale 4 volt, così le soglie dei diodi restano quelle reali. Il codice da convertire è in `worklets/pedals.js`.
+Sono ricostruite dal circuito, non campionate. Lavorano a 4 volte la frequenza della scheda, con un ulteriore filtro contro l'aliasing (ADAA). Nel calcolo 0 dBFS vale 4 volt, così le soglie dei diodi restano quelle reali. Il codice è in `core/src/dsp/Drives.cpp`.
 
 | Nome | Nel codice oggi | Ispirato a | Manopole | Punti da conservare |
 |---|---|---|---|---|
@@ -152,6 +152,8 @@ Sono ricostruite dal circuito, non campionate. Lavorano a 4 volte la frequenza d
 
 **Tight** è la manopola che nel codice si chiama Doma. A 0 il pedale è come l'originale. Alzandola stringe i bassi, dimezza le spinte di Low e High e smussa gli acuti, senza abbassare il volume.
 
+**Tone di Blue Drive.** Nel prototipo non fa nulla, per un errore: suona sempre come se fosse a 7,3. Nel core funziona. Il preset "Blues cremoso" è stato portato a 7,3, così resta come lo si sentiva.
+
 Per tutti, Level o Volume a 5 lascia circa lo stesso volume della chitarra; a 10 aggiunge 15 dB.
 
 ### 3.2 Pitch
@@ -161,7 +163,21 @@ Per tutti, Level o Volume a 5 lascia circa lo stesso volume della chitarra; a 10
 | **Pitch a pedale** (nome da scegliere) | Alza la nota fino a un'ottava seguendo il pedale | Movimento continuo, senza scalini. Va suonato con un pedale d'espressione |
 | **Drop Tune** | Abbassa l'accordatura da 1 a 12 semitoni | Polifonico: deve reggere gli accordi, non solo le note singole |
 
-Il Drop Tune deve essere **semplice**: un interruttore e una manopola con i semitoni, nient'altro da regolare. Conta la buona resa. È anche il blocco più difficile: ogni metodo polifonico aggiunge ritardo, quindi si parte da un prototipo da provare a orecchio. Obiettivo proposto: meno di 15 ms aggiunti, e zero quando è spento.
+Il Drop Tune deve essere **semplice**: un interruttore e una manopola con i semitoni, nient'altro da regolare. Conta la buona resa. È anche il blocco più difficile: ogni metodo polifonico aggiunge ritardo. L'obiettivo è meno di 15 ms, e zero quando è spento.
+
+**Come funziona.** Una testina rilegge il segnale più lentamente (o più velocemente) e ogni tanto salta, in dissolvenza, in un punto dove l'onda è quasi identica. A ogni pennata torna subito al presente, quindi l'attacco non si sdoppia. Il codice è `core/src/dsp/PitchShifter.cpp`, comune ai due pedali.
+
+| Trasposizione | Ritardo medio aggiunto |
+|---|---|
+| 1 semitono in giù | 6 ms |
+| 2 semitoni in giù | 10 ms |
+| 5 semitoni in giù | 13 ms |
+| 12 semitoni in giù | 14 ms |
+| Verso l'alto (pitch a pedale) | 16–24 ms |
+
+Scendendo, una nota suonata dopo il silenzio parte con meno di 1 ms di ritardo (misurato a 2 semitoni). Salendo il ritardo è più alto: la testina corre verso il presente e deve tenersi un margine.
+
+Misure sulla DI di prova; verso l'alto su accordi e note sintetici. Su questi ultimi la somiglianza con la nota giusta, scendendo, è vicina a quella di Signalsmith Stretch con 60–120 ms di ritardo, tranne che sulle note singole acute, dove Stretch è migliore. **Il giudizio a orecchio è ancora da dare.**
 
 "[DigiTech Whammy](https://trademarks.justia.com/762/63/digitech-76263842.html)" è un marchio registrato negli Stati Uniti. Nel codice il pedale si chiama `bend`, così il nome visibile si può scegliere dopo. Una proposta è **Sky Bend**, da verificare prima dell'uso.
 
@@ -173,9 +189,9 @@ NAM non cattura gli effetti basati sul tempo, quindi questi sono calcolati dal p
 |---|---|---|---|
 | **Slow Tide** (nome da confermare) | Chorus | Rate, Depth, Mix | Linea di ritardo modulata, stereo |
 | **Midnight Echo** | Delay analogico | Time, Repeats, Mix | Ripetizioni sempre più scure, come nel delay di oggi (taglio a 3,5 kHz) |
-| **Marble Plate** | Riverbero a piastra | Decay, Tone, Mix | Convoluzione con una IR **generata da noi** |
+| **Marble Plate** | Riverbero a piastra | Decay, Tone, Mix | Calcolato, con lo schema di [Jon Dattorro](https://ccrma.stanford.edu/~dattorro/EffectDesignPart1.pdf) |
 
-La libreria di TONE3000 contiene una IR della piastra EMT 140, ma ha lo stesso problema di provenienza delle casse. Generarla noi evita il dubbio e permette di regolare davvero Decay.
+La libreria di TONE3000 contiene una IR della piastra EMT 140, ma ha lo stesso problema di provenienza delle casse. Calcolare il riverbero evita il dubbio e permette di muovere Decay e Tone mentre si suona. Il suono è diverso da quello del prototipo.
 
 ### 3.4 Cassa e microfoni
 
@@ -254,7 +270,7 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 
 I valori predefiniti sono quelli consigliati per Vulcan.
 
-**Bypass di ampli e cassa.** Sono separati: si può spegnere l'ampli e tenere la cassa, o il contrario, per esempio per usare un ampli o una cassa veri. Il passaggio è in dissolvenza e a volume compensato, perché senza cassa il suono è molto più forte e aspro.
+**Bypass di ampli e cassa.** Sono separati: si può spegnere l'ampli e tenere la cassa, o il contrario, per esempio per usare un ampli o una cassa veri. Il passaggio è in dissolvenza e a volume compensato: -12 dB senza cassa, perché il suono è molto più forte e aspro, e -3,5 dB senza ampli.
 
 ### EQ, effetti e uscita
 
@@ -285,36 +301,24 @@ Il core **fa**: elaborazione audio, parametri, lettura dei preset, interpretazio
 
 Il core **non fa**: disegnare, aprire la scheda audio, cercare i dispositivi MIDI, leggere file dal disco. Questo spetta a chi lo ospita: la pagina web oggi, l'app per Windows, Mac e Linux poi.
 
-Schema dell'interfaccia di programmazione, da rifinire scrivendo il codice:
-
-```cpp
-class Engine {
-public:
-  void prepare(double sampleRate, int maxBlock);       // fuori dal thread audio
-  void setParameter(ParamId id, float value);          // da qualsiasi thread
-  float parameter(ParamId id) const;
-  void loadAmp(AmpId id, std::span<const std::byte> nam);  // solo ampli inclusi, scambio in dissolvenza
-  void loadCab(std::span<const float> ir, double sampleRate);
-  void midi(std::span<const std::uint8_t> message, int sampleOffset);
-  void process(const float* in, float* outL, float* outR, int frames);  // thread audio
-  Meters meters() const;
-};
-```
+L'interfaccia di programmazione è in [`core/include/guitamp`](../core/include/guitamp): `Engine` è il motore audio, `Controller` gestisce preset, link e MIDI, `capi.h` è la versione in C usata dal browser. Il MIDI si interpreta fuori dal thread audio.
 
 Regole per il thread audio: nessuna allocazione di memoria, nessun lock, nessun accesso a file.
 
 ### Controlli automatici
 
-Gli obiettivi sono proposte, da confermare con le prime misure.
+I test sono in `core/tests` e girano a ogni modifica.
 
-| Cosa | Come | Obiettivo |
-|---|---|---|
-| Suono dei pedali | Stesso file nella versione JavaScript e in quella C++ | Differenza sotto -80 dB |
-| Suono degli ampli | Confronto con il motore NAM di riferimento | Differenza sotto -100 dB |
-| Web e nativo | Stesso preset, stessa DI | Differenza sotto -80 dB |
-| Latenza del core | Impulso in ingresso, pitch spento | Meno di 1 ms |
-| Carico | Catena completa a 48 kHz, blocchi da 64 | Meno del 30% di un core su un portatile di fascia media |
-| Preset | Salva, ricarica, confronta | Valori identici |
+| Cosa | Come | Obiettivo | Misurato |
+|---|---|---|---|
+| Suono dei pedali | Stesso file nella versione JavaScript e in quella C++ | Differenza sotto -80 dB | sotto -280 dB |
+| Suono degli ampli | Confronto con il motore NAM di riferimento | Differenza sotto -100 dB | da -116 a -129 dB |
+| Web e nativo | Stesso preset, stessa DI, per tutti i preset | Differenza sotto -80 dB | da -127 a -137 dB |
+| Latenza del core | Impulso in ingresso, pitch spento, 48 kHz | Meno di 1 ms | sotto 1 ms |
+| Carico | Catena completa a 48 kHz, blocchi da 64 | Meno del 30% di un core su un portatile di fascia media | 17% (13% in qualità leggera) sulla macchina di sviluppo; da misurare su un portatile |
+| Preset | Salva, ricarica, confronta | Valori identici | identici |
+
+Anche tre preset interi, senza riverbero, sono stati confrontati con il prototipo nel browser: stesso volume, e spettro uguale entro 0,1 dB.
 
 Le prove di suono usano DI a livelli realistici, tra -40 e -20 dBFS: a livelli più alti alcuni difetti passano inosservati.
 
@@ -341,7 +345,7 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
 
 - **I parametri mancanti** prendono il valore predefinito. Salvando, si scrivono tutti.
 - **I parametri sconosciuti** si ignorano senza errore, ma si conservano se il file viene salvato di nuovo.
-- **IR dell'utente.** Con `cab.model` su `user`, `files` contiene nome e SHA-256 della IR, mai il file stesso: potrebbe non essere ridistribuibile. Il programma conserva una copia delle IR caricate, così il preset le ritrova alla riapertura (oggi vanno ricaricate ogni volta). Se la IR manca, usa la cassa consigliata per l'ampli e lo segnala.
+- **IR dell'utente.** Con `cab.model` su `user`, `files.ir` contiene `name` e `sha256` della IR, mai il file stesso: potrebbe non essere ridistribuibile. Il programma conserva una copia delle IR caricate, così il preset le ritrova alla riapertura (oggi vanno ricaricate ogni volta). Se la IR manca, usa la cassa consigliata per l'ampli e lo segnala.
 - **Link (proposta).** Un preset deve suonare come è stato salvato, quindi i suoi valori di cassa e microfoni vincono sempre. Il link agisce solo quando si cambia ampli a mano. Nel mockup oggi succede il contrario.
 
 ### Conversione dei preset attuali
@@ -359,7 +363,7 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
 | `namModel`: `custom` | L'ampli del canale scelto. Il file dell'utente non si usa più |
 | Casse sintetiche `4x12`, `2x12`, `1x12` | La cassa consigliata per l'ampli |
 
-I 13 preset di fabbrica vanno convertiti e rinominati dove contengono un marchio: "JCM800 spinto", "5153 + Screamer", "Chainsaw domato (5153)" e "Fuzz + JCM". Lo stesso vale per i nomi delle tre casse sullo schermo, che per ora sono marchi. L'origine resta indicata nella documentazione.
+I 13 preset di fabbrica sono convertiti, in [`presets/`](../presets). Quelli che contenevano un marchio hanno un nome nuovo, **da confermare** (Vulcan spinto, Eclipse stretto, Chainsaw domato, Muro di fuzz): "JCM800 spinto", "5153 + Screamer", "Chainsaw domato (5153)" e "Fuzz + JCM". Lo stesso vale per i nomi delle tre casse sullo schermo, che per ora sono marchi. L'origine resta indicata nella documentazione.
 
 ## 7. MIDI
 
@@ -438,7 +442,7 @@ Sono valori di partenza: il peso giusto si trova provandolo. Le costanti vanno t
 | Nome del pitch a pedale, e conferma di Slow Tide | Prima di mostrarli nel programma |
 | Nomi delle casse senza marchi | Con la nuova interfaccia |
 | Peso delle manopole | Alla prima prova nell'app web |
-| Metodo e ritardo accettabile del Drop Tune | Dopo il prototipo |
+| Resa del Drop Tune | Provandolo con la chitarra, nella pagina `prova/` |
 
 ## 10. Impronte dei file
 

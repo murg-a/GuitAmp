@@ -1,0 +1,56 @@
+# Il core di GuitAmp
+
+Il motore audio in C++: riceve campioni e parametri, restituisce campioni e livelli. Non sa nulla di
+interfacce, file o schede audio, quindi lo stesso codice gira nel browser (WebAssembly) e nelle app
+per Windows, macOS e Linux. Parametri, preset e MIDI sono descritti nel
+[documento tecnico](../docs/TECNICO.md).
+
+## Compilare e provare
+
+Servono CMake 3.20 e un compilatore C++17. Nessun'altra dipendenza.
+
+```sh
+cmake -S core -B build && cmake --build build --parallel
+ctest --test-dir build                       # tutti i test
+build/guitamp-render . ingresso.wav uscita.wav presets/07-eclipse-stretto.guitamp drop.on=1 drop.semitones=2
+```
+
+Per il browser, con [Emscripten](https://emscripten.org) installato:
+
+```sh
+core/build-web.sh                            # aggiorna core/web/guitamp-core.wasm
+node core/tests/web.mjs build/guitamp-render # confronta con il nativo
+```
+
+`core/web/guitamp-core.wasm` sta nel repository, così il sito funziona senza compilare nulla. **Chi
+cambia il codice C++ lo ricompila nella stessa pull request**: il test di confronto fallisce se il
+file è rimasto indietro. La pagina [`prova/`](../prova/) mostra tutti i parametri senza grafica.
+
+## Com'è fatto
+
+| Parte | File | Compito |
+|---|---|---|
+| Parametri | `include/guitamp/Params.h` | Elenco unico: identificativo, intervallo, valore iniziale, unità |
+| Motore | `include/guitamp/Engine.h` | La catena audio |
+| Comandi | `include/guitamp/Controller.h` | Preset, link ampli–cassa, MIDI: ogni interfaccia passa da qui |
+| Interfaccia C | `include/guitamp/capi.h` | Per WebAssembly e per altri linguaggi |
+| Browser | `web/` | Il core in un AudioWorklet |
+| Blocchi | `src/dsp/` | Pedali, ampli, cassa, effetti |
+
+- `Engine::process` non alloca memoria, non aspetta e non legge file.
+- `Engine::setParameter` si può chiamare da qualsiasi thread. `Controller` va usato da un thread
+  alla volta, mai da quello audio (nel browser il thread è uno solo, e va bene così).
+- Il motore lavora a blocchi interni di 32 campioni: il suono non dipende dalla scheda audio.
+
+## Aggiungere un parametro
+
+1. `ParamId` in `Params.h` e la riga corrispondente in `Params.cpp`, nello stesso ordine.
+2. L'uso in `Engine.cpp`, dentro `configure()`.
+3. La riga nella sezione 4 del documento tecnico.
+
+Preset, MIDI e pagina di prova lo vedono da soli. Un identificativo pubblicato non cambia più.
+
+## Riferimenti dei test
+
+`tests/golden/` contiene l'uscita del prototipo (`drives.mjs`) e di NeuralAmpModelerCore
+(`nam_reference.cpp`) sullo stesso tratto di chitarra. I due programmi servono solo a rifarli.

@@ -1,0 +1,32 @@
+{
+  "format": "guitamp-preset",
+  "version": 1,
+  "name": "High gain",
+  "author": "GuitAmp",
+  "params": {
+    "amp.model": "eclipse",
+    "cab.model": "mesa",
+    "cab.dyn.on": true,
+    "cab.cond.on": false,
+    "cab.dyn.distance": 4,
+    "amp.gain": 5,
+    "input.level": 0,
+    "gate.on": true,
+    "gate.threshold": -60,
+    "amp.bass": 5,
+    "amp.middle": 5,
+    "amp.treble": 5,
+    "amp.presence": 5,
+    "amp.master": 5.5,
+    "cab.on": true,
+    "cab.dyn.position": 3,
+    "delay.on": false,
+    "delay.time": 300,
+    "delay.repeats": 20,
+    "delay.mix": 10,
+    "reverb.on": true,
+    "reverb.decay": 1,
+    "reverb.mix": 6
+  },
+  "files": {}
+}

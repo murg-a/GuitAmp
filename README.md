@@ -182,11 +182,21 @@ L'IR personalizzata non viene salvata tra una sessione e l'altra: va ricaricata.
 | LED rosso su OUT | Abbassa **Master** (il limiter evita comunque picchi pericolosi). |
 | Errore sul permesso | Chrome → icona a sinistra dell'indirizzo → Microfono: Consenti, poi ricarica. |
 
+## Il nuovo motore
+
+La cartella [`core/`](core/README.md) contiene il motore in C++ che sostituirà quello del prototipo, con
+Drop Tune, pitch a pedale, due microfoni, EQ, chorus, accordatore e MIDI. Si prova alla pagina
+<https://murg-a.github.io/GuitAmp/prova/>: ci sono tutti i parametri, senza grafica. In locale basta
+aggiungere `prova/` all'indirizzo che apre `avvia.command`.
+
 ## Struttura del progetto
 
 ```
 index.html              interfaccia
 style.css               grafica
+core/                   nuovo motore in C++, compilato anche per il browser
+prova/                  pagina di prova del nuovo motore
+presets/                preset nel nuovo formato .guitamp
 js/main.js              collegamento interfaccia ↔ motore audio, dispositivi, preset
 js/amp.js               catena Web Audio (AmpEngine)
 js/dsp.js               curve di saturazione, filtri, generazione IR di cassa e riverbero

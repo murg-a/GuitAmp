@@ -1,0 +1,32 @@
+{
+  "format": "guitamp-preset",
+  "version": 1,
+  "name": "Crunch blues",
+  "author": "GuitAmp",
+  "params": {
+    "amp.model": "vulcan",
+    "cab.model": "celestion",
+    "cab.dyn.on": true,
+    "cab.cond.on": false,
+    "cab.dyn.distance": 10,
+    "amp.gain": 3.5,
+    "input.level": 0,
+    "gate.on": true,
+    "gate.threshold": -73,
+    "amp.bass": 5,
+    "amp.middle": 6,
+    "amp.treble": 4.5,
+    "amp.presence": 5,
+    "amp.master": 6,
+    "cab.on": true,
+    "cab.dyn.position": 5,
+    "delay.on": false,
+    "delay.time": 320,
+    "delay.repeats": 20,
+    "delay.mix": 15,
+    "reverb.on": true,
+    "reverb.decay": 1.8,
+    "reverb.mix": 18
+  },
+  "files": {}
+}
