@@ -99,7 +99,9 @@ Un NAM o una IR entra nel repo solo se in `assets/CREDITS.md` ci sono **autore, 
 
 Le API di TONE3000 non aggirano il problema: [i termini](https://www.tone3000.com/api/terms) vietano di includere il catalogo in un prodotto senza permesso.
 
-**Niente file `.nam` dell'utente.** Andre ha deciso che GuitAmp offre solo gli ampli scelti e curati dal progetto. Il pulsante "Carica .nam" del prototipo quindi sparisce. Le IR dell'utente, che oggi si possono caricare, sono ancora da decidere ([sezione 9](#9-da-decidere)).
+**Niente file `.nam` dell'utente.** Andre ha deciso che GuitAmp offre solo gli ampli scelti e curati dal progetto. Il pulsante "Carica .nam" del prototipo quindi sparisce.
+
+**Le IR dell'utente invece sì**, in formato `.wav`: c'è più varietà e la cassa pesa molto sul suono (scelta di Andre). Restano sul suo computer e non entrano nel repo.
 
 ### 2.5 Dati tecnici
 
@@ -243,7 +245,7 @@ Questa tabella è il contratto tra core, interfacce, preset e MIDI. Regole:
 | Identificativo | Valori | Predefinito | Stato |
 |---|---|---|---|
 | `cab.on` | sì / no | sì | C'è. Spento, il segnale salta IR e microfoni |
-| `cab.model` | `eminence`, `celestion`, `mesa` | `celestion` | C'è. Si aggiunge `user` se restano le IR dell'utente |
+| `cab.model` | `eminence`, `celestion`, `mesa`, `user` | `celestion` | C'è. `user` è la IR caricata dall'utente |
 | `cab.link` | sì / no | sì | Deciso |
 | `cab.dyn.on`, `cab.cond.on` | sì / no | sì, sì | Deciso |
 | `cab.dyn.position`, `cab.cond.position` | 0–10 (centro–bordo) | 4,5 e 0,5 | C'è per un microfono |
@@ -332,12 +334,14 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
     "green.on": true,
     "green.drive": 0,
     "green.level": 8.5
-  }
+  },
+  "files": {}
 }
 ```
 
 - **I parametri mancanti** prendono il valore predefinito. Salvando, si scrivono tutti.
 - **I parametri sconosciuti** si ignorano senza errore, ma si conservano se il file viene salvato di nuovo.
+- **IR dell'utente.** Con `cab.model` su `user`, `files` contiene nome e SHA-256 della IR, mai il file stesso: potrebbe non essere ridistribuibile. Il programma conserva una copia delle IR caricate, così il preset le ritrova alla riapertura (oggi vanno ricaricate ogni volta). Se la IR manca, usa la cassa consigliata per l'ampli e lo segnala.
 - **Link (proposta).** Un preset deve suonare come è stato salvato, quindi i suoi valori di cassa e microfoni vincono sempre. Il link agisce solo quando si cambia ampli a mano. Nel mockup oggi succede il contrario.
 
 ### Conversione dei preset attuali
@@ -432,7 +436,6 @@ Sono valori di partenza: il peso giusto si trova provandolo. Le costanti vanno t
 |---|---|
 | Ampli e casse senza provenienza chiara: conferma degli autori o sostituzione? | Prima della versione installabile |
 | Nome del pitch a pedale, e conferma di Slow Tide | Prima di mostrarli nel programma |
-| L'utente può caricare una propria IR? | Prima di fissare il formato dei preset |
 | Nomi delle casse senza marchi | Con la nuova interfaccia |
 | Peso delle manopole | Alla prima prova nell'app web |
 | Metodo e ritardo accettabile del Drop Tune | Dopo il prototipo |
