@@ -85,9 +85,9 @@ Un tasto tra i due riquadri. Quando è acceso, cambiando ampli cambiano anche IR
 
 | Ampli | Cassa | Microfoni |
 |---|---|---|
-| **Lagoon** | 1x12 Eminence | Solo condensatore, 15 cm |
-| **Vulcan** | 2x12 Celestion | Dinamico a 4 cm e condensatore a 18 cm, 65/35 |
-| **Eclipse** | 4x12 Mesa | Solo dinamico, molto vicino, tra centro e bordo |
+| **Lagoon** | 1x12 Eminence | Dinamico, 10 cm |
+| **Vulcan** | 2x12 Celestion | Dinamico, 7 cm |
+| **Eclipse** | 4x12 Mesa | Dinamico, 4 cm |
 
 Sono punti di partenza, da rifinire a orecchio. Le modifiche fatte a mano restano abbinate a
 quell'ampli e "Torna al consigliato" le annulla **[proposta]**. Con il link spento, cassa e

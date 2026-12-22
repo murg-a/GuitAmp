@@ -144,14 +144,14 @@ async function start() {
       deviceId: $('device').value ? { exact: $('device').value } : undefined,
       echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 },
     } });
-    ctx = new AudioContext({ latencyHint: 0, sampleRate: stream.getAudioTracks()[0].getSettings().sampleRate });
+    ctx = new AudioContext({ latencyHint: 'interactive', sampleRate: stream.getAudioTracks()[0].getSettings().sampleRate });
     source = new MediaStreamAudioSourceNode(ctx, { mediaStream: stream });
     const chosen = $('device').value;
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
     $('device').replaceChildren(new Option('Ingresso predefinito', ''), ...devices.map((d) => new Option(d.label, d.deviceId)));
     $('device').value = chosen;
   } else {
-    ctx = new AudioContext({ latencyHint: 0 });
+    ctx = new AudioContext({ latencyHint: 'interactive' });
     source = new AudioBufferSourceNode(ctx, { buffer: await ctx.decodeAudioData(await get('assets/di-reference.wav')), loop: true });
     source.start();
   }

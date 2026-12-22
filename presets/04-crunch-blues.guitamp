@@ -25,7 +25,7 @@
     "delay.repeats": 20,
     "delay.mix": 15,
     "reverb.on": true,
-    "reverb.decay": 1.8,
+    "reverb.decay": 2.2,
     "reverb.mix": 18
   },
   "files": {}

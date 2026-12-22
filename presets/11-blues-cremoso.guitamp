@@ -25,7 +25,7 @@
     "delay.repeats": 25,
     "delay.mix": 18,
     "reverb.on": true,
-    "reverb.decay": 2.2,
+    "reverb.decay": 2.8,
     "reverb.mix": 20,
     "blue.on": true,
     "blue.gain": 4.5,

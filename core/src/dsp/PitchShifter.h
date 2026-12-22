@@ -17,6 +17,9 @@ public:
   struct Tuning {
     double minLagMs = 2.0;      // salto più corto
     double maxLagMs = 26.0;     // salto più lungo: contiene due periodi del Mi basso
+    // Scendendo molto i salti diventano fitti e si sentono come una risonanza. Con una corsa
+    // più lunga sono meno, e trovano punti più simili; in cambio cresce il ritardo.
+    double deepLagMs = 38.0;    // salto più lungo da 7 semitoni in giù
     double windowMs = 16.0;     // tratto confrontato
     double fadeMs = 12.0;       // dissolvenza tra le testine
     double attackFadeMs = 2.0;  // dissolvenza su una pennata nuova
@@ -29,7 +32,7 @@ public:
   void reset();
   // Rapporto tra frequenza in uscita e in ingresso, da 0,5 a 2. A 1 esatto il segnale torna
   // al ritardo minimo.
-  void setRatio(double ratio) { ratio_ = ratio; }
+  void setRatio(double ratio);
   void process(const float* in, float* out, int frames);
 
   // Ritardo attuale della testina, in campioni.
@@ -64,7 +67,7 @@ private:
   int decPhase_ = 0;
   double lp1_ = 0, lp2_ = 0, lpA_ = 0;
 
-  int minLag_ = 0, maxLag_ = 0, window_ = 0, fade_ = 0, attackFade_ = 0;
+  int minLag_ = 0, maxLag_ = 0, baseLag_ = 0, deepLag_ = 0, window_ = 0, fade_ = 0, attackFade_ = 0;
   int searchEvery_ = 0, searchPhase_ = 0;
 
   // Rilevatore di pennate.
