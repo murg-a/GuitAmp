@@ -146,7 +146,7 @@ Ampli NAM, quattro distorsioni, casse, delay e riverbero nel browser.
 - [x] Licenza GPLv3 nel repository
 - [ ] [Documento tecnico](TECNICO.md): NAM, IR, pedali, parametri, formato dei preset, licenze
 
-**Chiusa quando** i due documenti sono approvati e ogni modello e IR ha autore, fonte e licenza noti.
+**Chiusa quando** i due documenti sono approvati.
 
 ### Fase 2: core
 
@@ -185,11 +185,13 @@ Windows, macOS e Linux, e ampli e distorsioni suonano come nel prototipo.
 - [ ] Misure di latenza e carico, e ottimizzazione dei punti lenti
 - [ ] Interfaccia senza dipendenze dal browser per audio, file e MIDI
 - [ ] Scelta di come costruire le app **[da decidere]**
+- [ ] Provenienza chiarita, o file sostituito, per ogni modello NAM e IR distribuito con GuitAmp
 
 L'idea di partenza è riusare l'interfaccia web e far girare audio e MIDI in codice nativo, perché
 la latenza non dipenda dal browser **[proposta]**. Va verificata con una prova su Linux Mint.
 
-**Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera.
+**Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera, e ogni modello
+e IR incluso ha autore, fonte e licenza noti.
 
 ### Fase 5: app native
 
@@ -210,6 +212,7 @@ e suona senza aiuto.
 | Conferma del nome Slow Tide e del gate sull'ampli | Fase 3 |
 | Nel mockup mancano tre funzioni del prototipo: caricare un proprio `.nam`, il bypass, la qualità leggera. Si tengono? | Fase 3 |
 | Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Fase 3 |
+| Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
 | Tecnologia delle app native | Fase 4 |
 | Firma delle app su macOS e Windows, che può avere un costo | Fase 5 |
 
