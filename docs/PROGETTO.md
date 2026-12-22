@@ -26,6 +26,7 @@ la pretesa di competere con loro.
    latenza partono da valori sensati.
 2. **Scelte già fatte.** Pochi ampli, pedali e casse, scelti e regolati per funzionare insieme.
    Per questo **non si caricano file `.nam` propri**: gli ampli sono quelli scelti per GuitAmp.
+   Le **IR proprie invece sì**: la cassa pesa molto sul suono e la varietà disponibile è grande.
 3. **Solido.** Niente crepitii, niente salti di volume, comandi che danno un senso di peso.
 4. **Un solo motore.** Il suono è lo stesso nel browser e nelle app, con qualsiasi interfaccia.
 5. **Aperto davvero.** Codice, modelli e IR distribuiti con GuitAmp devono avere una licenza che
@@ -72,7 +73,7 @@ di livello a sinistra di Input e a destra di Output.
 | **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune: un pedale semplice per abbassare l'accordatura, con un solo comando per i semitoni |
 | **Distorsioni** | Green Scream e Blue Drive a sinistra, Chainsaw Grit e Wizard Fuzz a destra. Ordine fisso, manopole tutte uguali. Chainsaw Grit su due righe: Low, High / Dist, Tight, Level |
 | **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli. Noise gate sul pannello, prima del Gain **[proposta]** |
-| **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]**. Bypass della cassa (IR), separato da quello dell'ampli |
+| **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]**. Bypass della cassa (IR), separato da quello dell'ampli. Si può caricare una propria IR in `.wav` |
 | **EQ** | EQ a bande in una schermata sua. Nel mockup le bande sono 8 **[proposta]** |
 | **Effetti** | Un riquadro unico: chorus (Slow Tide **[proposta]**), delay (Midnight Echo), riverbero (Marble Plate) |
 | **Audio** | Scheda, canale, latenza e qualità leggera, per i computer meno potenti |
@@ -126,7 +127,7 @@ Nel browser il MIDI funziona con Chrome, Edge e Firefox,
 | Bypass | Unico, su tutta la catena | Due separati: ampli e cassa |
 | Qualità leggera | Presente | Resta |
 | Distorsioni | 4 pedali: Green Screamer, Blues Cream, Chainsaw, Ram Fuzz | Conversione in C++, nuovi nomi, "Doma" diventa "Tight", ordine fisso |
-| Cassa | 3 IR reali, 3 sintetiche, IR dell'utente, un microfono | Secondo microfono, bilanciamento, link |
+| Cassa | 3 IR reali, 3 sintetiche, IR dell'utente (da ricaricare a ogni sessione), un microfono | Secondo microfono, bilanciamento, link, IR dell'utente che resta salvata **[proposta]** |
 | Delay e riverbero | Presenti, generici | Midnight Echo e Marble Plate |
 | Noise gate | Presente | Conversione in C++ |
 | Preset | Salvati nel browser | Formato unico, importazione ed esportazione |
@@ -217,7 +218,6 @@ e suona senza aiuto.
 | Nuovo nome per il pedale tipo whammy | Prima di pubblicarlo |
 | Il delay resta analogico (Midnight Echo) o diventa digitale? | Fase 2 |
 | Conferma del nome Slow Tide e del gate sull'ampli | Fase 3 |
-| Si può caricare una propria IR, come nel mockup, o vale la stessa regola dei file `.nam`? | Fase 3 |
 | Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Fase 3 |
 | Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
 | Tecnologia delle app native | Fase 4 |
