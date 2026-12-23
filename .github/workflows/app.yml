@@ -78,6 +78,7 @@ jobs:
         run: |
           $setup = Start-Process (Get-Item build/GuitAmp-*.exe) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($setup.ExitCode) { throw "Installazione fallita: $($setup.ExitCode)" }
+          (New-Object -ComObject Shell.Application).MinimizeAll() # le finestre della macchina di prova
           $app = Start-Process "$env:LOCALAPPDATA/Programs/GuitAmp/GuitAmp.exe" -PassThru
           Start-Sleep 20
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
