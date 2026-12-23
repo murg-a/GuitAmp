@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # niente DLL da installare
-project(GuitAmp VERSION 0.1.1 LANGUAGES C CXX)
+project(GuitAmp VERSION 0.2.0 LANGUAGES C CXX)
 if(APPLE)
   enable_language(OBJCXX)
 endif()
@@ -37,6 +37,7 @@ juce_add_gui_app(guitamp
   PRODUCT_NAME "GuitAmp"
   COMPANY_NAME "GuitAmp"
   BUNDLE_ID "io.github.murg-a.guitamp"
+  ICON_BIG icon.png # da icon.svg
   NEEDS_WEB_BROWSER TRUE
   NEEDS_WEBVIEW2 TRUE
   MICROPHONE_PERMISSION_ENABLED TRUE
@@ -52,7 +53,7 @@ target_link_libraries(guitamp PRIVATE guitamp-core guitamp-web
   juce::juce_audio_devices juce::juce_audio_formats juce::juce_cryptography juce::juce_gui_extra
   juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
-# Pacchetti: "cpack -G DEB" su Linux, "cpack -G ZIP" altrove.
+# Pacchetti: "cpack -G DEB" su Linux, "cpack -G INNOSETUP" su Windows, "cpack -G DragNDrop" su macOS.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   include(GNUInstallDirs)
   install(PROGRAMS $<TARGET_FILE:guitamp> DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME guitamp COMPONENT app)
@@ -62,6 +63,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 else()
   install(TARGETS guitamp BUNDLE DESTINATION . COMPONENT app RUNTIME DESTINATION . COMPONENT app)
   install(FILES copyright DESTINATION . RENAME LICENZE.txt COMPONENT app)
+  if(APPLE)
+    # Senza certificato di Apple, ma almeno intera: i Mac con chip Apple non aprono un'app senza firma.
+    install(CODE [[execute_process(COMMAND codesign --force --deep --sign -
+      "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/GuitAmp.app" COMMAND_ERROR_IS_FATAL ANY)]] COMPONENT app)
+  endif()
 endif()
 # Solo i nostri file: JUCE vorrebbe installare anche i propri.
 set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};GuitAmp;app;/")
@@ -70,7 +76,9 @@ set(CPACK_PACKAGE_VENDOR "GuitAmp")
 set(CPACK_PACKAGE_CONTACT "GuitAmp <https://github.com/murg-a/guitamp>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Amp simulator per chitarra")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
-set(CPACK_STRIP_FILES ON)
+if(NOT APPLE) # toglierebbe la firma
+  set(CPACK_STRIP_FILES ON)
+endif()
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 set(CPACK_DEBIAN_PACKAGE_SECTION sound)
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/murg-a/guitamp")
@@ -78,4 +86,24 @@ set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # Queste si caricano mentre il programma gira, quindi shlibdeps non le vede.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, pipewire-jack, libx11-6, libxext6, libxcursor1, libxinerama1, libxrandr2, libxrender1, libxi6")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "zenity")
+if(WIN32)
+  # Per il solo utente, quindi senza password di amministratore. AppId resta uguale: una versione nuova
+  # si installa sopra la vecchia.
+  set(CPACK_PACKAGE_NAME GuitAmp)
+  set(CPACK_PACKAGE_FILE_NAME "GuitAmp-${PROJECT_VERSION}-Windows")
+  set(CPACK_PACKAGE_INSTALL_DIRECTORY GuitAmp)
+  set(CPACK_PACKAGE_EXECUTABLES GuitAmp GuitAmp)
+  set(CPACK_CREATE_DESKTOP_LINKS GuitAmp)
+  set(CPACK_INNOSETUP_RUN_EXECUTABLES GuitAmp)
+  set(CPACK_INNOSETUP_LANGUAGES italian english)
+  set(CPACK_INNOSETUP_PROGRAM_MENU_FOLDER .)
+  set(CPACK_INNOSETUP_IGNORE_LICENSE_PAGE ON)
+  set(CPACK_INNOSETUP_USE_MODERN_WIZARD ON)
+  set(CPACK_INNOSETUP_SETUP_AppId io.github.murg-a.guitamp)
+  set(CPACK_INNOSETUP_SETUP_PrivilegesRequired lowest)
+  set(CPACK_INNOSETUP_SETUP_CloseApplications ON)
+elseif(APPLE)
+  set(CPACK_PACKAGE_FILE_NAME "GuitAmp-${PROJECT_VERSION}-macOS")
+  set(CPACK_DMG_VOLUME_NAME GuitAmp)
+endif()
 include(CPack)

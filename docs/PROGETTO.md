@@ -45,6 +45,7 @@ la pretesa di competere con loro.
 | Licenza | GPLv3 per il codice di GuitAmp. I componenti di terzi mantengono la propria |
 | Core | C++: compilato in WebAssembly per il browser, nativo per le app |
 | Interfaccia | Separata dal core: legge e scrive solo parametri |
+| App native | JUCE: finestra, audio e MIDI nativi, con la stessa interfaccia dell'app web |
 | Preset | Un formato unico, valido con ogni interfaccia |
 | Controllo | Mouse, tastiera e MIDI (pedaliere e controller) |
 | Qualità | Test automatici su suono, latenza e carico del processore |
@@ -206,12 +207,12 @@ I preset di fabbrica sono ancora quelli del prototipo, convertiti: si rifanno pr
 - [x] Misure di carico: il motore è già leggero (vedi [`native/`](../native/README.md#misure))
 - [ ] Misure di latenza con una scheda audio vera
 - [x] Interfaccia senza dipendenze dal browser per audio, file e MIDI
-- [ ] Scelta di come costruire le app **[da decidere]**: la prova in [`native/`](../native/README.md) usa JUCE **[proposta]**
+- [x] Scelta di come costruire le app: JUCE, in [`native/`](../native/README.md)
 - [ ] Prova su Linux Mint con il pacchetto `.deb`
 - [ ] Provenienza chiarita, o file sostituito, per ogni modello NAM e IR distribuito con GuitAmp
 
-L'idea di partenza è riusare l'interfaccia web e far girare audio e MIDI in codice nativo, perché
-la latenza non dipenda dal browser **[proposta]**. Va verificata con una prova su Linux Mint.
+Le app riusano l'interfaccia web e fanno girare audio e MIDI in codice nativo, perché la latenza non
+dipenda dal browser. Resta da verificare con una prova su Linux Mint.
 
 **Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera, e ogni modello
 e IR incluso ha autore, fonte e licenza noti.
@@ -243,7 +244,6 @@ e suona senza aiuto.
 | Conferma del nome Slow Tide | Prima delle app installabili |
 | Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Prima delle app installabili |
 | Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
-| Tecnologia delle app native | Fase 4 |
 | Firma delle app su macOS e Windows, che può avere un costo | Fase 5 |
 
 ## 7. Come lavoriamo

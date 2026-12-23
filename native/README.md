@@ -17,8 +17,17 @@ sudo apt install ./guitamp_*_amd64.deb
 
 Poi: scheda audio collegata, tasto INST acceso, Direct Monitor spento, cuffie, **Accendi**.
 
-Le app per Mac e Windows che escono dalla stessa pagina non sono firmate: al primo avvio il sistema
-le blocca e va confermata l'apertura a mano.
+## Installare su Windows e macOS
+
+Dalla stessa pagina, `guitamp-windows` o `guitamp-macos`. I pacchetti non sono firmati, quindi al
+primo avvio il sistema chiede una conferma.
+
+- **Windows 10 e 11.** Apri `GuitAmp-*-Windows.exe`. Se compare "PC protetto da Windows": Ulteriori
+  informazioni, Esegui comunque. Non serve essere amministratore. Per una latenza bassa installa il
+  driver ASIO della scheda audio.
+- **macOS 11 o successivo, Intel e chip Apple.** Apri `GuitAmp-*-macOS.dmg` e trascina GuitAmp in
+  Applicazioni. Al primo avvio macOS lo blocca: vai in Impostazioni di Sistema, Privacy e sicurezza, e
+  scegli Apri comunque. Poi consenti l'uso del microfono, che per macOS comprende la scheda audio.
 
 ## Compilare
 
@@ -28,7 +37,7 @@ NuGet di WebView2, come indicato lì.
 
 ```sh
 cmake -S native -B native/build && cmake --build native/build --parallel
-(cd native/build && cpack -G DEB)            # il pacchetto per Linux
+(cd native/build && cpack -G DEB)   # Linux; Windows: -G INNOSETUP, macOS: -G DragNDrop
 ```
 
 ## Com'è fatto
