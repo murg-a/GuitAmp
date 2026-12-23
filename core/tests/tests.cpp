@@ -326,6 +326,42 @@ void pitch() {
   while (std::abs(note[source]) < 0.02f) ++source;
   const double attackMs = (static_cast<double>(onset) - static_cast<double>(source)) / 48;
   CHECK_BELOW(attackMs, 3);
+
+  // Una pennata mentre la nota di prima suona ancora: il volume non sale, ma il colpo di
+  // plettro deve uscire intero e subito, in qualunque punto si trovi la testina.
+  for (const int st : {1, 2, 5, 7, 12}) {
+    double latest = 0, weakest = 100;
+    for (int k = 0; k < 20; ++k) {
+      Audio ring = sine(110, fs, 36000);
+      const size_t pick = 24000 + static_cast<size_t>(k) * 331;
+      double before = 0;
+      for (size_t i = 0; i < 96; ++i) {
+        const double w = 0.5 - 0.5 * std::cos(2 * dsp::kPi * static_cast<double>(i) / 96);
+        const double click = 0.05 * w * std::sin(2 * dsp::kPi * 3500 * static_cast<double>(i) / fs);
+        ring[pick + i] += static_cast<float>(click);
+        before += click * click;
+      }
+      p.reset();
+      p.setRatio(std::pow(2.0, -st / 12.0));
+      Audio z(ring.size());
+      p.process(ring.data(), z.data(), static_cast<int>(ring.size()));
+      // La nota a 110 Hz sparisce con quattro differenze; resta il colpo.
+      double energy = 0, centre = 0;
+      for (size_t i = pick; i < pick + 1200; ++i) {
+        const double h = z[i] - 4.0 * z[i - 2] + 6.0 * z[i - 4] - 4.0 * z[i - 6] + z[i - 8];
+        energy += h * h;
+        centre += h * h * (static_cast<double>(i - pick) - 4);
+      }
+      const double ratio = std::pow(2.0, -st / 12.0);
+      const double gain = std::pow(2 * std::sin(2 * dsp::kPi * 3500 * ratio / fs), 4);
+      latest = std::max(latest, centre / energy / 48 - 1 / ratio);
+      weakest = std::min(weakest, 10 * std::log10(energy / (before / ratio * gain * gain)));
+    }
+    std::printf("  pennata su una nota che suona, -%d semitoni:\n", st);
+    // Scendendo tutto si allunga: il ritardo si conta nel tempo della chitarra in ingresso.
+    CHECK_BELOW(latest * std::pow(2.0, -st / 12.0), 6);
+    CHECK_BELOW(-weakest, 2);
+  }
 }
 
 void effects() {

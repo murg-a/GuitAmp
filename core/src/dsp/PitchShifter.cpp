@@ -25,6 +25,8 @@ void PitchShifter::prepare(double sampleRate) {
   window_ = ms(tuning_.windowMs);
   fade_ = ms(tuning_.fadeMs);
   attackFade_ = ms(tuning_.attackFadeMs);
+  attackMin_ = ms(tuning_.attackMinMs);
+  attackMax_ = ms(tuning_.attackMaxMs);
   searchEvery_ = ms(1.5);
   dec_ = std::max(1, static_cast<int>(std::lround(fs_ / 6000.0)));
   // Spazio per due salti, il tratto da confrontare e la dissolvenza.
@@ -38,6 +40,9 @@ void PitchShifter::prepare(double sampleRate) {
   fastA_ = 1 - std::exp(-1 / (0.0005 * fs_));
   fastR_ = 1 - std::exp(-1 / (0.012 * fs_));
   slowA_ = 1 - std::exp(-1 / (0.030 * fs_));
+  hpA_ = 1 - std::exp(-2 * kPi * 1500.0 / fs_);
+  pickFastA_ = 1 - std::exp(-1 / (0.0008 * fs_));
+  pickSlowA_ = 1 - std::exp(-1 / (0.012 * fs_));
   reset();
 }
 
@@ -55,6 +60,7 @@ void PitchShifter::reset() {
   delay_ = kMinDelay;
   fading_ = false;
   lp1_ = lp2_ = fast_ = slow_ = 0;
+  hp1_ = hp2_ = pickFast_ = pickSlow_ = 0;
   holdoff_ = 0;
 }
 
@@ -168,6 +174,45 @@ void PitchShifter::search() {
   if (bestC > -2) startFade(bestDelay, bestC, fade_);
 }
 
+// Una pennata si riconosce dal volume, dopo il silenzio, oppure dal colpo di plettro negli
+// acuti: quello si vede anche quando la nota di prima suona ancora e il volume non sale.
+bool PitchShifter::detectAttack(double x) {
+  const double level = std::abs(x);
+  fast_ += (level > fast_ ? fastA_ : fastR_) * (level - fast_);
+  slow_ += slowA_ * (level - slow_);
+  hp1_ += hpA_ * (x - hp1_) + 1e-20;
+  const double h1 = x - hp1_;
+  hp2_ += hpA_ * (h1 - hp2_) + 1e-20;
+  const double h2 = h1 - hp2_;
+  pickFast_ += pickFastA_ * (h2 * h2 - pickFast_);
+  pickSlow_ += pickSlowA_ * (pickFast_ - pickSlow_);
+  if (holdoff_ > 0) {
+    --holdoff_;
+    return false;
+  }
+  const bool louder = fast_ > 0.002 && fast_ > 3.0 * slow_;
+  const bool picked = pickFast_ > 4e-7 && pickFast_ > 2.5 * pickSlow_;
+  if (!louder && !picked) return false;
+  holdoff_ = static_cast<int>(0.050 * fs_);
+  return true;
+}
+
+// Salta poco prima della pennata, nel punto che continua meglio la nota che sta suonando.
+void PitchShifter::jumpToAttack() {
+  const int margin = std::max(1, attackMin_ / 2);
+  if (delay_ <= attackMin_ + margin) return;  // la testina è già lì
+  const double limit = std::min<double>(attackMax_, delay_ - margin);
+  double bestC = -2, bestDelay = attackMin_;
+  for (double d = attackMin_; d <= limit; d += 4) {
+    const double c = fullRateCorrelation(delay_, d);
+    if (c > bestC) {
+      bestC = c;
+      bestDelay = d;
+    }
+  }
+  startFade(bestDelay, bestC, attackFade_);
+}
+
 void PitchShifter::process(const float* in, float* out, int frames) {
   const bool unity = std::abs(ratio_ - 1) < 1e-4;
   const double drift = unity ? 0 : 1 - ratio_;
@@ -183,18 +228,12 @@ void PitchShifter::process(const float* in, float* out, int frames) {
       lowW_ = (lowW_ + 1) & lowMask_;
     }
 
-    const double level = std::abs(x);
-    fast_ += (level > fast_ ? fastA_ : fastR_) * (level - fast_);
-    slow_ += slowA_ * (level - slow_);
-    if (holdoff_ > 0) --holdoff_;
-    const bool attack = holdoff_ == 0 && fast_ > 0.002 && fast_ > 3.0 * slow_;
-
+    const bool attack = detectAttack(x);
     delay_ += drift;
     if (fading_) oldDelay_ += drift;
 
     if (attack) {
-      holdoff_ = static_cast<int>(0.060 * fs_);
-      if (drift >= 0 && delay_ > kMinDelay + attackFade_) startFade(kMinDelay, 0, attackFade_);
+      if (drift >= 0) jumpToAttack();
     } else if (!fading_ && ++searchPhase_ >= searchEvery_) {
       searchPhase_ = 0;
       if (!unity) search();
