@@ -4,10 +4,9 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
-#include <iterator>
 #include <string>
 
-#include "Wav.h"
+#include "Library.h"
 #include "dsp/NamAmp.h"
 #include "guitamp/Controller.h"
 
@@ -15,56 +14,26 @@ using namespace guitamp;
 
 namespace {
 
-std::vector<std::uint8_t> readFile(const std::string& path) {
-  std::ifstream f(path, std::ios::binary);
-  if (!f) {
-    std::fprintf(stderr, "non riesco a leggere %s\n", path.c_str());
-    std::exit(1);
-  }
-  return {std::istreambuf_iterator<char>(f), {}};
-}
-Wav readAudio(const std::string& path) {
-  const auto bytes = readFile(path);
-  Wav w;
-  if (!readWav(bytes.data(), bytes.size(), w)) {
-    std::fprintf(stderr, "%s non è un .wav leggibile\n", path.c_str());
-    std::exit(1);
-  }
-  return w;
-}
 double rmsDb(const std::vector<float>& x, size_t from) {
   double s = 0;
   for (size_t i = from; i < x.size(); ++i) s += static_cast<double>(x[i]) * x[i];
   return 10 * std::log10(s / static_cast<double>(x.size() - from));
 }
 
-}  // namespace
-
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
   if (argc < 3) {
     std::fprintf(stderr, "uso: guitamp-render <repo> ingresso.wav uscita.wav [preset.guitamp] [parametro=valore ...]\n");
     return 1;
   }
-  const std::string assets = std::string(argv[1]) + "/assets/";
-  static const char* kNams[] = {"nam/deluxe-a2.nam", "nam/jcm.nam", "nam/5153.nam"};
-  static const char* kIrs[] = {"ir/eminence.wav", "ir/celestion.wav", "ir/mesa.wav"};
+  const std::string repo = argv[1];
   const bool measure = std::string(argv[2]) == "--measure";
   if (!measure && argc < 4) return 1;
 
   Engine engine;
   Controller controller(engine);
-  const Wav in = readAudio(measure ? assets + "di-reference.wav" : argv[2]);
+  const Wav in = readWavFile(measure ? repo + "/assets/di-reference.wav" : argv[2]);
   engine.prepare(in.sampleRate);
-  for (int i = 0; i < 3; ++i) {
-    const auto nam = readFile(assets + kNams[i]);
-    const auto error = engine.loadAmp(static_cast<Amp>(i), {reinterpret_cast<const char*>(nam.data()), nam.size()});
-    if (!error.empty()) {
-      std::fprintf(stderr, "%s: %s\n", kNams[i], error.c_str());
-      return 1;
-    }
-    const Wav ir = readAudio(assets + kIrs[i]);
-    engine.loadCab(static_cast<Cab>(i), ir.samples, ir.sampleRate);
-  }
+  Library(repo).load(engine);
 
   const auto n = static_cast<int>(in.samples.size());
   std::vector<float> l(in.samples.size()), r(in.samples.size());
@@ -94,7 +63,7 @@ int main(int argc, char** argv) {
     if (eq == std::string::npos) {
       const auto text = readFile(arg);
       Preset p;
-      const auto error = Preset::parse({reinterpret_cast<const char*>(text.data()), text.size()}, p);
+      const auto error = Preset::parse(asText(text), p);
       if (!error.empty()) {
         std::fprintf(stderr, "%s: %s\n", arg.c_str(), error.c_str());
         return 1;
@@ -116,4 +85,15 @@ int main(int argc, char** argv) {
   std::ofstream(argv[3], std::ios::binary).write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()));
   std::printf("%.1f s, %.1f dB RMS\n", n / in.sampleRate, rmsDb(l, 0));
   return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  try {
+    return run(argc, argv);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "%s\n", e.what());
+    return 1;
+  }
 }

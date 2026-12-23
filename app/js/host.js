@@ -3,7 +3,7 @@
 //
 // Da spento risponde una copia del core nella pagina; da acceso quella nel thread audio.
 // Lo stato passa dall'una all'altra, quindi l'interfaccia non vede differenza.
-import { GuitAmpCore } from '../../core/web/guitamp-core.js';
+import { GuitAmpCore, libraryFiles } from '../../core/web/guitamp-core.js';
 import { BUILT_IN, DEMO, best } from './devices.js';
 
 const url = (path) => new URL(`../../${path}`, import.meta.url);
@@ -165,10 +165,10 @@ export class Host extends EventTarget {
       };
     });
 
-    this.files ??= Promise.all([
-      Promise.all(['deluxe-a2', 'jcm', '5153'].map((n) => get(`assets/nam/${n}.nam`))),
-      Promise.all(['eminence', 'celestion', 'mesa'].map((n) => get(`assets/ir/${n}.wav`))),
-    ]);
+    this.files ??= (async () => {
+      const { amps, cabs } = libraryFiles(await get('assets/library.json', 'json'), this.params);
+      return Promise.all([Promise.all(amps.map((f) => get(f))), Promise.all(cabs.map((f) => get(f)))]);
+    })();
     const [amps, cabs] = await this.files.catch((err) => { this.files = null; throw err; });
 
     // Da qui in poi i comandi vanno al thread audio: nessuno si perde nel passaggio.

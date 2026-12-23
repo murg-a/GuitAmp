@@ -1,0 +1,12 @@
+{
+  "amps": {
+    "lagoon": "nam/deluxe-a2.nam",
+    "vulcan": "nam/jcm.nam",
+    "eclipse": "nam/5153.nam"
+  },
+  "cabs": {
+    "eminence": "ir/eminence.wav",
+    "celestion": "ir/celestion.wav",
+    "mesa": "ir/mesa.wav"
+  }
+}

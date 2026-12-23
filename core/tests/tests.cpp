@@ -23,6 +23,7 @@
 #include "dsp/PitchShifter.h"
 #include "dsp/Resampler.h"
 #include "dsp/Tuner.h"
+#include "Library.h"
 #include "guitamp/Controller.h"
 
 using namespace guitamp;
@@ -106,14 +107,7 @@ struct Rig {
   Controller controller{engine};
   explicit Rig(double fs = 48000) {
     engine.prepare(fs);
-    static const char* nams[] = {"deluxe-a2", "jcm", "5153"};
-    static const char* irs[] = {"eminence", "celestion", "mesa"};
-    for (int i = 0; i < 3; ++i) {
-      const auto n = file(std::string("assets/nam/") + nams[i] + ".nam");
-      CHECK(engine.loadAmp(static_cast<Amp>(i), {reinterpret_cast<const char*>(n.data()), n.size()}).empty());
-      const auto w = wav(std::string("assets/ir/") + irs[i] + ".wav");
-      engine.loadCab(static_cast<Cab>(i), w.samples, w.sampleRate);
-    }
+    Library(repo).load(engine);
   }
   std::pair<Audio, Audio> run(const Audio& x, int block = 64) {
     Audio l(x.size()), r(x.size());
@@ -171,9 +165,9 @@ void drives() {
 void amps() {
   const auto x = di(48000, 12032);
   const auto amp = std::make_unique<dsp::NamAmp>();
-  static const char* nams[] = {"deluxe-a2", "jcm", "5153"};
+  const Library library(repo);
   for (int i = 0; i < 3; ++i) {
-    const auto n = file(std::string("assets/nam/") + nams[i] + ".nam");
+    const auto n = readFile(library.amp(i));
     Json j;
     CHECK(Json::parse({reinterpret_cast<const char*>(n.data()), n.size()}, j));
     std::vector<float> w[2];
@@ -549,8 +543,6 @@ void params() {
   c.setParameter(P::AmpModel, 2);
   CHECK(c.parameter(P::CabDynPosition) == 8);
   const auto saved = c.saveSettings();
-  c.restoreRecommendedCab();
-  CHECK(c.parameter(P::CabDynPosition) == 3);
   Controller again(e);
   CHECK(again.loadSettings(saved) && !again.loadSettings("{}"));
   again.setParameter(P::AmpModel, 0);

@@ -34,9 +34,6 @@ public:
   void setParameter(ParamId id, float value);
   float parameter(ParamId id) const { return engine_.parameter(id); }
 
-  // Torna alla cassa di partenza: dimentica le modifiche alla cassa fatte per l'ampli attuale.
-  void restoreRecommendedCab();
-
   // Preset. Caricarne uno dimentica le modifiche alle casse, quindi loadSettings va chiamata dopo.
   // applyPreset restituisce lo SHA-256 della IR che manca, o una stringa vuota: in
   // quel caso suona la cassa consigliata finché loadUserIr non riceve il file giusto.
@@ -51,8 +48,6 @@ public:
   // Carica una IR .wav dell'utente e la seleziona, se il preset in uso la aspettava o se
   // select è vero. Restituisce una stringa vuota o l'errore.
   std::string loadUserIr(std::string name, const std::uint8_t* wav, std::size_t size, bool select);
-  const std::string& userIrName() const { return irName_; }
-  const std::string& userIrSha256() const { return irSha_; }
 
   // Un messaggio MIDI completo. timeMs serve solo al tap tempo.
   void midi(const std::uint8_t* message, std::size_t size, double timeMs);
