@@ -22,11 +22,12 @@ bool isCabParam(P id) {
 
 const CabSetup& recommendedCab(Amp amp) {
   // Cassa, poi per ogni microfono: acceso, posizione, distanza in cm. Infine il bilanciamento.
-  // Sono i suoni del prototipo, con un microfono solo: il secondo si aggiunge a mano.
+  // Un microfono solo: il secondo si aggiunge a mano. Lagoon e Vulcan sono come nel prototipo.
+  // Eclipse usa il condensatore, messo dove il timbro resta entro 1 dB dal dinamico fino a 7 kHz.
   static constexpr CabSetup kSetups[] = {
       {{0, 1, 2.5f, 10, 0, 3, 15, 35}},   // Lagoon
       {{1, 1, 3, 7, 0, 0.5f, 18, 35}},    // Vulcan
-      {{2, 1, 3, 4, 0, 0.5f, 18, 35}},    // Eclipse
+      {{2, 0, 3, 4, 1, 2, 8, 35}},        // Eclipse
   };
   return kSetups[static_cast<size_t>(amp)];
 }
@@ -84,6 +85,11 @@ std::string Controller::applyPreset(const Preset& p) {
     missingName_ = p.irName;
     engine_.setParameter(P::CabModel, recommendedCab(amp()).values[0]);
   }
+  // Un preset è un punto di partenza pulito: le modifiche fatte prima non lo seguono, e provando
+  // un altro ampli si ritrova poi la cassa del preset.
+  for (auto& e : edited_) e.reset();
+  const CabSetup now = cabNow();
+  if (now.values != recommendedCab(amp()).values) edited_[static_cast<size_t>(amp())] = now;
   return missingIr_;
 }
 
@@ -122,6 +128,7 @@ std::string Controller::loadUserIr(std::string name, const std::uint8_t* data, s
   if (irSha_ == missingIr_) {
     missingIr_.clear();
     engine_.setParameter(P::CabModel, static_cast<float>(Cab::User));
+    edited_[static_cast<size_t>(amp())] = cabNow();
   } else if (select) {
     setParameter(P::CabModel, static_cast<float>(Cab::User));
   }

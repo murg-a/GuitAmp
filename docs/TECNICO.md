@@ -43,7 +43,7 @@ Input ─ Pitch ─ Distorsioni ─ Gate ─ Ampli ─ Cassa ─ EQ ─ Effetti 
 | Output | stereo | Deciso | Volume finale, separato dal Master dell'ampli |
 | Protezione | stereo | C'è | Lineare fino a -3 dBFS, poi arrotonda i picchi. Sempre attiva, non è un controllo |
 
-**Gate.** Nel prototipo ascolta e taglia all'ingresso, quindi non toglie il fruscio aggiunto dai pedali. Nel core *ascolta* la chitarra pulita, dove capisce meglio quando smetti di suonare, e *taglia* appena prima dell'ampli. La manopola resta sull'ampli, prima del Gain, come nel mockup.
+**Gate.** Nel prototipo ascolta e taglia all'ingresso, quindi non toglie il fruscio aggiunto dai pedali. Nel core *ascolta* la chitarra pulita, dove capisce meglio quando smetti di suonare, e *taglia* appena prima dell'ampli. Il comando è uno solo, nella barra in alto.
 
 ## 2. Ampli e casse: fonti e licenze
 
@@ -207,11 +207,11 @@ Con il **link** acceso, cambiando ampli cambiano anche cassa e microfoni:
 |---|---|---|---|
 | **Lagoon** | 1x12 Eminence | posizione 2,5, 10 cm | spento |
 | **Vulcan** | 2x12 Celestion | posizione 3, 7 cm | spento |
-| **Eclipse** | 4x12 Mesa | posizione 3, 4 cm | spento |
+| **Eclipse** | 4x12 Mesa | spento | posizione 2, 8 cm |
 
-Sono i suoni del prototipo. Gli abbinamenti con due microfoni del mockup, provati nel core, toglievano 1–2 dB tra 600 Hz e 5 kHz e Andre li ha trovati peggiori: il condensatore ora si accende a mano.
+Lagoon e Vulcan sono come nel prototipo. Per Eclipse Andre ha scelto il condensatore: a 8 cm e posizione 2 il timbro resta entro 1 dB dal dinamico di prima fino a 7 kHz, con circa 2,5 dB in più sopra. Gli abbinamenti con due microfoni del mockup, provati nel core, toglievano 1–2 dB tra 600 Hz e 5 kHz e Andre li ha trovati peggiori: il secondo microfono si accende a mano.
 
-Posizione 0 è il centro del cono, 10 il bordo. Le modifiche fatte a mano restano abbinate all'ampli finché non si preme "Torna al consigliato". Con il link spento la cassa non cambia. Sono punti di partenza da regolare a orecchio.
+Posizione 0 è il centro del cono, 10 il bordo. Le modifiche fatte a mano restano abbinate all'ampli finché non si sceglie un preset. Se la cassa di un preset è diversa da quella della tabella, la si ritrova tornando al suo ampli. Con il link spento la cassa non cambia. Sono punti di partenza da regolare a orecchio.
 
 ## 4. Parametri
 
@@ -367,7 +367,7 @@ Un preset è un file JSON con estensione `.guitamp`, uguale per ogni interfaccia
 | `namModel`: `custom` | L'ampli del canale scelto. Il file dell'utente non si usa più |
 | Casse sintetiche `4x12`, `2x12`, `1x12` | La cassa consigliata per l'ampli |
 
-I 13 preset di fabbrica sono convertiti, in [`presets/`](../presets). Quelli che contenevano un marchio hanno un nome nuovo, **da confermare** (Vulcan spinto, Eclipse stretto, Chainsaw domato, Muro di fuzz): "JCM800 spinto", "5153 + Screamer", "Chainsaw domato (5153)" e "Fuzz + JCM". Lo stesso vale per i nomi delle tre casse sullo schermo, che per ora sono marchi. L'origine resta indicata nella documentazione.
+Il primo preset è **Default**: Eclipse con le manopole a 5, la sua cassa, nessun effetto. Gli altri 13 sono convertiti, in [`presets/`](../presets). Quelli che contenevano un marchio hanno un nome nuovo, **da confermare** (Vulcan spinto, Eclipse stretto, Chainsaw domato, Muro di fuzz): "JCM800 spinto", "5153 + Screamer", "Chainsaw domato (5153)" e "Fuzz + JCM". Lo stesso vale per i nomi delle tre casse sullo schermo, che per ora sono marchi. L'origine resta indicata nella documentazione.
 
 ## 7. MIDI
 

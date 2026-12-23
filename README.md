@@ -90,7 +90,9 @@ La catena è sempre in alto: un clic su un riquadro apre la sua schermata.
 - **Link**: acceso, cambiando ampli cambiano anche cassa e microfoni.
 - **Manopole**: trascina in verticale, **Shift** per la regolazione fine, doppio clic per il valore
   iniziale. La rotellina e le frecce funzionano dopo aver cliccato la manopola.
-- **Gate**: tutto a sinistra è spento.
+- **Doppio clic** su un pezzo della catena: lo accende o lo spegne.
+- **Gate**: in alto, uno per tutta la catena. Tutto a sinistra è spento.
+- **Default** è il preset di partenza: cambia ampli e trovi già la sua cassa e i suoi microfoni.
 - **Preset**: clic sul nome per l'elenco. I tuoi si salvano nel browser, insieme alle IR, e si
   esportano come file `.guitamp`.
 - **Accorda**: accordatore, con l'uscita in muto.

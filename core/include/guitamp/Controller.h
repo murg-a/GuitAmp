@@ -34,10 +34,11 @@ public:
   void setParameter(ParamId id, float value);
   float parameter(ParamId id) const { return engine_.parameter(id); }
 
-  // "Torna al consigliato": dimentica le modifiche alla cassa fatte per l'ampli attuale.
+  // Torna alla cassa di partenza: dimentica le modifiche alla cassa fatte per l'ampli attuale.
   void restoreRecommendedCab();
 
-  // Preset. applyPreset restituisce lo SHA-256 della IR che manca, o una stringa vuota: in
+  // Preset. Caricarne uno dimentica le modifiche alle casse, quindi loadSettings va chiamata dopo.
+  // applyPreset restituisce lo SHA-256 della IR che manca, o una stringa vuota: in
   // quel caso suona la cassa consigliata finché loadUserIr non riceve il file giusto.
   std::string applyPreset(const Preset& preset);
   Preset currentPreset(std::string name, std::string author = {}) const;

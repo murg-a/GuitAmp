@@ -85,10 +85,10 @@ export class Host extends EventTarget {
   _restore(call, { sound, settings, preset, light, tuner }) {
     const done = [];
     if (this.ir) done.push(call('loadUserIr', this.ir.name, this.ir.bytes, false));
-    if (settings) done.push(call('loadSettings', settings));
     done.push(call('setPresetList', this.list));
     if (preset >= 0) done.push(call('selectPreset', preset));
     if (sound) done.push(call('loadPreset', sound));
+    if (settings) done.push(call('loadSettings', settings)); // dopo i preset, che azzerano le casse modificate
     done.push(call('set', 'system.light', light ? 1 : 0), call('set', 'tuner.on', tuner ? 1 : 0));
     return done;
   }

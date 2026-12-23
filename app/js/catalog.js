@@ -6,26 +6,23 @@ export const AMPS = [
   { id: 'eclipse', name: 'Eclipse', kind: 'lead', cab: 2 },
 ];
 export const AMP_KNOBS = [
-  ['gate.threshold', 'Gate'], ['amp.gain', 'Gain'], ['amp.bass', 'Bass'], ['amp.middle', 'Middle'],
+  ['amp.gain', 'Gain'], ['amp.bass', 'Bass'], ['amp.middle', 'Middle'],
   ['amp.treble', 'Treble'], ['amp.presence', 'Presence'], ['amp.master', 'Master'],
 ];
-export const CABS = [
-  { name: '1x12 Eminence', note: 'consigliata con Lagoon' },
-  { name: '2x12 Celestion', note: 'consigliata con Vulcan' },
-  { name: '4x12 Mesa', note: 'consigliata con Eclipse' },
-];
+export const CABS = ['1x12 Eminence', '2x12 Celestion', '4x12 Mesa'];
 export const USER_CAB = 3;
 
 // rows: le righe di manopole, [parametro, etichetta]
+// tile: colore nella catena, per i pedali troppo scuri per vedersi sul nero
 export const PEDALS = {
   bend: { name: 'Pitch Bend', color: '#a13a3c', note: 'fino a un\'ottava sopra', rows: [[['position', 'Pedale'], ['mix', 'Mix']]] },
-  drop: { name: 'Drop tune', color: '#1b1a1e', note: 'polifonico', rows: [[['semitones', 'Semitoni']]] },
+  drop: { name: 'Drop tune', color: '#1b1a1e', tile: '#77747f', note: 'polifonico', rows: [[['semitones', 'Semitoni']]] },
   green: { name: 'Green Scream', color: '#3b6d50', note: 'overdrive', rows: [[['drive', 'Drive'], ['tone', 'Tone'], ['level', 'Level']]] },
   blue: { name: 'Blue Drive', color: '#4c6a96', note: 'overdrive', rows: [[['gain', 'Gain'], ['tone', 'Tone'], ['volume', 'Volume']]] },
   chainsaw: { name: 'Chainsaw Grit', color: '#a4561f', note: 'distorsione', rows: [[['low', 'Low'], ['high', 'High']], [['dist', 'Dist'], ['tight', 'Tight'], ['level', 'Level']]] },
   wizard: { name: 'Wizard Fuzz', color: '#bdb9bf', ink: '#33101a', note: 'fuzz', rows: [[['sustain', 'Sustain'], ['tone', 'Tone'], ['volume', 'Volume']]] },
   chorus: { name: 'Slow Tide', short: 'Chorus', color: '#7b4a72', note: 'chorus', rows: [[['rate', 'Rate'], ['depth', 'Depth'], ['mix', 'Mix']]] },
-  delay: { name: 'Midnight Echo', short: 'Delay', color: '#2b3350', note: 'delay analogico', rows: [[['time', 'Time'], ['repeats', 'Repeats'], ['mix', 'Mix']]] },
+  delay: { name: 'Midnight Echo', short: 'Delay', color: '#2b3350', tile: '#4b5c98', note: 'delay analogico', rows: [[['time', 'Time'], ['repeats', 'Repeats'], ['mix', 'Mix']]] },
   reverb: { name: 'Marble Plate', short: 'Riverbero', color: '#c6c4bf', ink: '#1c1b1f', note: 'riverbero a piastra', rows: [[['decay', 'Decay'], ['tone', 'Tone'], ['mix', 'Mix']]] },
 };
 export const DRIVES = [['green', 'blue'], ['chainsaw', 'wizard']];

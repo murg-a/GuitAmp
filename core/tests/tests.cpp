@@ -542,7 +542,7 @@ void params() {
   Engine e;
   Controller c(e);
   c.setParameter(P::AmpModel, 2);
-  CHECK(c.parameter(P::CabModel) == 2 && c.parameter(P::CabCondOn) == 0 && c.parameter(P::CabDynDistance) == 4);
+  CHECK(c.parameter(P::CabModel) == 2 && c.parameter(P::CabCondOn) == 1 && c.parameter(P::CabDynOn) == 0);
   c.setParameter(P::CabDynPosition, 8);  // modifica a mano: resta con Eclipse
   c.setParameter(P::AmpModel, 0);
   CHECK(c.parameter(P::CabModel) == 0 && c.parameter(P::CabDynDistance) == 10);
@@ -556,11 +556,27 @@ void params() {
   again.setParameter(P::AmpModel, 0);
   again.setParameter(P::AmpModel, 2);
   CHECK(again.parameter(P::CabDynPosition) == 8);
+  // Un preset riparte da zero, ma se la sua cassa è diversa la si ritrova tornando al suo ampli.
+  Preset plain, own;
+  plain.set(P::AmpModel, 2);
+  c.setParameter(P::CabDynPosition, 8);
+  c.applyPreset(plain);
+  c.setParameter(P::AmpModel, 0);
+  c.setParameter(P::AmpModel, 2);
+  CHECK(c.parameter(P::CabModel) == plain.value(P::CabModel) && c.parameter(P::CabDynPosition) == plain.value(P::CabDynPosition));
+  own.set(P::AmpModel, 0);
+  own.set(P::CabModel, 2);
+  c.applyPreset(own);
+  c.setParameter(P::AmpModel, 2);
+  CHECK(c.parameter(P::CabCondOn) == 1);
+  c.setParameter(P::AmpModel, 0);
+  CHECK(c.parameter(P::CabModel) == 2);
+  c.setParameter(P::AmpModel, 2);
   c.setParameter(P::CabLink, 0);
   c.setParameter(P::AmpModel, 1);
   CHECK(c.parameter(P::CabModel) == 2);
-  c.setParameter(P::CabDynOn, 0);  // l'ultimo microfono acceso non si può togliere
-  CHECK(c.parameter(P::CabCondOn) == 1);
+  c.setParameter(P::CabCondOn, 0);  // l'ultimo microfono acceso non si può togliere
+  CHECK(c.parameter(P::CabDynOn) == 1);
 }
 
 double top(const Audio& x) {
@@ -597,7 +613,7 @@ void limiter() {
 
 void presets() {
   const auto all = factory();
-  CHECK(all.size() == 13);
+  CHECK(all.size() == 14);
   Rig rig;
   const auto x = di(0, 96000);
   for (const auto& [name, p] : all) {
