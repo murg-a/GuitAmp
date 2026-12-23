@@ -62,27 +62,16 @@ di JUCE; `Bridge.cpp` usa i suoi tipi di base.
 
 ## Misure
 
-`guitamp-bench` (nel core) misura il lavoro del processore blocco per blocco. Su un core di un server
-Xeon a 2,1 GHz, blocchi da 64 campioni a 48 kHz (1,33 ms), dicembre 2026:
+Su un core di un server Xeon a 2,1 GHz, blocchi da 64 campioni a 48 kHz (`guitamp-bench`, dicembre 2026):
 
 | | Media | Blocco peggiore |
 |---|---|---|
 | Solo ampli, qualità completa | 2% | 3% |
-| Solo ampli, qualità leggera | 1% | 1% |
-| Cassa | 0,5% | 4% |
-| Quattro distorsioni insieme | 9% | 11% |
 | Tutto acceso, qualità completa | 13% | 23% |
 | Tutto acceso, cambiando ampli | 14–19% | 24–48% |
 
-Il margine è ampio, quindi il motore non è stato toccato. Sullo stesso server, con PipeWire e una
-scheda simulata, dall'ingresso all'uscita passano 175 campioni (3,6 ms) a 128 campioni per blocco: a
-questi si aggiunge il ritardo della scheda vera, ancora da misurare. Su Linux l'interfaccia è
-disegnata senza scheda grafica, e mentre si suona è quella a usare più processore (circa un terzo di
-un core).
+Con PipeWire e una scheda simulata, dall'ingresso all'uscita passano 3,6 ms a 128 campioni per blocco, più il
+ritardo della scheda vera. Su Linux l'interfaccia è disegnata senza scheda grafica e usa circa un terzo di
+un core mentre si suona.
 
-## Da provare
-
-- Windows su un PC vero, con una scheda audio. A ogni modifica una macchina di prova di GitHub installa
-  l'app e controlla che l'interfaccia si veda, ma senza suono. Linux Mint e Mac sono già provati.
-- Un controller MIDI vero, su tutti i sistemi.
-- Il ritardo con una scheda vera, da misurare.
+Cosa resta da provare è in [PROGETTO.md](../docs/PROGETTO.md#a-che-punto-siamo).
