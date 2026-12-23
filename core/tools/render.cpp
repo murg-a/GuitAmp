@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
   std::vector<float> l(in.samples.size()), r(in.samples.size());
   if (measure) {
     // Solo ampli, senza cassa, gate e riverbero. Master a 7,5 compensa il resto: -2 dB, poi
-    // -12,04 del bypass della cassa e +6,02 della protezione.
+    // -12,04 del bypass della cassa.
     for (const auto p : {ParamId::GateOn, ParamId::CabOn, ParamId::ReverbOn}) engine.setParameter(p, 0);
     engine.setParameter(ParamId::AmpMaster, 7.5f);
     std::printf("DI: %.2f dB RMS\n", rmsDb(in.samples, 24000));
@@ -82,7 +82,7 @@ int main(int argc, char** argv) {
         // -40 dB in uscita: la protezione non interviene.
         engine.setParameter(ParamId::OutputLevel, -36);
         engine.process(in.samples.data(), l.data(), r.data(), n);
-        const double raw = rmsDb(l, 24000) + 36 + 2 + 12.0412 - 6.0206 - dsp::namTrimDb(amp, light != 0);
+        const double raw = rmsDb(l, 24000) + 36 + 2 + 12.0412 - dsp::namTrimDb(amp, light != 0);
         std::printf("ampli %d %s: %.2f dB RMS, correzione %.2f\n", amp, light ? "leggera " : "completa", raw, -17 - raw);
       }
     return 0;

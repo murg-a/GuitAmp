@@ -472,7 +472,7 @@ void engine() {
   const auto loud = rig.run(x);
   bool sane = true;
   for (const auto& c : {loud.first, loud.second})
-    for (const float v : c) sane &= std::isfinite(v) && std::abs(v) <= 1.0f;
+    for (const float v : c) sane &= std::isfinite(v) && std::abs(v) <= 0.8913f;
   CHECK(sane);
   // Senza IR dell'utente suona la cassa consigliata; caricandola mentre suona, cambia.
   Rig user;
@@ -527,6 +527,38 @@ void params() {
   CHECK(c.parameter(P::CabCondOn) == 1);
 }
 
+double top(const Audio& x) {
+  float p = 0;
+  for (const float v : x) p = std::max(p, std::abs(v));
+  return p;
+}
+
+// La protezione finale abbassa il volume, non distorce: 9 dB oltre il tetto, un tono resta un tono.
+void limiter() {
+  for (const double f : {41.2, 110., 1000.}) {
+    Rig rig;
+    for (const P p : {P::GateOn, P::AmpOn, P::CabOn, P::EqOn, P::ReverbOn}) rig.engine.setParameter(p, 0);
+    rig.engine.setParameter(P::InputLevel, 24);
+    rig.engine.reset();
+    const auto y = rig.run(sine(f, 48000, 96000, 0.9)).first;
+    CHECK(top(y) <= 0.8913f && top(y) > 0.88f);
+    // Quanto resta togliendo il tono, dopo il primo mezzo secondo.
+    double s = 0, c = 0, e = 0;
+    const size_t from = 24000, n = 72000;
+    for (size_t i = from; i < from + n; ++i) {
+      const double a = 2 * 3.14159265358979323846 * f * static_cast<double>(i) / 48000;
+      s += y[i] * std::sin(a) * 2 / static_cast<double>(n);
+      c += y[i] * std::cos(a) * 2 / static_cast<double>(n);
+    }
+    for (size_t i = from; i < from + n; ++i) {
+      const double a = 2 * 3.14159265358979323846 * f * static_cast<double>(i) / 48000;
+      const double d = y[i] - s * std::sin(a) - c * std::cos(a);
+      e += d * d / static_cast<double>(n);
+    }
+    CHECK_BELOW(10 * std::log10(e / ((s * s + c * c) / 2)), -50);
+  }
+}
+
 void presets() {
   const auto all = factory();
   CHECK(all.size() == 13);
@@ -543,7 +575,13 @@ void presets() {
     rig.engine.reset();
     const double level = db(rms(rig.run(x).first, 24000));
     std::printf("  %-28s %.1f dB RMS\n", p.name.c_str(), level);
-    CHECK(level > -20 && level < -8);
+    CHECK(level > -26 && level < -14);
+    // Con una chitarra che entra forte (-6 dBFS) resta margine prima della protezione finale.
+    auto hot = x;
+    for (float& v : hot) v *= 2;
+    rig.engine.reset();
+    const auto [l, r] = rig.run(hot);
+    CHECK_BELOW(db(std::max(top(l), top(r))), -4);
   }
   // Mancanti, sconosciuti, fuori intervallo, del tipo sbagliato.
   Preset p;
@@ -665,7 +703,7 @@ void load() {
 int main(int argc, char** argv) {
   const std::map<std::string, std::function<void()>> groups = {
       {"drives", drives}, {"amps", amps},     {"cab", cab},         {"pitch", pitch}, {"effects", effects},
-      {"engine", engine}, {"params", params}, {"presets", presets}, {"midi", midi},   {"load", load}};
+      {"engine", engine}, {"limiter", limiter}, {"params", params}, {"presets", presets}, {"midi", midi},   {"load", load}};
   if (argc < 3 || !groups.count(argv[1])) return 2;
   repo = argv[2];
   groups.at(argv[1])();

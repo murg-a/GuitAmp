@@ -48,7 +48,7 @@ public:
       : bridge_([this](const juce::String& p) { return assets_.read(p); }, folder), browser_(options(folder)) {
     bridge_.send = [this](const juce::var& m) { browser_.emitEventIfBrowserIsVisible("guitamp", m); };
     addAndMakeVisible(browser_);
-    setSize(1240, 850);
+    setSize(1320, 880);
     browser_.goToURL(juce::WebBrowserComponent::getResourceProviderRoot());
   }
   ~Content() override { bridge_.send = nullptr; }
@@ -87,8 +87,12 @@ public:
     setUsingNativeTitleBar(true);
     setContentOwned(new Content(folder), true);
     setResizable(true, false);
-    setResizeLimits(760, 560, 10000, 10000);
-    centreWithSize(getWidth(), getHeight());
+    setResizeLimits(860, 560, 10000, 10000);
+    // Su uno schermo piccolo la finestra sta dentro lo spazio libero, bordi compresi.
+    if (const auto* screen = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) {
+      const auto room = screen->userArea.reduced(12, 24);
+      setBounds(room.withSizeKeepingCentre(juce::jmin(getWidth(), room.getWidth()), juce::jmin(getHeight(), room.getHeight())));
+    }
     setVisible(true);
   }
   void closeButtonPressed() override { juce::JUCEApplication::getInstance()->systemRequestedQuit(); }

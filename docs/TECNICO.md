@@ -293,7 +293,7 @@ I valori predefiniti sono quelli consigliati per Vulcan.
 | `reverb.decay` | 0,3–6 s | 2,2 | C'è |
 | `reverb.tone` | 0–10 (scuro–brillante) | 5 | Deciso |
 | `reverb.mix` | 0–100% | 15 | C'è |
-| `output.level` | da -44 a +6 dB, minimo = muto | 0 | Deciso, predefinito proposto |
+| `output.level` | da -44 a +6 dB, minimo = muto | 0 | Deciso, predefinito proposto. I preset di fabbrica escono con picchi tra -12 e -5 dBFS circa, 6 dB sotto il prototipo, per lasciare margine a Gain, Master, pedali ed EQ. Oltre -1 dBFS la protezione finale abbassa il volume, senza distorcere |
 
 ### Fuori dai preset
 

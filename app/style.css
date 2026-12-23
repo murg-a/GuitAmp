@@ -82,7 +82,7 @@ small { font-size: 14px; font-weight: 400; }
 .link[aria-pressed=true] svg { background: var(--panel); color: var(--dark); box-shadow: none; }
 
 /* ---------- Manopole ---------- */
-.knob { display: flex; flex-direction: column; align-items: center; }
+.knob { user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; align-items: center; }
 .dial { width: 88px; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .dial:active, .fader:active { cursor: grabbing; }
 .dial svg { display: block; width: 100%; height: 100%; }

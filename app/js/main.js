@@ -41,9 +41,11 @@ function notice(message, warn = false) {
 /** Cosa dire quando non c'è un avviso: lo stato, o cosa non va nel segnale. */
 let loudest = 0;
 let loudestAt = 0;
+let limitedAt = -Infinity;
 function idleNotice(s) {
   const now = performance.now();
   if (s && (s.input > loudest || now - loudestAt > 4000)) { loudest = s.input; loudestAt = now; }
+  if (s && 20 * Math.log10(Math.max(s.left, s.right) + 1e-9) > LIMIT) limitedAt = now;
   if (now < noticeUntil) return;
   const db = 20 * Math.log10(loudest + 1e-9);
   let message = 'Collega la chitarra, metti le cuffie e premi Accendi.';
@@ -54,6 +56,7 @@ function idleNotice(s) {
     if (audio.input === DEMO) { message = 'Suona la chitarra registrata. Per la tua, apri Audio e scegli l\'ingresso.'; warn = false; }
     else if (db < -80) message = 'Non arriva segnale: controlla il cavo, il tasto INST della scheda e il canale in Audio.';
     else if (db > -1) message = 'Segnale troppo forte: abbassa il gain sulla scheda audio.';
+    else if (now - limitedAt < 3000) message = 'Volume al massimo: abbassa Output, Master o Level dei pedali.';
     else if (host.usingBuiltIn) message = 'Stai usando il microfono del computer: metti le cuffie, o può fischiare.';
     else { message = 'Acceso.'; warn = false; }
   }
@@ -297,7 +300,7 @@ host.on('lost', (why) => notice(why, true));
 host.on('notice', (message) => notice(message, true));
 
 // ---------- Catena ----------
-function meter(label) {
+function meter(label, hot) {
   const bar = h('div', { class: 'meter-bar' });
   const el = h('div', { class: 'meter', role: 'img', 'aria-label': `Livello ${label}` }, bar);
   let level = 0;
@@ -307,11 +310,13 @@ function meter(label) {
       level = now ? peak : Math.max(peak, level * 0.86);
       const db = 20 * Math.log10(level + 1e-9);
       bar.style.transform = `scaleY(${Math.min(1, Math.max(0, (db + 60) / 60)).toFixed(3)})`;
-      bar.classList.toggle('hot', db > -3);
+      bar.classList.toggle('hot', db > hot);
     },
   };
 }
-const levels = { input: meter('in ingresso'), output: meter('in uscita') };
+// La protezione finale del motore tiene l'uscita a -1 dBFS: qui sta già lavorando.
+const LIMIT = -1.2;
+const levels = { input: meter('in ingresso', -3), output: meter('in uscita', LIMIT) };
 
 const tile = (label, color, watchOn, name) => {
   const box = h('i');
@@ -339,9 +344,19 @@ const link = h('button', { class: 'link', 'data-param': 'cab.link', title: 'Camb
 store.watch(['cab.link'], () => pressed(link, store.on('cab.link')));
 const tiles = SECTIONS.map((s) => s.button);
 tiles.splice(3, 0, link);
+const CHAIN_WIDTH = 1190; // come min-width di .chain-in
 const chain = h('nav', { class: 'chain', 'aria-label': 'Catena del segnale' }, h('div', { class: 'chain-in' },
   h('div', { class: 'end' }, levels.input.el, ui.knob('input.level', 'Input')), tiles,
   h('div', { class: 'end' }, ui.knob('output.level', 'Output'), levels.output.el)));
+
+// La catena si vede sempre intera: se la finestra è stretta si rimpicciolisce. Sotto due terzi non
+// si leggerebbe più, e da lì si scorre.
+const chainIn = chain.firstElementChild;
+new ResizeObserver(() => {
+  const style = getComputedStyle(chain);
+  const room = chain.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  chainIn.style.zoom = String(Math.min(1, Math.max(0.65, room / CHAIN_WIDTH)));
+}).observe(chain);
 
 // ---------- Schermate ----------
 const app = { store, set, ui, host, actions };

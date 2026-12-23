@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # niente DLL da installare
-project(GuitAmp VERSION 0.1.0 LANGUAGES C CXX)
+project(GuitAmp VERSION 0.1.1 LANGUAGES C CXX)
 if(APPLE)
   enable_language(OBJCXX)
 endif()
