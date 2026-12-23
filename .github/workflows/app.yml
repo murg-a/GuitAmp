@@ -51,7 +51,7 @@ jobs:
           path: build/${{ matrix.file }}
           if-no-files-found: error
 
-      # Il pacchetto si installa e il programma resta aperto. La schermata si guarda a occhio.
+      # Il pacchetto si installa e il programma resta aperto, con l'interfaccia disegnata.
       - name: Si apre (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -86,6 +86,13 @@ jobs:
           [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
           $image.Save("$PWD/schermata.png")
           if ($app.HasExited) { throw "GuitAmp si è chiuso: $($app.ExitCode)" }
+      - name: L'interfaccia si vede
+        shell: bash
+        env: { PIP_BREAK_SYSTEM_PACKAGES: 1 }
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" -m pip install --quiet pillow
+          "$python" native/tests/schermata.py schermata.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

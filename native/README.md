@@ -83,4 +83,5 @@ un core).
 ## Da provare
 
 - Scheda audio e controller MIDI veri, su tutti i sistemi: finora solo simulazioni su Linux.
-- Le app per macOS e Windows: per ora si sa solo che si compilano.
+- Le app per macOS e Windows su un computer vero: a ogni modifica una macchina di prova di GitHub le
+  installa e controlla che l'interfaccia si veda, ma senza suono. Il Mac di prova è Intel.
