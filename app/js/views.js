@@ -17,7 +17,34 @@ const TUBE = `<svg width="46" height="160" viewBox="0 0 46 160" aria-hidden="tru
   <path d="M14 50H32V122H14Z" fill="#2c292d" stroke="#6e6972"/><path class="glow" d="M18 122V54M23 122V54M28 122V54" stroke="#ffb27a" stroke-width="1.8"/>
   <rect x="4" y="142" width="38" height="18" fill="#5e5a63"/></svg>`;
 
-export function ampView({ store, set, ui }) {
+// Le valvole: un minimo quando l'ampli è acceso, poi più luce con la chitarra e con il gain.
+// Ogni gradino ridisegna solo le valvole, e solo quando cambia: così pesa poco anche senza scheda video.
+const GLOW = { idle: 0.34, steps: 10, every: 60, release: 0.72 };
+function tubeGlow(head, store, host) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let level = 0;
+  let drawn = -1;
+  let last = 0;
+  const draw = () => {
+    const step = Math.round(level * GLOW.steps);
+    if (step === drawn) return;
+    drawn = step;
+    head.style.setProperty('--glow', (GLOW.idle + (1 - GLOW.idle) * step / GLOW.steps).toFixed(2));
+  };
+  host.on('state', (s) => {
+    const now = performance.now();
+    if (now - last < GLOW.every || host.power !== 'on' || !head.offsetParent) return;
+    last = now;
+    const db = 20 * Math.log10(s.input + 1e-9) + (store.get('amp.gain') - 5) * 3;
+    const drive = still.matches || !s.gateOpen ? 0 : Math.min(1, Math.max(0, (db + 45) / 40));
+    level = Math.max(drive, level * GLOW.release);
+    draw();
+  });
+  host.on('power', () => { level = 0; draw(); });
+  draw();
+}
+
+export function ampView({ store, set, ui, host }) {
   const picks = AMPS.map((a, i) => h('button', { class: 'pill', onclick: () => set('amp.model', i) }, `${a.name} `, h('small', {}, a.kind)));
   const motif = svg(`<svg viewBox="0 0 1000 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path/></svg>`);
   const name = h('div', { class: 'amp-name' });
@@ -32,7 +59,7 @@ export function ampView({ store, set, ui }) {
     motif.firstElementChild.setAttribute('d', MOTIFS[m]);
   });
   store.watch(['amp.on'], () => head.classList.toggle('off', !store.on('amp.on')));
-  store.watch(['amp.gain'], () => head.style.setProperty('--glow', (0.12 + store.get('amp.gain') * 0.085).toFixed(3)));
+  tubeGlow(head, store, host);
   return h('section', { class: 'view amp-view', 'aria-label': 'Ampli' },
     h('div', { class: 'row' }, h('div', { class: 'pills', role: 'group', 'aria-label': 'Ampli' }, picks), ui.toggle('amp.on', ['Ampli acceso', 'Ampli escluso'])),
     head);

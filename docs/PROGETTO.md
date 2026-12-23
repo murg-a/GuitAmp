@@ -72,12 +72,13 @@ di livello a sinistra di Input e a destra di Output.
 |---|---|
 | **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune: un pedale semplice per abbassare l'accordatura, con un solo comando per i semitoni |
 | **Distorsioni** | Green Scream e Blue Drive a sinistra, Chainsaw Grit e Wizard Fuzz a destra. Ordine fisso, manopole tutte uguali. Chainsaw Grit su due righe: Low, High / Dist, Tight, Level |
-| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli |
+| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli. Le valvole sono accese con l'ampli e si illuminano di più quando si suona |
 | **Gate** | Uno solo, nella barra in alto accanto ai preset |
 | **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]**. Bypass della cassa (IR), separato da quello dell'ampli. Si può caricare una propria IR in `.wav` |
 | **EQ** | EQ a bande in una schermata sua. Nel mockup le bande sono 8 **[proposta]** |
 | **Effetti** | Un riquadro unico: chorus (Slow Tide **[proposta]**), delay (Midnight Echo), riverbero (Marble Plate) |
-| **Audio** | Scheda, canale, latenza e qualità leggera, per i computer meno potenti |
+| **Audio** | Un riquadro che si apre e si chiude dal suo pulsante: scheda, canale, latenza e qualità leggera, per i computer meno potenti |
+| **Catena** | Un pezzo spento ha solo il bordo del suo colore, acceso è pieno. Le barre di livello diventano rosse solo quando il segnale è al limite |
 | **Accordatore** | A tutto schermo, con l'uscita in muto **[proposta]** |
 
 ### Link tra ampli e cassa

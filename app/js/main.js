@@ -208,7 +208,7 @@ function findIr(sha) {
 const powerLabel = h('span', {}, 'Accendi');
 const powerButton = h('button', { class: 'power', onclick: () => run(togglePower()) }, h('i', { class: 'led' }), powerLabel);
 const tunerButton = h('button', { class: 'tab', 'data-param': 'tuner.on', onclick: () => set('tuner.on', store.on('tuner.on') ? 0 : 1) }, 'Accorda');
-const audioButton = h('button', { class: 'tab', onclick: () => { panel.hidden = !panel.hidden; pressed(audioButton, !panel.hidden); } }, 'Audio');
+const audioButton = h('button', { class: 'tab' }, 'Audio');
 pressed(audioButton, false);
 const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', title: 'Tutti i preset', onclick: () => {
   drawMenu();
@@ -257,10 +257,21 @@ const latency = select([['min', 'Minima'], ['interactive', 'Interattiva'], ['saf
 const quality = select([['0', 'Completa'], ['1', 'Leggera, per computer lenti']], '0', (v) => set('system.light', +v));
 store.watch(['system.light'], () => { quality.value = String(store.get('system.light')); });
 const midiButton = h('button', { class: 'plain', onclick: () => run(connectMidi()) }, 'Collega');
-const panel = h('div', { class: 'audio-panel', hidden: true },
+const panel = h('div', { class: 'menu audio-panel', popover: 'auto', 'aria-label': 'Audio' },
   field('Ingresso', inputs), field('Canale', channels), field('Uscita', outputs), field('Latenza', latency), field('Qualità degli ampli', quality),
   h('div', { class: 'field' }, 'MIDI', midiButton),
   h('p', {}, 'Per comandare qualcosa dalla pedaliera, clic destro su una manopola o un interruttore e scegli "Assegna MIDI".'));
+// Il legame col pulsante lo fa il browser: così il secondo clic chiude, invece di chiudere e riaprire.
+audioButton.popoverTargetElement = panel;
+panel.addEventListener('beforetoggle', (e) => {
+  const open = e.newState === 'open';
+  pressed(audioButton, open);
+  if (!open) return;
+  const r = audioButton.parentElement.getBoundingClientRect();
+  const width = Math.min(560, innerWidth - 16);
+  const top = Math.max(8, r.bottom + 8);
+  Object.assign(panel.style, { width: `${width}px`, top: `${top}px`, left: `${Math.max(8, r.right - width)}px`, maxHeight: `${innerHeight - top - 8}px` });
+});
 
 async function drawDevices() {
   const found = await host.devices();
@@ -333,15 +344,15 @@ const tile = (label, color, watchOn, name) => {
   const title = h('span');
   const el = h('span', { class: 'mini', 'data-param': watchOn, title: 'Doppio clic per accendere o spegnere' }, box, title);
   store.watch([watchOn], () => el.classList.toggle('on', store.on(watchOn)));
-  if (color) box.style.background = color;
+  el.style.setProperty('--color', color);
   if (typeof name === 'function') name(title); else text(title, label);
   return el;
 };
-const pedalTile = (id) => tile(PEDALS[id].short ?? PEDALS[id].name, PEDALS[id].color, `${id}.on`);
+const pedalTile = (id) => tile(PEDALS[id].short ?? PEDALS[id].name, PEDALS[id].tile ?? PEDALS[id].color, `${id}.on`);
 const SECTIONS = [
   { view: 'pitch', label: 'Pitch', grow: 1.9, items: ['bend', 'drop'].map(pedalTile) },
   { view: 'drives', label: 'Distorsioni', grow: 2.5, items: DRIVES.flat().map(pedalTile), two: true },
-  { view: 'amp', label: 'Ampli', grow: 1.3, items: [tile('', 'var(--room)', 'amp.on', (t) => store.watch(['amp.model'], () => text(t, AMPS[store.get('amp.model')].name)))] },
+  { view: 'amp', label: 'Ampli', grow: 1.3, items: [tile('', 'var(--motif)', 'amp.on', (t) => store.watch(['amp.model'], () => text(t, AMPS[store.get('amp.model')].name)))] },
   { view: 'cab', label: 'Cassa', grow: 1.4, items: [tile('', 'var(--panel)', 'cab.on', (t) => store.watch(['cab.model'], () => text(t, CABS[store.get('cab.model')] ?? 'La tua IR')))] },
   { view: 'eq', label: 'EQ', grow: 1, items: [tile('8 bande', '#5b7f86', 'eq.on')] },
   { view: 'effects', label: 'Effetti', grow: 2.3, items: EFFECTS.map(pedalTile) },
@@ -454,7 +465,8 @@ host.on('state', (s) => {
   findIr(s.missingIr);
   if (host.power !== 'on') return;
   levels.input.set(s.input);
-  levels.output.set(Math.max(s.left, s.right));
+  // Una barra per volta: insieme, senza scheda video, si ridisegnerebbe anche tutta la catena in mezzo.
+  setTimeout(() => host.power === 'on' && levels.output.set(Math.max(s.left, s.right)), 16);
   if (store.on('tuner.on')) tuner.draw(s.tunerHz);
   idleNotice(s);
   const now = performance.now();
@@ -481,7 +493,7 @@ function save() {
 }
 
 // ---------- Avvio ----------
-root.replaceChildren(header, panel, chain, h('main', {}, Object.values(views), tuner.el), h('footer', {}, status, numbers), learnBar, menu, context, saveDialog);
+root.replaceChildren(header, chain, h('main', {}, Object.values(views), tuner.el), h('footer', {}, status, numbers), learnBar, panel, menu, context, saveDialog);
 document.body.dataset.power = 'off';
 pressed(powerButton, false);
 draw();
