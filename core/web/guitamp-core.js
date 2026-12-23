@@ -13,6 +13,15 @@ const decode = (bytes) => {
 
 export const BLOCK = 1024; // campioni elaborati al massimo in una chiamata
 
+/** I file di ampli e casse nell'ordine del motore. list: assets/library.json; params: GuitAmpCore.params. */
+export function libraryFiles(list, params) {
+  const files = (kind, id) => params.find((p) => p.id === id).choices.filter((c) => c !== 'user').map((c) => {
+    if (!list[kind][c]) throw new Error(`in library.json manca ${c}`);
+    return `assets/${list[kind][c]}`;
+  });
+  return { amps: files('amps', 'amp.model'), cabs: files('cabs', 'cab.model') };
+}
+
 export class GuitAmpCore {
   /** wasm: contenuto di guitamp-core.wasm (ArrayBuffer) oppure un WebAssembly.Module. */
   constructor(wasm, sampleRate) {
@@ -77,7 +86,6 @@ export class GuitAmpCore {
     this.x.ga_get_all(this.h, this.scratch);
     return this._floats(this.scratch, this.params.length).slice();
   }
-  recommendedCab() { this.x.ga_recommended_cab(this.h); }
 
   // ---------- Preset ----------
   loadPreset(json) {

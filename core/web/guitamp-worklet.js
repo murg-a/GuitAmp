@@ -3,7 +3,7 @@
 // secondo arriva anche { state }: valori dei parametri, livelli, preset in uso.
 import { GuitAmpCore } from './guitamp-core.js';
 
-const CALLS = new Set(['loadAmp', 'loadCab', 'loadUserIr', 'set', 'recommendedCab', 'loadPreset', 'savePreset',
+const CALLS = new Set(['loadAmp', 'loadCab', 'loadUserIr', 'set', 'loadPreset', 'savePreset',
   'setPresetList', 'selectPreset', 'midi', 'learn', 'saveSettings', 'loadSettings', 'setInput']);
 
 class GuitAmpProcessor extends AudioWorkletProcessor {

@@ -85,7 +85,6 @@ float ga_get(ga_engine* e, int p) {
 void ga_get_all(ga_engine* e, float* out) {
   for (int i = 0; i < kParamCount; ++i) out[i] = e->engine.parameter(static_cast<ParamId>(i));
 }
-void ga_recommended_cab(ga_engine* e) { e->controller.restoreRecommendedCab(); }
 
 const char* ga_preset_load(ga_engine* e, const char* json) {
   Preset p;

@@ -29,6 +29,15 @@ jobs:
       - name: Il peso delle manopole
         if: matrix.os == 'ubuntu-latest'
         run: node app/tests/knob.mjs
+      - name: Browser e app offrono le stesse cose all'interfaccia
+        if: matrix.os == 'ubuntu-latest'
+        run: node app/tests/hosts.mjs
+      - name: L'interfaccia nel browser
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          npm install --silent --prefix "$RUNNER_TEMP/playwright" playwright@1.63.0
+          NODE_PATH="$RUNNER_TEMP/playwright/node_modules" CHROME="$(command -v google-chrome)" node app/tests/ui.mjs
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
 
   web:
     runs-on: ubuntu-latest
@@ -36,4 +45,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compila in WebAssembly
-        run: core/build-web.sh
+        run: |
+          cp core/web/guitamp-core.wasm prima.wasm
+          core/build-web.sh
+      - name: Il file per il browser è aggiornato
+        run: cmp prima.wasm core/web/guitamp-core.wasm || { echo "Ricompila core/web/guitamp-core.wasm con core/build-web.sh ed Emscripten 7.0.5"; exit 1; }

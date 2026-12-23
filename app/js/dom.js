@@ -23,6 +23,14 @@ export function svg(markup) {
 export const pressed = (el, on) => el.setAttribute('aria-pressed', String(!!on));
 export const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
+/** Apre un menu sotto (o accanto a) un punto, senza uscire dalla finestra. */
+export function popAt(el, x, y) {
+  el.showPopover();
+  const r = el.getBoundingClientRect();
+  el.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
+  el.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+}
+
 /** I valori dei parametri, con avviso solo a chi guarda quelli cambiati. */
 export class Store {
   constructor(params) {

@@ -65,11 +65,6 @@ void Controller::setParameter(P id, float value) {
   }
 }
 
-void Controller::restoreRecommendedCab() {
-  edited_[static_cast<size_t>(amp())].reset();
-  applyCab(recommendedCab(amp()));
-}
-
 // ---------- Preset ----------
 
 std::string Controller::applyPreset(const Preset& p) {

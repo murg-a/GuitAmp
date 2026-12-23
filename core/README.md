@@ -24,8 +24,8 @@ node core/tests/web.mjs build/guitamp-render # confronta con il nativo
 ```
 
 `core/web/guitamp-core.wasm` sta nel repository, così il sito funziona senza compilare nulla. **Chi
-cambia il codice C++ lo ricompila nella stessa pull request**: il test di confronto fallisce se il
-file è rimasto indietro.
+cambia il codice C++ lo ricompila nella stessa pull request**, con Emscripten 7.0.5: GitHub lo
+ricompila e segnala se il file è rimasto indietro.
 
 ## Com'è fatto
 
@@ -50,6 +50,12 @@ file è rimasto indietro.
 3. La riga nella sezione 4 del documento tecnico.
 
 Preset e MIDI lo vedono da soli. Un identificativo pubblicato non cambia più.
+
+## Cambiare un ampli o una cassa
+
+Il file si indica in `assets/library.json`, letto da browser, app, test e strumenti. Per un ampli si
+aggiornano poi la correzione di volume in `NamAmp.cpp` (`guitamp-render . --measure`) e i riferimenti
+`amp-*.f32`; in ogni caso `assets/CREDITS.md`.
 
 ## Riferimenti dei test
 

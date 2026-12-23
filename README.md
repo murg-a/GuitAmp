@@ -117,7 +117,13 @@ La catena è sempre in alto: un clic su un riquadro apre la sua schermata.
 ```
 index.html              pagina principale
 app/                    interfaccia
-  js/main.js            intestazione, catena, preset, avvio
+  js/main.js            avvio: mette insieme i pezzi e passa loro lo stato del motore
+  js/presets.js         preset: elenco, salvataggio, file
+  js/chain.js           la catena in alto
+  js/audio-panel.js     accensione e riquadro Audio
+  js/midi-menu.js       clic destro e "Assegna MIDI"
+  js/user-irs.js        IR dell'utente
+  js/status.js          la riga degli avvisi in basso
   js/views.js           le schermate
   js/knob.js            manopole e loro peso
   js/catalog.js         nomi, colori, disposizione
@@ -125,7 +131,7 @@ app/                    interfaccia
   js/storage.js         impostazioni, preset e IR salvati nel browser
 core/                   motore audio in C++, compilato anche per il browser
 presets/                preset di fabbrica
-assets/                 modelli NAM, IR di casse e chitarra di prova
+assets/                 modelli NAM, IR di casse e chitarra di prova; library.json dice quale file usa ogni ampli
 avvia.command           avvio con doppio clic su macOS
 scripts/serve.pl        server locale minimo in Perl (nessuna dipendenza)
 ```

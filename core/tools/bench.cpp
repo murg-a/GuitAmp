@@ -6,29 +6,17 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
-#include <fstream>
 #include <functional>
-#include <iterator>
 #include <string>
 #include <vector>
 
-#include "Wav.h"
+#include "Library.h"
 #include "guitamp/Controller.h"
 
 using namespace guitamp;
 using P = ParamId;
 
 namespace {
-
-std::string repo;
-std::vector<std::uint8_t> readFile(const std::string& path) {
-  std::ifstream f(repo + "/assets/" + path, std::ios::binary);
-  if (!f) {
-    std::fprintf(stderr, "non riesco a leggere %s\n", path.c_str());
-    std::exit(1);
-  }
-  return {std::istreambuf_iterator<char>(f), {}};
-}
 
 struct Scenario {
   const char* name;
@@ -37,20 +25,17 @@ struct Scenario {
   std::function<void(Controller&, int)> move = {};
 };
 
-}  // namespace
-
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
   if (argc < 2) {
     std::fprintf(stderr, "uso: guitamp-bench <repo> [campioni per blocco] [frequenza]\n");
     return 1;
   }
-  repo = argv[1];
+  const std::string repo = argv[1];
   const int block = argc > 2 ? std::max(1, std::atoi(argv[2])) : 64;
   const double rate = argc > 3 ? std::atof(argv[3]) : 48000;
 
-  Wav di;
-  const auto bytes = readFile("di-reference.wav");
-  if (!readWav(bytes.data(), bytes.size(), di)) return 1;
+  const Library library(repo);
+  const Wav di = readWavFile(repo + "/assets/di-reference.wav");
 
   const std::vector<std::pair<P, float>> bare = {
       {P::GateOn, 0}, {P::AmpOn, 0}, {P::CabOn, 0}, {P::EqOn, 0}, {P::ChorusOn, 0}, {P::DelayOn, 0}, {P::ReverbOn, 0}};
@@ -94,16 +79,7 @@ int main(int argc, char** argv) {
     Engine engine;
     Controller controller(engine);
     engine.prepare(rate);
-    static const char* kNams[] = {"nam/deluxe-a2.nam", "nam/jcm.nam", "nam/5153.nam"};
-    static const char* kIrs[] = {"ir/eminence.wav", "ir/celestion.wav", "ir/mesa.wav"};
-    for (int i = 0; i < 3; ++i) {
-      const auto nam = readFile(kNams[i]);
-      engine.loadAmp(static_cast<Amp>(i), {reinterpret_cast<const char*>(nam.data()), nam.size()});
-      Wav ir;
-      const auto wav = readFile(kIrs[i]);
-      readWav(wav.data(), wav.size(), ir);
-      engine.loadCab(static_cast<Cab>(i), ir.samples, ir.sampleRate);
-    }
+    library.load(engine);
     for (const auto& [p, v] : s.set) controller.setParameter(p, v);
 
     const auto n = static_cast<int>(di.samples.size());
@@ -132,4 +108,15 @@ int main(int argc, char** argv) {
                 100 * best[best.size() * 999 / 1000] / budget, 100 * best.back() / budget);
   }
   return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  try {
+    return run(argc, argv);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "%s\n", e.what());
+    return 1;
+  }
 }

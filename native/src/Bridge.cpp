@@ -37,15 +37,23 @@ Bridge::Bridge(ReadAsset asset, juce::File folder) : folder_(std::move(folder)),
   params_ = juce::JSON::parse(String::fromUTF8(ga_params(scratch_)));
   for (const auto& p : *params_.getArray()) ids_.add(p["id"].toString());
 
-  static constexpr const char* kAmps[] = {"deluxe-a2", "jcm", "5153"};
-  static constexpr const char* kCabs[] = {"eminence", "celestion", "mesa"};
-  audio_.withEngine([&](ga_engine* e) {
-    for (int i = 0; i < 3; ++i) {
-      const auto nam = asset(String("assets/nam/") + kAmps[i] + ".nam");
-      check(ga_load_amp(e, i, static_cast<const char*>(nam.getData()), static_cast<int>(nam.getSize())));
-      const auto ir = asset(String("assets/ir/") + kCabs[i] + ".wav");
-      check(ga_load_cab(e, i, static_cast<const uint8_t*>(ir.getData()), static_cast<int>(ir.getSize())));
+  const auto list = juce::JSON::parse(asset("assets/library.json").toString());
+  // Il file di ogni ampli e di ogni cassa, nell'ordine in cui il motore li conosce.
+  const auto load = [&](const char* kind, const char* id, auto&& give) {
+    const auto choices = params_[ids_.indexOf(id)]["choices"];
+    for (int i = 0; i < choices.size(); ++i) {
+      const auto file = list[kind][juce::Identifier(choices[i].toString())].toString();
+      if (file.isNotEmpty()) give(i, asset("assets/" + file));
+      else if (choices[i] != "user") fail("in library.json manca " + choices[i].toString());
     }
+  };
+  audio_.withEngine([&](ga_engine* e) {
+    load("amps", "amp.model", [&](int i, const juce::MemoryBlock& nam) {
+      check(ga_load_amp(e, i, static_cast<const char*>(nam.getData()), static_cast<int>(nam.getSize())));
+    });
+    load("cabs", "cab.model", [&](int i, const juce::MemoryBlock& ir) {
+      check(ga_load_cab(e, i, static_cast<const uint8_t*>(ir.getData()), static_cast<int>(ir.getSize())));
+    });
   });
   const auto demo = asset("assets/di-reference.wav");
   audio_.setDemo(demo.getData(), demo.getSize());
@@ -140,7 +148,6 @@ void Bridge::addEngineCalls() {
     ga_set(e, i, choice >= 0 ? static_cast<float>(choice) : static_cast<float>(a[1]));
     return var();
   });
-  calls_["recommendedCab"] = with([](ga_engine* e, Args) { ga_recommended_cab(e); return var(); });
   calls_["loadPreset"] = with([](ga_engine* e, Args a) {
     check(ga_preset_load(e, utf8(a[0].toString())));
     return var(String::fromUTF8(ga_missing_ir(e)));

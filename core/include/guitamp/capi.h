@@ -36,7 +36,6 @@ GA_API(ga_params) const char* ga_params(ga_engine* e); /* elenco in JSON */
 GA_API(ga_set) void ga_set(ga_engine* e, int param, float value);
 GA_API(ga_get) float ga_get(ga_engine* e, int param);
 GA_API(ga_get_all) void ga_get_all(ga_engine* e, float* out);
-GA_API(ga_recommended_cab) void ga_recommended_cab(ga_engine* e);
 
 /* Preset. */
 GA_API(ga_preset_load) const char* ga_preset_load(ga_engine* e, const char* json); /* "" o errore */
