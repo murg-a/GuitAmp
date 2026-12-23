@@ -1,74 +1,76 @@
 # GuitAmp
 
-Amp simulator per chitarra, open source. Colleghi la chitarra, scegli un preset e suoni.
+An open source guitar amp simulator. Plug in your guitar, choose a preset and play.
 
-- **Nel browser:** <https://murg-a.github.io/GuitAmp/>, con Google Chrome o Edge. Non serve installare niente.
-- **App per Linux, macOS e Windows:** versioni di prova, [come si installano](native/README.md). Hanno
-  meno ritardo del browser.
+- **In the browser:** <https://murg-a.github.io/GuitAmp/>, with Google Chrome or Edge. Nothing to install.
+- **Apps for Linux, macOS and Windows:** test versions, [how to install them](native/README.md). They have
+  less latency than the browser.
 
-L'interfaccia è in inglese. Per averla in italiano: **Options → Language → Italiano**. Qui i comandi hanno il nome inglese.
+The interface is in English and Italian: **Options → Language**.
 
-## Per cominciare
+## Getting started
 
-1. Collega la chitarra alla scheda audio e premi il tasto **INST**. Regola il gain: suonando forte la
-   spia non deve mai diventare rossa.
-2. Spegni il **Direct Monitor** della scheda, altrimenti senti anche la chitarra senza ampli.
-3. Metti le cuffie, premi **Turn on** e consenti l'uso del microfono: per il computer la scheda audio
-   è un microfono.
+1. Connect your guitar to the audio interface and press its **INST** button. Set the gain: even when you
+   play hard, the light must never turn red.
+2. Turn off **Direct Monitor** on the audio interface, or you will also hear the guitar without the amp.
+3. Put on your headphones, press **Turn on** and allow the microphone: to the computer, an audio interface
+   is a microphone.
 
-Senza chitarra: **Options → Input → Recorded guitar**.
+No guitar at hand: **Options → Input → Recorded guitar**.
 
-## Come si usa
+## How to use it
 
 ```
 Input | Pitch | Drives | Amp =link= Cab | EQ | Effects | Output
 ```
 
-Un clic su un riquadro della catena apre la sua schermata, un doppio clic su un pezzo lo accende o lo spegne.
+Click a box in the chain to open its screen, double-click an item to turn it on or off.
 
-- **Manopole:** trascina in verticale, con **Shift** per la regolazione fine. Doppio clic per il valore
-  iniziale. Rotellina e frecce funzionano dopo aver cliccato la manopola.
-- **Link:** cambiando ampli cambiano anche cassa e microfoni.
-- **Cab:** trascina i microfoni davanti al cono, o carica una tua IR in `.wav`.
-- **Gate:** in alto, uno per tutta la catena. Tutto a sinistra è spento.
-- **Preset:** clic sul nome per l'elenco. I tuoi restano sul computer e si esportano come file `.guitamp`.
-- **MIDI:** **Options → MIDI → Connect**. C'è una [mappa già pronta](docs/TECNICO.md#7-midi); per cambiarla,
-  clic destro su un comando e **Assign MIDI**.
+- **Knobs:** drag up and down, with **Shift** for fine adjustment. Double-click for the default value. The
+  mouse wheel and the arrow keys work after you click the knob.
+- **Link:** changing the amp also changes the cab and the mics.
+- **Cab:** drag the mics in front of the cone, or load your own IR as a `.wav` file.
+- **Gate:** at the top, one for the whole chain. All the way to the left is off.
+- **Presets:** click the name for the list. Yours stay on your computer and are exported as `.guitamp` files.
+- **MIDI:** **Options → MIDI → Connect**. There is a [ready-made map](docs/TECNICO.md#7-midi) (in Italian);
+  to change it, right-click a control and choose **Assign MIDI**.
 
-## Problemi comuni
+## Troubleshooting
 
-| Problema | Soluzione |
+| Problem | Solution |
 |---|---|
-| Non sento niente | Guarda la barra accanto a **Input**. Se è ferma, apri **Options** e cambia **Channel** o **Input** |
-| Sento la chitarra pulita sotto il suono | Spegni il Direct Monitor della scheda |
-| Crepitii | **Options → Latency → Safe**, o **Amp quality → Light**. Chiudi gli altri programmi che usano l'audio |
-| Ritardo | **Latency → Lowest** e scheda a 48 kHz. Nel browser resta comunque più alto che nell'app |
-| Fischi o ronzii | Alza **Gate**, abbassa **Gain**, allontanati dai monitor |
-| Barra rossa su Input | Abbassa il gain sulla scheda |
-| Barra rossa su Output | Abbassa **Output** o **Master** |
-| Il browser non vede la scheda | Consenti il microfono per il sito. Su Mac anche in *Impostazioni di Sistema → Privacy e sicurezza → Microfono* |
-| Con Safari o Firefox non scelgo l'uscita | Usano quella di sistema. Con Safari non funziona nemmeno il MIDI |
+| I hear nothing | Look at the bar next to **Input**. If it does not move, open **Options** and change **Channel** or **Input** |
+| I hear the clean guitar under the sound | Turn off Direct Monitor on the audio interface |
+| Crackles | **Options → Latency → Safe**, or **Amp quality → Light**. Close other programs that use audio |
+| Delay | **Latency → Lowest**, and set the audio interface to 48 kHz. The browser always has more than the app |
+| Squeals or hum | Turn up **Gate**, turn down **Gain**, move away from the monitors |
+| Red bar on Input | Turn down the gain on the audio interface |
+| Red bar on Output | Turn down **Output** or **Master** |
+| The browser does not see the audio interface | Allow the microphone for the site. On a Mac also in *System Settings → Privacy & Security → Microphone* |
+| I cannot choose the output in Safari or Firefox | They use the system output. In Safari, MIDI does not work either |
 
-## Per chi sviluppa
+## For developers
 
 ```
-app/        interfaccia, la stessa nel browser e nelle app
-core/       motore audio in C++, compilato anche per il browser
-native/     app per Linux, macOS e Windows
-presets/    preset di fabbrica
-assets/     modelli degli ampli, IR delle casse, chitarra di prova
-docs/       progetto e documento tecnico
+app/        interface, the same in the browser and in the apps
+core/       audio engine in C++, also compiled for the browser
+native/     apps for Linux, macOS and Windows
+presets/    factory presets
+assets/     amp models, cab IRs, test guitar
+docs/       project and technical document
 ```
 
-Per avviarlo in locale: doppio clic su `avvia.command` (Mac), oppure `python3 -m http.server 8000` e
-poi <http://localhost:8000>. Aprire `index.html` direttamente non basta. Il sito si aggiorna da solo a
-ogni unione su `main`.
+To run it locally: double-click `avvia.command` (Mac), or run `python3 -m http.server 8000` and open
+<http://localhost:8000>. Opening `index.html` directly is not enough. The site updates itself at every
+merge into `main`.
 
-- [Progetto](docs/PROGETTO.md): obiettivo, decisioni, cosa manca
-- [Documento tecnico](docs/TECNICO.md): suoni, parametri, preset, MIDI
-- [Motore](core/README.md) · [App native](native/README.md) · [Crediti e provenienza dei file audio](assets/CREDITS.md)
+The code comments and these documents are in Italian:
 
-## Licenza
+- [Project](docs/PROGETTO.md): goal, decisions, what is missing
+- [Technical document](docs/TECNICO.md): sounds, parameters, presets, MIDI
+- [Engine](core/README.md) · [Credits and origin of the audio files](assets/CREDITS.md)
 
-GuitAmp è distribuito con licenza [GNU GPL versione 3](LICENSE). I componenti di terzi in
-`core/third_party/`, `app/fonts/` e `assets/` mantengono la loro, indicata nelle rispettive cartelle.
+## License
+
+GuitAmp is distributed under the [GNU GPL version 3](LICENSE). The third-party components in
+`core/third_party/`, `app/fonts/` and `assets/` keep their own licenses, stated in their folders.

@@ -1,77 +1,78 @@
-# GuitAmp per Linux, Windows e macOS
+# GuitAmp for Linux, Windows and macOS
 
-Il [core](../core/README.md) nativo, con l'interfaccia di [`app/`](../app/) in una finestra. Scheda
-audio, MIDI e file li gestisce il programma, quindi il ritardo non dipende da un browser.
+The native [core](../core/README.md), with the interface from [`app/`](../app/) in a window. The program
+itself handles the audio interface, MIDI and files, so the latency does not depend on a browser.
 
-La finestra e l'audio usano [JUCE](https://juce.com) (AGPLv3, compatibile con la GPLv3 di GuitAmp).
+The window and the audio use [JUCE](https://juce.com) (AGPLv3, compatible with GuitAmp's GPLv3).
 
-## Installare su Linux Mint 22
+## Install on Linux Mint 22
 
-Scarica `guitamp-linux-deb` dall'ultima esecuzione riuscita di
-[App](https://github.com/murg-a/guitamp/actions/workflows/app.yml) (serve un account GitHub), estrai
-il file e aprilo con un doppio clic, oppure:
+Download `guitamp-linux-deb` from the latest successful run of
+[App](https://github.com/murg-a/guitamp/actions/workflows/app.yml) (you need a GitHub account), extract the
+file and open it with a double click, or run:
 
 ```sh
 sudo apt install ./guitamp_*_amd64.deb
 ```
 
-Poi: scheda audio collegata, tasto INST acceso, Direct Monitor spento, cuffie, **Turn on**. L'interfaccia parte in inglese; l'italiano è in **Options → Language**.
+Then: connect the audio interface, turn INST on and Direct Monitor off, put on your headphones and press
+**Turn on**. The interface starts in English; to change it, **Options → Language**.
 
-## Installare su Windows e macOS
+## Install on Windows and macOS
 
-Dalla stessa pagina, `guitamp-windows` o `guitamp-macos`. I pacchetti non sono firmati, quindi al
-primo avvio il sistema chiede una conferma.
+From the same page, `guitamp-windows` or `guitamp-macos`. The packages are not signed, so the system asks
+for confirmation the first time.
 
-- **Windows 10 e 11.** Apri `GuitAmp-*-Windows.exe`. Se compare "PC protetto da Windows": Ulteriori
-  informazioni, Esegui comunque. Non serve essere amministratore. Per una latenza bassa installa il
-  driver ASIO della scheda audio.
-- **macOS 11 o successivo, Intel e chip Apple.** Apri `GuitAmp-*-macOS.dmg` e trascina GuitAmp in
-  Applicazioni. Al primo avvio macOS lo blocca: vai in Impostazioni di Sistema, Privacy e sicurezza, e
-  scegli Apri comunque. Poi consenti l'uso del microfono, che per macOS comprende la scheda audio.
+- **Windows 10 and 11.** Open `GuitAmp-*-Windows.exe`. If "Windows protected your PC" appears: More info,
+  Run anyway. You do not need to be an administrator. For low latency, install the ASIO driver of your
+  audio interface.
+- **macOS 11 or later, Intel and Apple chips.** Open `GuitAmp-*-macOS.dmg` and drag GuitAmp to
+  Applications. macOS blocks it the first time: go to System Settings, Privacy & Security, and choose Open
+  Anyway. Then allow the microphone, which for macOS includes the audio interface.
 
-## Compilare
+## Build
 
-Servono CMake 3.22 e un compilatore C++17. JUCE si scarica da solo. Su Ubuntu e Mint le librerie da
-installare sono nel file [`app.yml`](../.github/workflows/app.yml); su Windows serve il pacchetto
-NuGet di WebView2, come indicato lì.
+You need CMake 3.22 and a C++17 compiler. JUCE is downloaded automatically. The libraries to install on
+Ubuntu and Mint are listed in [`app.yml`](../.github/workflows/app.yml); Windows needs the WebView2 NuGet
+package, as shown there.
 
 ```sh
 cmake -S native -B native/build && cmake --build native/build --parallel
 (cd native/build && cpack -G DEB)   # Linux; Windows: -G INNOSETUP, macOS: -G DragNDrop
 ```
 
-## Com'è fatto
+## How it works
 
-| File | Compito |
+| File | Role |
 |---|---|
-| `src/Main.cpp` | La finestra, che mostra `app/` con il motore web del sistema |
-| `src/Bridge.cpp` | I messaggi con l'interfaccia, i preset e le IR salvati su disco |
-| `src/AudioHost.cpp` | Scheda audio e MIDI |
-| [`app/js/native.js`](../app/js/native.js) | L'altro capo dei messaggi |
+| `src/Main.cpp` | The window, which shows `app/` with the system's web engine |
+| `src/Bridge.cpp` | The messages to and from the interface, and the presets and IRs saved to disk |
+| `src/AudioHost.cpp` | Audio interface and MIDI |
+| [`app/js/native.js`](../app/js/native.js) | The other end of the messages |
 
-L'interfaccia non sa dove gira: [`platform.js`](../app/js/platform.js) le dà la versione per il
-browser o quella per l'app. Solo `Main.cpp` e `AudioHost.cpp` dipendono dalle schede e dalle finestre
-di JUCE; `Bridge.cpp` usa i suoi tipi di base.
+The interface does not know where it runs: [`platform.js`](../app/js/platform.js) gives it the browser
+version or the app version. Only `Main.cpp` and `AudioHost.cpp` depend on JUCE's devices and windows;
+`Bridge.cpp` uses its basic types.
 
-- **Linux.** Passa da PipeWire con la sua libreria JACK, senza togliere l'audio agli altri
-  programmi. ALSA diretta si usa solo se PipeWire e JACK non ci sono.
-- **Windows.** Prima ASIO, se c'è una scheda con il suo driver, poi Windows Audio a basso ritardo.
-- **Impostazioni, preset e IR.** Linux: `~/.config/GuitAmp`. macOS:
+- **Linux.** It goes through PipeWire with its JACK library, without taking the audio away from other
+  programs. ALSA is used directly only if PipeWire and JACK are missing.
+- **Windows.** ASIO first, if there is an audio interface with its own driver, then low-latency Windows Audio.
+- **Settings, presets and IRs.** Linux: `~/.config/GuitAmp`. macOS:
   `~/Library/Application Support/GuitAmp`. Windows: `%APPDATA%\GuitAmp`.
-- **Latenza.** Lowest 64 campioni, Balanced 128, Safe 256.
+- **Latency.** Lowest 64 samples, Balanced 128, Safe 256.
 
-## Misure
+## Measurements
 
-Su un core di un server Xeon a 2,1 GHz, blocchi da 64 campioni a 48 kHz (`guitamp-bench`, dicembre 2026):
+On one core of a 2.1 GHz Xeon server, blocks of 64 samples at 48 kHz (`guitamp-bench`, December 2026):
 
-| | Media | Blocco peggiore |
+| | Average | Worst block |
 |---|---|---|
-| Solo ampli, qualità completa | 2% | 3% |
-| Tutto acceso, qualità completa | 13% | 23% |
-| Tutto acceso, cambiando ampli | 14–19% | 24–48% |
+| Amp only, full quality | 2% | 3% |
+| Everything on, full quality | 13% | 23% |
+| Everything on, switching amps | 14–19% | 24–48% |
 
-Con PipeWire e una scheda simulata, dall'ingresso all'uscita passano 3,6 ms a 128 campioni per blocco, più il
-ritardo della scheda vera. Su Linux l'interfaccia è disegnata senza scheda grafica e usa circa un terzo di
-un core mentre si suona.
+With PipeWire and a simulated audio interface, input to output takes 3.6 ms at 128 samples per block, plus
+the latency of the real interface. On Linux the interface is drawn without a graphics card and uses about a
+third of a core while you play.
 
-Cosa resta da provare è in [PROGETTO.md](../docs/PROGETTO.md#a-che-punto-siamo).
+What is left to test is in [PROGETTO.md](../docs/PROGETTO.md#a-che-punto-siamo) (in Italian).
