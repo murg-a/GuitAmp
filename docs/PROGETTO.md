@@ -208,11 +208,11 @@ I preset di fabbrica sono ancora quelli del prototipo, convertiti: si rifanno pr
 - [ ] Misure di latenza con una scheda audio vera
 - [x] Interfaccia senza dipendenze dal browser per audio, file e MIDI
 - [x] Scelta di come costruire le app: JUCE, in [`native/`](../native/README.md)
-- [ ] Prova su Linux Mint con il pacchetto `.deb`
+- [x] Prova su Linux Mint con il pacchetto `.deb`
 - [ ] Provenienza chiarita, o file sostituito, per ogni modello NAM e IR distribuito con GuitAmp
 
 Le app riusano l'interfaccia web e fanno girare audio e MIDI in codice nativo, perché la latenza non
-dipenda dal browser. Resta da verificare con una prova su Linux Mint.
+dipenda dal browser. Andre le ha provate su Linux Mint e su Mac: funzionano.
 
 **Chiusa quando** una prova su Linux Mint suona con il core nativo e l'interfaccia vera, e ogni modello
 e IR incluso ha autore, fonte e licenza noti.
@@ -227,9 +227,9 @@ tutti i preset.
 
 ### Fase 5: app native
 
-- [ ] Linux: pacchetto `.deb`, provato su Linux Mint
-- [ ] Windows: installer
-- [ ] macOS: app
+- [x] Linux: pacchetto `.deb`, provato su Linux Mint
+- [ ] Windows: installer. È pronto, manca la prova su un PC vero
+- [x] macOS: app, provata su un Mac
 - [ ] Prima versione pubblica, con guida all'installazione e per chi vuole contribuire
 
 **Chiusa quando** su ognuno dei tre sistemi una persona che non conosce il progetto installa GuitAmp
