@@ -25,7 +25,7 @@ node core/tests/web.mjs build/guitamp-render # confronta con il nativo
 
 `core/web/guitamp-core.wasm` sta nel repository, così il sito funziona senza compilare nulla. **Chi
 cambia il codice C++ lo ricompila nella stessa pull request**: il test di confronto fallisce se il
-file è rimasto indietro. La pagina [`prova/`](../prova/) mostra tutti i parametri senza grafica.
+file è rimasto indietro.
 
 ## Com'è fatto
 
@@ -49,9 +49,13 @@ file è rimasto indietro. La pagina [`prova/`](../prova/) mostra tutti i paramet
 2. L'uso in `Engine.cpp`, dentro `configure()`.
 3. La riga nella sezione 4 del documento tecnico.
 
-Preset, MIDI e pagina di prova lo vedono da soli. Un identificativo pubblicato non cambia più.
+Preset e MIDI lo vedono da soli. Un identificativo pubblicato non cambia più.
 
 ## Riferimenti dei test
 
-`tests/golden/` contiene l'uscita del prototipo (`drives.mjs`) e di NeuralAmpModelerCore
-(`nam_reference.cpp`) sullo stesso tratto di chitarra. I due programmi servono solo a rifarli.
+`tests/golden/` contiene l'uscita di due motori di riferimento sullo stesso tratto di chitarra:
+
+- `amp-*.f32`: NeuralAmpModelerCore. Si rifanno con `nam_reference.cpp`.
+- `drive-*.f32`: le distorsioni del primo prototipo web, che non è più nel repository. Il codice e il
+  programma che li ha generati (`core/tests/golden/drives.mjs`) restano nel ramo
+  [`versione-stabile-core`](https://github.com/murg-a/guitamp/tree/versione-stabile-core).

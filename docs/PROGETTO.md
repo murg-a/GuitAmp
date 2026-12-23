@@ -142,8 +142,9 @@ Nel browser il MIDI funziona con Chrome, Edge e Firefox,
 | Livelli | Barre e guadagno in ingresso | Knob Output |
 | Pitch, chorus, EQ a bande, accordatore, MIDI | Assenti | Da sviluppare |
 
-Tutto quello che è in "Da fare" oggi c'è, nell'app web. Il prototipo sta in
-[`prototipo/`](../prototipo/) e fa da riferimento per controllare che il core suoni allo stesso modo.
+Tutto quello che è in "Da fare" oggi c'è, nell'app web. Il prototipo
+non è più nel repository: resta nel ramo [`versione-stabile-core`](https://github.com/murg-a/guitamp/tree/versione-stabile-core).
+I test confrontano ancora le distorsioni con la sua uscita, salvata in `core/tests/golden/`.
 
 ## 5. Roadmap
 
@@ -165,7 +166,7 @@ Ampli NAM, quattro distorsioni, casse, delay e riverbero nel browser.
 ### Fase 2: core ✅
 
 Il motore audio in C++, senza interfaccia: riceve audio e parametri, restituisce audio. È nella
-cartella [`core/`](../core/README.md), e si prova nel browser con la pagina [`prova/`](../prova/).
+cartella [`core/`](../core/README.md).
 
 - [x] Struttura del progetto, compilazione nativa e WebAssembly, test automatici a ogni modifica
 - [x] Elenco unico dei parametri: identificatore, intervallo, valore iniziale, unità

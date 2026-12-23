@@ -6,7 +6,7 @@ Questo documento dice **cosa c'è dentro GuitAmp e con quali parametri si contro
 
 Come leggere le tabelle:
 
-- **C'è**: funziona già nel [prototipo web](../prototipo/). Nel [core](../core/README.md) sono scritte anche le voci **Deciso**.
+- **C'è**: funziona già nel [prototipo web](https://github.com/murg-a/guitamp/tree/versione-stabile-core). Nel [core](../core/README.md) sono scritte anche le voci **Deciso**.
 - **Deciso**: scelto da Andre, ancora da scrivere.
 - **Proposta**: scelta tecnica fatta scrivendo questo documento, da confermare o cambiare.
 
@@ -136,7 +136,6 @@ Tutte sono mono. Il motore usa al massimo il primo secondo e porta ogni IR a ene
 
 | Componente | Uso | Licenza |
 |---|---|---|
-| [neural-amp-modeler-wasm](https://github.com/tone-3000/nam-wasm) 4.1.0 | Motore NAM del prototipo web | MIT |
 | [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) | Motore A2 in C senza dipendenze: è quello del core (versione 2.1.0) | MIT |
 | [NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) | Motore NAM di riferimento, per i controlli automatici | MIT |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Provato per il Drop Tune e scartato: serve troppo ritardo | MIT |
@@ -451,7 +450,7 @@ Andre li ha provati e confermati il 22 dicembre 2026. "Oggi" nella tabella è il
 | Ampli e casse senza provenienza chiara: conferma degli autori o sostituzione? | Prima della versione installabile |
 | Nome del pitch a pedale, e conferma di Slow Tide | Prima di mostrarli nel programma |
 | Nomi delle casse senza marchi | Con la nuova interfaccia |
-| Resa del Drop Tune | Provandolo con la chitarra, nella pagina `prova/` |
+| Resa del Drop Tune | Provandolo con la chitarra |
 
 ## 10. Impronte dei file
 
