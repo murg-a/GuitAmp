@@ -33,6 +33,7 @@ Fuori dal progetto, per ora: plugin per DAW, pedale fisico, catalogo online, acc
 | Drop Tune | Un pedale semplice: interruttore e semitoni |
 | Aspetto | Flat e sobrio. Pezzo spento solo bordo, acceso pieno. Rosso solo quando il segnale è al limite |
 | Manopole | Rigide e precise. I valori sono confermati e non si cambiano |
+| Lingua | Inglese di partenza, italiano nelle opzioni. Altre lingue più avanti |
 | Versione online | Resta, per provare GuitAmp senza installarlo |
 
 ## A che punto siamo
@@ -57,8 +58,8 @@ Tutto prima della versione pubblica.
   "Sky Bend", da verificare.
 - Conferma del nome Slow Tide.
 - Nomi delle casse, che oggi sono marchi: Eminence, Celestion, Mesa.
-- Se tenere i 13 preset attuali, e i nomi nuovi dati a quattro di loro: Vulcan spinto, Eclipse stretto,
-  Chainsaw domato, Muro di fuzz.
+- Se tenere i 13 preset attuali, e i nomi nuovi dati a quattro di loro: Pushed Vulcan, Tight Eclipse,
+  Tamed chainsaw, Wall of fuzz (in italiano Vulcan spinto, Eclipse stretto, Chainsaw domato, Muro di fuzz).
 - Conferma della [mappa MIDI](TECNICO.md#7-midi) di partenza.
 - Firma delle app su macOS e Windows, che può avere un costo.
 

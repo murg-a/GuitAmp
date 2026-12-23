@@ -1,7 +1,7 @@
 {
   "format": "guitamp-preset",
   "version": 1,
-  "name": "Rock classico",
+  "name": "Pushed Vulcan",
   "author": "GuitAmp",
   "params": {
     "amp.model": "vulcan",
@@ -9,12 +9,12 @@
     "cab.dyn.on": true,
     "cab.cond.on": false,
     "cab.dyn.distance": 7,
-    "amp.gain": 5,
+    "amp.gain": 5.5,
     "input.level": 0,
     "gate.on": true,
-    "gate.threshold": -68,
+    "gate.threshold": -64,
     "amp.bass": 5,
-    "amp.middle": 5.5,
+    "amp.middle": 5,
     "amp.treble": 5,
     "amp.presence": 5,
     "amp.master": 5.3,
@@ -23,10 +23,14 @@
     "delay.on": false,
     "delay.time": 300,
     "delay.repeats": 20,
-    "delay.mix": 15,
+    "delay.mix": 12,
     "reverb.on": true,
     "reverb.decay": 1.8,
-    "reverb.mix": 12
+    "reverb.mix": 10,
+    "green.on": true,
+    "green.drive": 3,
+    "green.tone": 5.5,
+    "green.level": 7
   },
   "files": {}
 }

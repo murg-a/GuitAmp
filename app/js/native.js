@@ -2,6 +2,7 @@
 // programma (native/src/Bridge.cpp), e qui ci sono solo i messaggi per parlargli. Ha la stessa
 // forma di host.js e storage.js; l'elenco è in platform.js.
 import { BUILT_IN, DEMO, best } from './devices.js';
+import { t } from './i18n.js';
 
 // ---------- Messaggi ----------
 const { backend } = window.__JUCE__;
@@ -129,7 +130,7 @@ export class Host extends EventTarget {
   async devices() {
     this.types = (await native('devices')).sort((a, b) => rank(a.type) - rank(b.type));
     const list = (key) => this.types.flatMap(({ type, [key]: names }) => names.map((name) => ({
-      deviceId: `${type}|${name}`, name, type, label: this.types.length > 1 ? `${name} (${type === 'JACK' ? 'PipeWire o JACK' : type})` : name,
+      deviceId: `${type}|${name}`, name, type, label: this.types.length > 1 ? (type === 'JACK' ? t('{name} (PipeWire or JACK)', { name }) : `${name} (${type})`) : name,
     })));
     return { inputs: list('inputs'), outputs: list('outputs') };
   }
@@ -142,12 +143,12 @@ export class Host extends EventTarget {
     const usable = this.types.filter((t) => t.inputs.length && t.outputs.length).map((t) => t.type);
     const from = input === DEMO ? null
       : known(inputs, input) ?? best(inputs.filter((d) => usable.includes(d.type))) ?? inputs.find((d) => usable.includes(d.type));
-    if (input !== DEMO && !from) throw new Error('nessun ingresso audio trovato. Collega la scheda e riprova');
+    if (input !== DEMO && !from) throw new Error(t('no audio input found. Connect your audio interface and try again'));
     const type = from?.type ?? known(outputs, output)?.type ?? this.types.find((t) => t.outputs.length)?.type;
     const near = outputs.filter((d) => d.type === type);
     const to = (this.types.find((t) => t.type === type)?.separate ? near.find((d) => d.deviceId === output) : null)
       ?? near.find((d) => d.name === from?.name) ?? best(near) ?? near[0];
-    if (!to) throw new Error('nessuna uscita audio trovata. Collega la scheda o le cuffie e riprova');
+    if (!to) throw new Error(t('no audio output found. Connect your audio interface or headphones and try again'));
     return { input: from?.deviceId ?? DEMO, output: to.deviceId };
   }
 
@@ -187,7 +188,7 @@ export class Host extends EventTarget {
   }
 
   // ---------- File ----------
-  saveFile(name, text) { return native('saveFile', name, text); }
+  saveFile(name, text) { return native('saveFile', name, text, t('Save preset')); }
   openFile(accept) {
     return new Promise((resolve) => {
       const input = Object.assign(document.createElement('input'), { type: 'file', accept });

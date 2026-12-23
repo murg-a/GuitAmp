@@ -1,5 +1,6 @@
 // I preset nell'intestazione: nome, frecce, elenco, salvataggio e file.
 import { h, popAt, text } from './dom.js';
+import { t } from './i18n.js';
 import { myPresets } from './platform.js';
 
 /** factory e mine sono testi .guitamp: quelli di fabbrica e quelli dell'utente. */
@@ -9,12 +10,14 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
   let current = -1; // posizione nell'elenco: prima quelli di fabbrica, poi i propri
   let base = null; // valori del preset scelto, per capire se il suono è stato toccato
   const list = () => [...factory, ...mine];
-  const nameOf = (text_) => JSON.parse(text_).name || 'Senza nome';
+  const nameOf = (text_) => JSON.parse(text_).name || t('Untitled');
+  /** Il nome da mostrare: quelli di fabbrica si traducono, quelli dell'utente no. */
+  const shownName = (i) => (i < factory.length ? t(nameOf(factory[i])) : nameOf(mine[i - factory.length]));
 
   function showPreset() {
-    text(presetName, current < 0 ? 'Scegli un preset' : nameOf(list()[current]));
+    text(presetName, current < 0 ? t('Choose a preset') : shownName(current));
     const touched = base && host.params.some((p, i) => p.preset && Math.abs(base[i] - store.values[i]) > 1e-3 * (p.max - p.min));
-    text(presetNote, touched ? 'modificato' : '');
+    text(presetNote, touched ? t('edited') : '');
   }
   const selectPreset = (i) => run(host.call('selectPreset', i));
   const stepPreset = (d) => selectPreset(current < 0 ? 0 : (current + d + list().length) % list().length);
@@ -29,27 +32,27 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
   /** Aggiunge un preset ai propri; con lo stesso nome lo sostituisce. */
   async function keepPreset(text_) {
     const name = nameOf(text_);
-    const at = mine.findIndex((t) => nameOf(t) === name);
+    const at = mine.findIndex((m) => nameOf(m) === name);
     const next = at < 0 ? [...mine, text_] : mine.with(at, text_);
     await changeMine(next, factory.length + (at < 0 ? mine.length : at));
   }
 
-  const saveName = h('input', { type: 'text', required: true, maxlength: 60, autocomplete: 'off', 'aria-label': 'Nome del preset', oninput: () => labelSave() });
+  const saveName = h('input', { type: 'text', required: true, maxlength: 60, autocomplete: 'off', 'aria-label': t('Preset name'), oninput: () => labelSave() });
   const saveButton = h('button', { class: 'strong', value: 'ok' });
-  const labelSave = () => text(saveButton, mine.some((t) => nameOf(t) === saveName.value.trim()) ? 'Sostituisci' : 'Salva');
-  const saveDialog = h('dialog', {}, h('form', { method: 'dialog' }, h('h2', {}, 'Salva preset'), saveName,
-    h('div', { class: 'buttons' }, h('button', { class: 'plain', type: 'button', onclick: () => saveDialog.close('') }, 'Annulla'), saveButton)));
+  const labelSave = () => text(saveButton, mine.some((m) => nameOf(m) === saveName.value.trim()) ? t('Replace') : t('Save'));
+  const saveDialog = h('dialog', {}, h('form', { method: 'dialog' }, h('h2', {}, t('Save preset')), saveName,
+    h('div', { class: 'buttons' }, h('button', { class: 'plain', type: 'button', onclick: () => saveDialog.close('') }, t('Cancel')), saveButton)));
   saveDialog.onclose = () => {
     const name = saveName.value.trim();
     if (saveDialog.returnValue !== 'ok' || !name) return;
     run((async () => {
       await keepPreset(await host.call('savePreset', name));
-      notice(`Preset salvato: ${name}`);
+      notice(t('Preset saved: {name}', { name }));
     })());
   };
   function askSave() {
-    const name = current < 0 ? '' : nameOf(list()[current]);
-    saveName.value = current >= factory.length ? name : name && `${name} (mio)`;
+    const name = current < 0 ? '' : shownName(current);
+    saveName.value = current >= factory.length ? name : name && t('{name} (mine)', { name });
     labelSave();
     saveDialog.returnValue = '';
     saveDialog.showModal();
@@ -59,24 +62,24 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
   const menu = h('div', { class: 'menu presets-menu', popover: 'auto' });
   function drawMenu() {
     const item = (text_, i) => h('div', { class: 'menu-row' },
-      h('button', { class: 'menu-item', 'aria-pressed': String(i === current), onclick: () => { menu.hidePopover(); selectPreset(i); } }, h('small', {}, i + 1), nameOf(text_)),
+      h('button', { class: 'menu-item', 'aria-pressed': String(i === current), onclick: () => { menu.hidePopover(); selectPreset(i); } }, h('small', {}, i + 1), shownName(i)),
       i >= factory.length && removeButton(text_, i));
     menu.replaceChildren(
-      h('h3', {}, 'Di fabbrica'), ...factory.map(item),
-      ...(mine.length ? [h('h3', {}, 'I tuoi'), ...mine.map((t, i) => item(t, factory.length + i))] : []),
+      h('h3', {}, t('Factory')), ...factory.map(item),
+      ...(mine.length ? [h('h3', {}, t('Yours')), ...mine.map((m, i) => item(m, factory.length + i))] : []),
       h('div', { class: 'buttons' },
-        h('button', { class: 'plain', onclick: () => run(importPreset()) }, 'Apri un file'),
-        h('button', { class: 'plain', onclick: () => run(exportPreset()) }, 'Esporta')));
+        h('button', { class: 'plain', onclick: () => run(importPreset()) }, t('Open a file')),
+        h('button', { class: 'plain', onclick: () => run(exportPreset()) }, t('Export'))));
   }
   function removeButton(text_, i) {
-    const b = h('button', { class: 'menu-remove', 'aria-label': `Elimina ${nameOf(text_)}` }, '×');
+    const b = h('button', { class: 'menu-remove', 'aria-label': t('Delete {name}', { name: nameOf(text_) }) }, '×');
     b.onclick = () => {
       if (!b.classList.contains('sure')) {
         b.classList.add('sure');
-        text(b, 'Elimina');
+        text(b, t('Delete'));
         return;
       }
-      const left = mine.filter((t) => t !== text_);
+      const left = mine.filter((m) => m !== text_);
       // Il suono resta com'è: sparisce solo dall'elenco.
       run((async () => {
         const { sound } = await host.snapshot();
@@ -94,22 +97,22 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
     const content = await file.text();
     await host.presetValues(content); // se il file non va bene si ferma qui
     await keepPreset(content);
-    notice(`Preset aperto: ${nameOf(content)}`);
+    notice(t('Preset opened: {name}', { name: nameOf(content) }));
   }
   async function exportPreset() {
-    const name = current < 0 ? 'GuitAmp' : nameOf(list()[current]);
+    const name = current < 0 ? 'GuitAmp' : shownName(current);
     host.saveFile(`${name.replace(/[\\/:*?"<>|]/g, '-')}.guitamp`, await host.call('savePreset', name));
   }
 
-  const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', title: 'Tutti i preset', onclick: () => {
+  const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', title: t('All presets'), onclick: () => {
     drawMenu();
     const r = presetButton.getBoundingClientRect();
     popAt(menu, r.left + r.width / 2 - 170, r.bottom + 6);
   } }, presetName, presetNote);
   const el = h('div', { class: 'preset-box' },
-    h('button', { class: 'arrow', 'aria-label': 'Preset precedente', onclick: () => stepPreset(-1) }, '‹'), presetButton,
-    h('button', { class: 'arrow', 'aria-label': 'Preset successivo', onclick: () => stepPreset(1) }, '›'),
-    h('button', { class: 'save', onclick: askSave }, 'Salva'));
+    h('button', { class: 'arrow', 'aria-label': t('Previous preset'), onclick: () => stepPreset(-1) }, '‹'), presetButton,
+    h('button', { class: 'arrow', 'aria-label': t('Next preset'), onclick: () => stepPreset(1) }, '›'),
+    h('button', { class: 'save', onclick: askSave }, t('Save')));
 
   async function readBase(i) {
     const values = await host.presetValues(list()[i]);
@@ -136,7 +139,7 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
     /** La posizione nell'elenco di quello che dà remember(), o -1. */
     find(p) {
       if (!p) return -1;
-      const at = (p.mine ? mine : factory).findIndex((t) => nameOf(t) === p.name);
+      const at = (p.mine ? mine : factory).findIndex((x) => nameOf(x) === p.name);
       return at >= 0 && p.mine ? at + factory.length : at;
     },
   };

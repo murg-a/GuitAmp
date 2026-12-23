@@ -16,7 +16,7 @@ export const BLOCK = 1024; // campioni elaborati al massimo in una chiamata
 /** I file di ampli e casse nell'ordine del motore. list: assets/library.json; params: GuitAmpCore.params. */
 export function libraryFiles(list, params) {
   const files = (kind, id) => params.find((p) => p.id === id).choices.filter((c) => c !== 'user').map((c) => {
-    if (!list[kind][c]) throw new Error(`in library.json manca ${c}`);
+    if (!list[kind][c]) throw new Error(`missing from library.json: ${c}`);
     return `assets/${list[kind][c]}`;
   });
   return { amps: files('amps', 'amp.model'), cabs: files('cabs', 'cab.model') };
@@ -76,7 +76,7 @@ export class GuitAmpCore {
   // ---------- Parametri ----------
   set(id, value) {
     const i = this.index.get(id);
-    if (i === undefined) throw new Error(`parametro sconosciuto: ${id}`);
+    if (i === undefined) throw new Error(`unknown parameter: ${id}`);
     const { choices } = this.params[i];
     this.x.ga_set(this.h, i, typeof value === 'string' && choices ? choices.indexOf(value) : Number(value));
   }

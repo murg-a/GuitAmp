@@ -1,16 +1,16 @@
 [
   "00-default.guitamp",
-  "01-clean-cristallino.guitamp",
-  "02-clean-con-delay.guitamp",
-  "03-rock-classico.guitamp",
+  "01-crystal-clean.guitamp",
+  "02-clean-with-delay.guitamp",
+  "03-classic-rock.guitamp",
   "04-crunch-blues.guitamp",
   "05-high-gain.guitamp",
-  "06-assolo-con-delay.guitamp",
-  "07-eclipse-stretto.guitamp",
-  "08-vulcan-spinto.guitamp",
-  "09-chainsaw-svedese.guitamp",
-  "10-chainsaw-domato.guitamp",
-  "11-blues-cremoso.guitamp",
-  "12-fuzz-arrogante.guitamp",
-  "13-muro-di-fuzz.guitamp"
+  "06-lead-with-delay.guitamp",
+  "07-tight-eclipse.guitamp",
+  "08-pushed-vulcan.guitamp",
+  "09-swedish-chainsaw.guitamp",
+  "10-tamed-chainsaw.guitamp",
+  "11-creamy-blues.guitamp",
+  "12-arrogant-fuzz.guitamp",
+  "13-wall-of-fuzz.guitamp"
 ]

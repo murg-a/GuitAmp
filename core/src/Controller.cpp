@@ -113,10 +113,10 @@ bool Controller::selectPreset(int i) {
 
 std::string Controller::loadUserIr(std::string name, const std::uint8_t* data, std::size_t size, bool select) {
   Wav wav;
-  if (!readWav(data, size, wav)) return "il file non è un .wav leggibile";
+  if (!readWav(data, size, wav)) return "the file is not a readable .wav";
   const size_t most = static_cast<size_t>(wav.sampleRate);
   if (wav.samples.size() > most) wav.samples.resize(most);
-  if (std::all_of(wav.samples.begin(), wav.samples.end(), [](float v) { return v == 0; })) return "la IR è vuota";
+  if (std::all_of(wav.samples.begin(), wav.samples.end(), [](float v) { return v == 0; })) return "the IR is empty";
   engine_.loadCab(Cab::User, wav.samples, wav.sampleRate);
   irName_ = std::move(name);
   irSha_ = sha256(data, size);

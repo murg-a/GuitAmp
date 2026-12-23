@@ -1,7 +1,7 @@
 {
   "format": "guitamp-preset",
   "version": 1,
-  "name": "Eclipse stretto",
+  "name": "Tight Eclipse",
   "author": "GuitAmp",
   "params": {
     "amp.model": "eclipse",

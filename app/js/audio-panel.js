@@ -1,18 +1,19 @@
-// Accensione e riquadro Audio: scheda, canale, latenza, qualità, MIDI.
+// Accensione e riquadro Opzioni: scheda, canale, latenza, qualità, MIDI, lingua.
 import { DEMO } from './devices.js';
 import { h, pressed, text } from './dom.js';
+import { LANGUAGES, t } from './i18n.js';
 
 /** audio sono le scelte dell'utente, da ricordare: { input, output, channel, latency, midi }. */
-export function audioPanel({ host, store, set, run, save, audio, status }) {
-  const powerLabel = h('span', {}, 'Accendi');
+export function audioPanel({ host, store, set, run, save, audio, status, language, changeLanguage }) {
+  const powerLabel = h('span', {}, t('Turn on'));
   const powerButton = h('button', { class: 'power', onclick: () => run(togglePower()) }, h('i', { class: 'led' }), powerLabel);
-  const audioButton = h('button', { class: 'tab' }, 'Audio');
-  pressed(audioButton, false);
+  const optionsButton = h('button', { class: 'tab' }, t('Options'));
+  pressed(optionsButton, false);
   pressed(powerButton, false);
 
   const field = (label, el) => h('label', { class: 'field' }, label, el);
   const select = (options, value, onchange) => {
-    const el = h('select', {}, options.map(([v, t]) => new Option(t, v)));
+    const el = h('select', {}, options.map(([v, label]) => new Option(label, v)));
     el.value = value;
     el.onchange = () => run(onchange(el.value));
     return el;
@@ -24,27 +25,28 @@ export function audioPanel({ host, store, set, run, save, audio, status }) {
   };
   const inputs = select([], '', (v) => restart({ input: v }));
   const outputs = select([], '', (v) => restart({ output: v }));
-  const channels = select([['auto', 'Automatico'], ['0', 'Ingresso 1'], ['1', 'Ingresso 2']], audio.channel, async (v) => {
+  const channels = select([['auto', t('Automatic')], ['0', t('Input {n}', { n: 1 })], ['1', t('Input {n}', { n: 2 })]], audio.channel, async (v) => {
     audio.channel = v;
     if (host.power === 'on') await host.call('setInput', channel());
     save();
   });
   const channel = () => (audio.channel === 'auto' ? 'auto' : +audio.channel);
-  const latency = select([['min', 'Minima'], ['interactive', 'Interattiva'], ['safe', 'Sicura, se senti crepitii']], audio.latency, (v) => restart({ latency: v }));
-  const quality = select([['0', 'Completa'], ['1', 'Leggera, per computer lenti']], '0', (v) => set('system.light', +v));
+  const latency = select([['min', t('Lowest')], ['interactive', t('Balanced')], ['safe', t('Safe, if you hear crackles')]], audio.latency, (v) => restart({ latency: v }));
+  const quality = select([['0', t('Full')], ['1', t('Light, for slow computers')]], '0', (v) => set('system.light', +v));
   store.watch(['system.light'], () => { quality.value = String(store.get('system.light')); });
-  const midiButton = h('button', { class: 'plain', onclick: () => run(connectMidi()) }, 'Collega');
-  const panel = h('div', { class: 'menu audio-panel', popover: 'auto', 'aria-label': 'Audio' },
-    field('Ingresso', inputs), field('Canale', channels), field('Uscita', outputs), field('Latenza', latency), field('Qualità degli ampli', quality),
-    h('div', { class: 'field' }, 'MIDI', midiButton),
-    h('p', {}, 'Per comandare qualcosa dalla pedaliera, clic destro su una manopola o un interruttore e scegli "Assegna MIDI".'));
+  const midiButton = h('button', { class: 'plain', onclick: () => run(connectMidi()) }, t('Connect'));
+  const languages = select(Object.entries(LANGUAGES).map(([code, l]) => [code, l.name]), language, changeLanguage);
+  const panel = h('div', { class: 'menu audio-panel', popover: 'auto', 'aria-label': t('Options') },
+    field(t('Input'), inputs), field(t('Channel'), channels), field(t('Output'), outputs), field(t('Latency'), latency), field(t('Amp quality'), quality),
+    h('div', { class: 'field' }, 'MIDI', midiButton), field(t('Language'), languages),
+    h('p', {}, t('To control something from your pedalboard, right-click a knob or a switch and choose "Assign MIDI".')));
   // Il legame col pulsante lo fa il browser: così il secondo clic chiude, invece di chiudere e riaprire.
-  audioButton.popoverTargetElement = panel;
+  optionsButton.popoverTargetElement = panel;
   panel.addEventListener('beforetoggle', (e) => {
     const open = e.newState === 'open';
-    pressed(audioButton, open);
+    pressed(optionsButton, open);
     if (!open) return;
-    const r = audioButton.parentElement.getBoundingClientRect();
+    const r = optionsButton.parentElement.getBoundingClientRect();
     const width = Math.min(560, innerWidth - 16);
     const top = Math.max(8, r.bottom + 8);
     Object.assign(panel.style, { width: `${width}px`, top: `${top}px`, left: `${Math.max(8, r.right - width)}px`, maxHeight: `${innerHeight - top - 8}px` });
@@ -53,14 +55,14 @@ export function audioPanel({ host, store, set, run, save, audio, status }) {
   async function drawDevices() {
     const found = await host.devices();
     const fill = (el, first, devices, value) => {
-      el.replaceChildren(...first.map(([v, t]) => new Option(t, v)), ...devices.map((d, i) => new Option(d.label || `Dispositivo ${i + 1}`, d.deviceId)));
+      el.replaceChildren(...first.map(([v, label]) => new Option(label, v)), ...devices.map((d, i) => new Option(d.label || t('Device {n}', { n: i + 1 }), d.deviceId)));
       el.value = value;
       if (el.selectedIndex < 0) el.selectedIndex = 0;
     };
-    fill(inputs, [['', 'Scelta automatica'], [DEMO, 'Chitarra registrata, per provare']], found.inputs, audio.input);
-    fill(outputs, [['', 'Predefinita del sistema']], found.outputs, audio.output);
+    fill(inputs, [['', t('Choose automatically')], [DEMO, t('Recorded guitar, to try it out')]], found.inputs, audio.input);
+    fill(outputs, [['', t('System default')]], found.outputs, audio.output);
     outputs.disabled = !host.canPickOutput;
-    outputs.title = host.canPickOutput ? '' : 'Questo browser usa l\'uscita di sistema. Con Chrome o Edge si può scegliere.';
+    outputs.title = host.canPickOutput ? '' : t('This browser uses the system output. With Chrome or Edge you can choose it.');
   }
   async function connectMidi() {
     await host.connectMidi();
@@ -68,7 +70,7 @@ export function audioPanel({ host, store, set, run, save, audio, status }) {
     save();
   }
   host.on('midi', (names) => {
-    text(midiButton, names.length ? names.join(', ') : 'Nessun controller');
+    text(midiButton, names.length ? names.join(', ') : t('No controller'));
     midiButton.classList.toggle('live', names.length > 0);
   });
 
@@ -85,10 +87,10 @@ export function audioPanel({ host, store, set, run, save, audio, status }) {
   host.on('power', (power) => {
     pressed(powerButton, power === 'on');
     powerButton.disabled = power === 'starting';
-    text(powerLabel, { off: 'Accendi', starting: 'Avvio…', on: 'Acceso' }[power]);
-    powerButton.title = power === 'on' ? 'Spegni' : '';
+    text(powerLabel, { off: t('Turn on'), starting: t('Starting…'), on: t('On') }[power]);
+    powerButton.title = power === 'on' ? t('Turn off') : '';
   });
 
   host.on('devices', () => run(drawDevices()));
-  return { audioButton, powerButton, panel, drawDevices, connectMidi };
+  return { optionsButton, powerButton, panel, drawDevices, connectMidi };
 }

@@ -1,7 +1,7 @@
 {
   "format": "guitamp-preset",
   "version": 1,
-  "name": "Chainsaw domato",
+  "name": "Tamed chainsaw",
   "author": "GuitAmp",
   "params": {
     "amp.model": "eclipse",

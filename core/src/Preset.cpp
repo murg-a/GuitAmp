@@ -10,11 +10,11 @@ Preset::Preset() : values{} {
 
 std::string Preset::parse(std::string_view text, Preset& out) {
   Json root;
-  if (!Json::parse(text, root) || !root.isObject()) return "il file non è un JSON valido";
-  if (root["format"].string() != "guitamp-preset") return "il file non è un preset di GuitAmp";
+  if (!Json::parse(text, root) || !root.isObject()) return "the file is not valid JSON";
+  if (root["format"].string() != "guitamp-preset") return "the file is not a GuitAmp preset";
   const double version = root["version"].number();
-  if (version < 1) return "manca la versione del formato";
-  if (version > kVersion) return "il preset è stato creato con una versione più recente di GuitAmp";
+  if (version < 1) return "the format version is missing";
+  if (version > kVersion) return "the preset was made with a newer version of GuitAmp";
 
   Preset p;
   p.name = root["name"].string();

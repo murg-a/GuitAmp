@@ -15,7 +15,7 @@ il file e aprilo con un doppio clic, oppure:
 sudo apt install ./guitamp_*_amd64.deb
 ```
 
-Poi: scheda audio collegata, tasto INST acceso, Direct Monitor spento, cuffie, **Accendi**.
+Poi: scheda audio collegata, tasto INST acceso, Direct Monitor spento, cuffie, **Turn on**. L'interfaccia parte in inglese; l'italiano è in **Options → Language**.
 
 ## Installare su Windows e macOS
 
@@ -58,7 +58,7 @@ di JUCE; `Bridge.cpp` usa i suoi tipi di base.
 - **Windows.** Prima ASIO, se c'è una scheda con il suo driver, poi Windows Audio a basso ritardo.
 - **Impostazioni, preset e IR.** Linux: `~/.config/GuitAmp`. macOS:
   `~/Library/Application Support/GuitAmp`. Windows: `%APPDATA%\GuitAmp`.
-- **Latenza.** Minima 64 campioni, Interattiva 128, Sicura 256.
+- **Latenza.** Lowest 64 campioni, Balanced 128, Safe 256.
 
 ## Misure
 

@@ -20,7 +20,7 @@ var object(std::initializer_list<std::pair<const char*, var>> items) {
 }
 juce::MemoryBlock decode(const var& base64) {
   juce::MemoryOutputStream out;
-  if (!juce::Base64::convertFromBase64(out, base64.toString())) fail("dati non leggibili");
+  if (!juce::Base64::convertFromBase64(out, base64.toString())) fail("unreadable data");
   return out.getMemoryBlock();
 }
 const char* utf8(const String& s) { return s.toRawUTF8(); }
@@ -28,7 +28,7 @@ const char* utf8(const String& s) { return s.toRawUTF8(); }
 // Scrive accanto e poi scambia: se il computer si spegne a metà, resta il file di prima.
 void save(const juce::File& f, const void* data, size_t size) {
   if (!f.getParentDirectory().createDirectory() || !f.replaceWithData(data, size))
-    fail("non riesco a scrivere " + f.getFullPathName());
+    fail("cannot write: " + f.getFullPathName());
 }
 
 }  // namespace
@@ -44,7 +44,7 @@ Bridge::Bridge(ReadAsset asset, juce::File folder) : folder_(std::move(folder)),
     for (int i = 0; i < choices.size(); ++i) {
       const auto file = list[kind][juce::Identifier(choices[i].toString())].toString();
       if (file.isNotEmpty()) give(i, asset("assets/" + file));
-      else if (choices[i] != "user") fail("in library.json manca " + choices[i].toString());
+      else if (choices[i] != "user") fail("missing from library.json: " + choices[i].toString());
     }
   };
   audio_.withEngine([&](ga_engine* e) {
@@ -64,7 +64,7 @@ Bridge::Bridge(ReadAsset asset, juce::File folder) : folder_(std::move(folder)),
     if (const auto names = audio_.midiNames(); names.size() > 0) emit("midi", names);
   };
   audio_.onLost = [this](String why) {
-    emit("lost", why.isEmpty() ? String::fromUTF8("La scheda audio è stata scollegata.") : why);
+    emit("lost", why.isEmpty() ? String("The audio interface was disconnected.") : why);
   };
   addEngineCalls();
   addHostCalls();
@@ -88,7 +88,7 @@ void Bridge::receive(const var& m) {
   const auto* args = m["args"].getArray();
   const auto call = calls_.find(m["call"].toString());
   try {
-    if (call == calls_.end()) fail("comando sconosciuto: " + m["call"].toString());
+    if (call == calls_.end()) fail("unknown command: " + m["call"].toString());
     const auto result = call->second(args ? *args : none);
     // Da spento non c'è fretta: l'interfaccia riceve lo stato nuovo prima della risposta.
     dirty_ = true;
@@ -131,7 +131,7 @@ var Bridge::state() {
 
 int Bridge::param(const var& id) const {
   const int i = ids_.indexOf(id.toString());
-  if (i < 0) fail("parametro sconosciuto: " + id.toString());
+  if (i < 0) fail("unknown parameter: " + id.toString());
   return i;
 }
 
@@ -208,7 +208,7 @@ void Bridge::addHostCalls() {
 
 juce::File Bridge::irFile(const String& sha) const {
   // Il nome arriva dall'interfaccia: solo un'impronta, mai un percorso.
-  if (sha.length() != 64 || !sha.containsOnly("0123456789abcdef")) fail("IR sconosciuta");
+  if (sha.length() != 64 || !sha.containsOnly("0123456789abcdef")) fail("unknown IR");
   return folder_.getChildFile("ir").getChildFile(sha + ".wav");
 }
 
@@ -216,7 +216,7 @@ void Bridge::addFileCalls() {
   // Testi JSON con un nome: la sessione e i preset dell'utente.
   static const juce::StringArray kDocs{"session", "presets", "irs"};
   const auto doc = [this](const var& name) {
-    if (!kDocs.contains(name.toString())) fail("archivio sconosciuto");
+    if (!kDocs.contains(name.toString())) fail("unknown archive");
     return folder_.getChildFile(name.toString() + ".json");
   };
   calls_["readDoc"] = [doc](Args a) -> var { return doc(a[0]).loadFileAsString(); };
@@ -234,7 +234,7 @@ void Bridge::addFileCalls() {
   calls_["removeIr"] = [this](Args a) -> var { irFile(a[0].toString()).deleteFile(); return {}; };
   calls_["loadStoredIr"] = [this](Args a) -> var {
     juce::MemoryBlock wav;
-    if (!irFile(a[0].toString()).loadFileAsData(wav)) fail(String::fromUTF8("il file della IR non c'è più"));
+    if (!irFile(a[0].toString()).loadFileAsData(wav)) fail("the IR file is no longer there");
     audio_.withEngine([&](ga_engine* e) {
       check(ga_load_user_ir(e, utf8(a[1].toString()), static_cast<const uint8_t*>(wav.getData()),
                             static_cast<int>(wav.getSize()), static_cast<bool>(a[2]) ? 1 : 0));
@@ -245,13 +245,13 @@ void Bridge::addFileCalls() {
     const auto name = juce::File::createLegalFileName(a[0].toString());
     const auto text = a[1].toString();
     chooser_ = std::make_unique<juce::FileChooser>(
-        "Salva", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(name), "*.guitamp");
+        a[2].toString(), juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(name), "*.guitamp");
     chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
                           [this, text](const juce::FileChooser& c) {
                             const auto f = c.getResult();
                             if (f == juce::File()) return;
                             const auto target = f.hasFileExtension("guitamp") ? f : f.withFileExtension("guitamp");
-                            if (!target.replaceWithText(text)) emit("notice", "Non riesco a scrivere " + target.getFullPathName());
+                            if (!target.replaceWithText(text)) emit("notice", "cannot write: " + target.getFullPathName());
                           });
     return {};
   };

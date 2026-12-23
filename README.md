@@ -6,20 +6,22 @@ Amp simulator per chitarra, open source. Colleghi la chitarra, scegli un preset 
 - **App per Linux, macOS e Windows:** versioni di prova, [come si installano](native/README.md). Hanno
   meno ritardo del browser.
 
+L'interfaccia è in inglese. Per averla in italiano: **Options → Language → Italiano**. Qui i comandi hanno il nome inglese.
+
 ## Per cominciare
 
 1. Collega la chitarra alla scheda audio e premi il tasto **INST**. Regola il gain: suonando forte la
    spia non deve mai diventare rossa.
 2. Spegni il **Direct Monitor** della scheda, altrimenti senti anche la chitarra senza ampli.
-3. Metti le cuffie, premi **Accendi** e consenti l'uso del microfono: per il computer la scheda audio
+3. Metti le cuffie, premi **Turn on** e consenti l'uso del microfono: per il computer la scheda audio
    è un microfono.
 
-Senza chitarra: **Audio → Ingresso → Chitarra registrata**.
+Senza chitarra: **Options → Input → Recorded guitar**.
 
 ## Come si usa
 
 ```
-Input | Pitch | Distorsioni | Ampli =link= Cassa | EQ | Effetti | Output
+Input | Pitch | Drives | Amp =link= Cab | EQ | Effects | Output
 ```
 
 Un clic su un riquadro della catena apre la sua schermata, un doppio clic su un pezzo lo accende o lo spegne.
@@ -27,20 +29,20 @@ Un clic su un riquadro della catena apre la sua schermata, un doppio clic su un 
 - **Manopole:** trascina in verticale, con **Shift** per la regolazione fine. Doppio clic per il valore
   iniziale. Rotellina e frecce funzionano dopo aver cliccato la manopola.
 - **Link:** cambiando ampli cambiano anche cassa e microfoni.
-- **Cassa:** trascina i microfoni davanti al cono, o carica una tua IR in `.wav`.
+- **Cab:** trascina i microfoni davanti al cono, o carica una tua IR in `.wav`.
 - **Gate:** in alto, uno per tutta la catena. Tutto a sinistra è spento.
 - **Preset:** clic sul nome per l'elenco. I tuoi restano sul computer e si esportano come file `.guitamp`.
-- **MIDI:** **Audio → MIDI → Collega**. C'è una [mappa già pronta](docs/TECNICO.md#7-midi); per cambiarla,
-  clic destro su un comando e **Assegna MIDI**.
+- **MIDI:** **Options → MIDI → Connect**. C'è una [mappa già pronta](docs/TECNICO.md#7-midi); per cambiarla,
+  clic destro su un comando e **Assign MIDI**.
 
 ## Problemi comuni
 
 | Problema | Soluzione |
 |---|---|
-| Non sento niente | Guarda la barra accanto a **Input**. Se è ferma, apri **Audio** e cambia **Canale** o **Ingresso** |
+| Non sento niente | Guarda la barra accanto a **Input**. Se è ferma, apri **Options** e cambia **Channel** o **Input** |
 | Sento la chitarra pulita sotto il suono | Spegni il Direct Monitor della scheda |
-| Crepitii | **Audio → Latenza → Sicura**, o **Qualità degli ampli → Leggera**. Chiudi gli altri programmi che usano l'audio |
-| Ritardo | **Latenza → Minima** e scheda a 48 kHz. Nel browser resta comunque più alto che nell'app |
+| Crepitii | **Options → Latency → Safe**, o **Amp quality → Light**. Chiudi gli altri programmi che usano l'audio |
+| Ritardo | **Latency → Lowest** e scheda a 48 kHz. Nel browser resta comunque più alto che nell'app |
 | Fischi o ronzii | Alza **Gate**, abbassa **Gain**, allontanati dai monitor |
 | Barra rossa su Input | Abbassa il gain sulla scheda |
 | Barra rossa su Output | Abbassa **Output** o **Master** |

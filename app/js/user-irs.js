@@ -1,5 +1,6 @@
 // Le IR caricate dall'utente. presetNow dà il testo del preset in uso.
 import { USER_CAB } from './catalog.js';
+import { t } from './i18n.js';
 import { irLibrary, sha256 } from './platform.js';
 
 export async function userIrs({ host, set, run, notice }, presetNow) {
@@ -17,7 +18,7 @@ export async function userIrs({ host, set, run, notice }, presetNow) {
         irs = irs.filter((i) => i !== ir);
         throw err;
       }
-      await irLibrary.put(ir).catch(() => notice('La IR suona, ma non riesco a salvarla: andrà ricaricata.', true));
+      await irLibrary.put(ir).catch(() => notice(t('The IR is playing, but it could not be saved: you will have to load it again.'), true));
     })()),
     removeIr: (ir) => run((async () => {
       await irLibrary.remove(ir.sha);
@@ -35,7 +36,8 @@ export async function userIrs({ host, set, run, notice }, presetNow) {
     else {
       const text = presetNow();
       const name = text && JSON.parse(text).files?.ir?.name;
-      notice(`Questo preset usa una IR che non è su questo computer${name ? ` (${name})` : ''}: suona la cassa abbinata all'ampli.`, true);
+      notice(name ? t('This preset uses an IR that is not on this computer ({name}): you are hearing the cab that goes with the amp.', { name })
+        : t('This preset uses an IR that is not on this computer: you are hearing the cab that goes with the amp.'), true);
     }
   }
   /** Rimette nel motore la IR dell'ultima volta. */

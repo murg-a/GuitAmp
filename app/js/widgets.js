@@ -1,6 +1,7 @@
 // Manopole, cursori e interruttori collegati a un parametro.
 import { Control } from './knob.js';
 import { h, pressed, svg, text } from './dom.js';
+import { t } from './i18n.js';
 import { show } from './catalog.js';
 
 const TICKS = Array.from({ length: 11 }, (_, i) => {
@@ -82,7 +83,7 @@ export class Widgets {
     const el = h('button', { class: 'footswitch', 'data-param': id, 'aria-label': name, onclick: () => this.set(id, this.store.on(id) ? 0 : 1) }, h('i'), label);
     this.store.watch([id], () => {
       pressed(el, this.store.on(id));
-      text(label, this.store.on(id) ? 'Acceso' : 'Spento');
+      text(label, this.store.on(id) ? t('On') : t('Off'));
     });
     return el;
   }

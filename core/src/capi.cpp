@@ -27,13 +27,13 @@ void ga_destroy(ga_engine* e) { delete e; }
 void ga_prepare(ga_engine* e, double rate) { e->engine.prepare(rate); }
 
 const char* ga_load_amp(ga_engine* e, int amp, const char* nam, int size) {
-  if (amp < 0 || amp >= static_cast<int>(Amp::Count) || size < 0) return e->give("ampli sconosciuto");
+  if (amp < 0 || amp >= static_cast<int>(Amp::Count) || size < 0) return e->give("unknown amp");
   return e->give(e->engine.loadAmp(static_cast<Amp>(amp), {nam, static_cast<size_t>(size)}));
 }
 const char* ga_load_cab(ga_engine* e, int cab, const uint8_t* data, int size) {
   Wav wav;
-  if (cab < 0 || cab >= static_cast<int>(Cab::User)) return e->give("cassa sconosciuta");
-  if (size < 0 || !readWav(data, static_cast<size_t>(size), wav)) return e->give("il file non è un .wav leggibile");
+  if (cab < 0 || cab >= static_cast<int>(Cab::User)) return e->give("unknown cab");
+  if (size < 0 || !readWav(data, static_cast<size_t>(size), wav)) return e->give("the file is not a readable .wav");
   e->engine.loadCab(static_cast<Cab>(cab), wav.samples, wav.sampleRate);
   return e->give({});
 }

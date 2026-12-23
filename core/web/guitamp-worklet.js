@@ -22,7 +22,7 @@ class GuitAmpProcessor extends AudioWorkletProcessor {
 
   _call({ id, call, args = [] }) {
     try {
-      if (!CALLS.has(call)) throw new Error(`comando sconosciuto: ${call}`);
+      if (!CALLS.has(call)) throw new Error(`unknown command: ${call}`);
       const result = call === 'setInput' ? this._setInput(args[0]) : this.core[call](...args);
       this.port.postMessage({ id, result });
     } catch (err) {

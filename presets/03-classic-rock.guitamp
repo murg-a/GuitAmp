@@ -1,0 +1,32 @@
+{
+  "format": "guitamp-preset",
+  "version": 1,
+  "name": "Classic rock",
+  "author": "GuitAmp",
+  "params": {
+    "amp.model": "vulcan",
+    "cab.model": "celestion",
+    "cab.dyn.on": true,
+    "cab.cond.on": false,
+    "cab.dyn.distance": 7,
+    "amp.gain": 5,
+    "input.level": 0,
+    "gate.on": true,
+    "gate.threshold": -68,
+    "amp.bass": 5,
+    "amp.middle": 5.5,
+    "amp.treble": 5,
+    "amp.presence": 5,
+    "amp.master": 5.3,
+    "cab.on": true,
+    "cab.dyn.position": 3,
+    "delay.on": false,
+    "delay.time": 300,
+    "delay.repeats": 20,
+    "delay.mix": 15,
+    "reverb.on": true,
+    "reverb.decay": 1.8,
+    "reverb.mix": 12
+  },
+  "files": {}
+}

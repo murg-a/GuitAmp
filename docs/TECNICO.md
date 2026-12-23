@@ -177,7 +177,8 @@ I test girano a ogni modifica:
 | Distorsioni e ampli, rispetto ai riferimenti salvati | differenza sotto -80 e -100 dB |
 | Motore nel browser e motore nativo | differenza sotto -80 dB |
 | Ritardo con il pitch spento | meno di 1 ms |
-| Interfaccia in un browser vero | preset, manopole, link, IR, MIDI, accensione |
+| Interfaccia in un browser vero | preset, manopole, link, IR, MIDI, accensione, lingua |
+| Testi dell'interfaccia e messaggi del motore | tradotti tutti, in ogni lingua |
 
 Per giudicare il suono si usano segnali realistici, tra -40 e -20 dBFS: a livelli più alti alcuni difetti
 passano inosservati.
@@ -190,7 +191,7 @@ Un file JSON con estensione `.guitamp`:
 {
   "format": "guitamp-preset",
   "version": 1,
-  "name": "Eclipse stretto",
+  "name": "Tight Eclipse",
   "author": "",
   "params": { "amp.model": "eclipse", "amp.gain": 4.5, "green.on": true },
   "files": {}
