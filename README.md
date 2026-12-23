@@ -125,9 +125,7 @@ app/                    interfaccia
   js/storage.js         impostazioni, preset e IR salvati nel browser
 core/                   motore audio in C++, compilato anche per il browser
 presets/                preset di fabbrica
-prova/                  pagina con tutti i parametri del motore, senza grafica
 assets/                 modelli NAM, IR di casse e chitarra di prova
-prototipo/              la prima versione, tenuta come riferimento per il suono
 avvia.command           avvio con doppio clic su macOS
 scripts/serve.pl        server locale minimo in Perl (nessuna dipendenza)
 ```
@@ -135,7 +133,7 @@ scripts/serve.pl        server locale minimo in Perl (nessuna dipendenza)
 Il motore è spiegato in [core/README.md](core/README.md), suoni e parametri nel
 [documento tecnico](docs/TECNICO.md). Dalla console di Chrome `window.guitamp` dà accesso all'app.
 
-Crediti: contenuti in `assets/` e motore NAM del prototipo da
+Crediti: contenuti in `assets/` da
 [TONE3000](https://github.com/tone-3000/nam-wasm) (MIT, vedi `assets/CREDITS.md`); motore NAM del core
 da [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) (MIT); carattere
 [Archivo](https://github.com/Omnibus-Type/Archivo) (OFL, vedi `app/fonts/OFL.txt`).
@@ -145,5 +143,5 @@ da [nam-a2-engine](https://github.com/tone-3000/nam-a2-engine) (MIT); carattere
 Visione, decisioni e roadmap sono in [docs/PROGETTO.md](docs/PROGETTO.md).
 
 Il codice di GuitAmp è distribuito con licenza **GNU GPL versione 3** (testo completo in
-[LICENSE](LICENSE)). I componenti di terzi in `prototipo/vendor/`, `core/third_party/`, `app/fonts/` e `assets/` mantengono la loro licenza,
-indicata nelle rispettive cartelle.
+[LICENSE](LICENSE)). I componenti di terzi in `core/third_party/`, `app/fonts/` e
+`assets/` mantengono la loro licenza, indicata nelle rispettive cartelle.

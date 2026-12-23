@@ -6,7 +6,7 @@
 // antiderivata (ADAA) sui diodi. 0 dBFS vale 4 volt: così le soglie dei diodi e i guadagni
 // degli stadi sono quelli dei circuiti veri.
 //
-// È la conversione di worklets/pedals.js del prototipo; un test controlla che suonino uguale.
+// È la conversione dei pedali del primo prototipo web; un test controlla che suonino uguale.
 #pragma once
 #include <array>
 
