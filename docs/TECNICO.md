@@ -165,7 +165,7 @@ Per tutti, Level o Volume a 5 lascia circa lo stesso volume della chitarra; a 10
 
 Il Drop Tune deve essere **semplice**: un interruttore e una manopola con i semitoni, nient'altro da regolare. Conta la buona resa. È anche il blocco più difficile: ogni metodo polifonico aggiunge ritardo. L'obiettivo è meno di 15 ms, e zero quando è spento.
 
-**Come funziona.** Una testina rilegge il segnale più lentamente (o più velocemente) e ogni tanto salta, in dissolvenza, in un punto dove l'onda è quasi identica. A ogni pennata torna subito al presente, quindi l'attacco non si sdoppia. Il codice è `core/src/dsp/PitchShifter.cpp`, comune ai due pedali.
+**Come funziona.** Una testina rilegge il segnale più lentamente (o più velocemente) e ogni tanto salta, in dissolvenza, in un punto dove l'onda è quasi identica. A ogni pennata, riconosciuta dal colpo di plettro negli acuti anche quando la nota di prima suona ancora, torna subito a un attimo prima del colpo: l'attacco arriva intero e quasi senza ritardo. Il codice è `core/src/dsp/PitchShifter.cpp`, comune ai due pedali.
 
 | Trasposizione | Ritardo medio aggiunto |
 |---|---|

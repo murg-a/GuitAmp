@@ -5,8 +5,8 @@
 // l'onda è quasi identica (correlazione). Tre accorgimenti fanno la differenza:
 //  - il salto non aspetta il limite: avviene prima, se trova un punto quasi perfetto;
 //  - la dissolvenza tiene conto della somiglianza dei due tratti, quindi il volume non cala;
-//  - su una pennata nuova, scendendo di tono, la testina torna subito al presente: l'attacco
-//    non si sdoppia e arriva quasi senza ritardo.
+//  - su una pennata nuova, scendendo di tono, la testina torna subito vicino al presente, un
+//    attimo prima del colpo di plettro: l'attacco si sente intero e quasi senza ritardo.
 #pragma once
 #include <vector>
 
@@ -23,6 +23,10 @@ public:
     double windowMs = 16.0;     // tratto confrontato
     double fadeMs = 12.0;       // dissolvenza tra le testine
     double attackFadeMs = 2.0;  // dissolvenza su una pennata nuova
+    // Dove atterra la testina su una pennata nuova. Il minimo copre il tempo che serve per
+    // riconoscerla: più vicino al presente, l'inizio del colpo andrebbe perso.
+    double attackMinMs = 1.5;
+    double attackMaxMs = 5.0;
   };
 
   PitchShifter() = default;
@@ -41,6 +45,8 @@ public:
 private:
   float read(double delay) const;
   void search();
+  bool detectAttack(double x);
+  void jumpToAttack();
   void startFade(double newDelay, double correlation, int length);
   double fullRateCorrelation(double base, double candidate) const;
 
@@ -68,10 +74,13 @@ private:
   double lp1_ = 0, lp2_ = 0, lpA_ = 0;
 
   int minLag_ = 0, maxLag_ = 0, baseLag_ = 0, deepLag_ = 0, window_ = 0, fade_ = 0, attackFade_ = 0;
+  int attackMin_ = 0, attackMax_ = 0;
   int searchEvery_ = 0, searchPhase_ = 0;
 
-  // Rilevatore di pennate.
+  // Rilevatore di pennate: volume, ed energia degli acuti veloce e lenta.
   double fast_ = 0, slow_ = 0, fastA_ = 0, fastR_ = 0, slowA_ = 0;
+  double hp1_ = 0, hp2_ = 0, hpA_ = 0;
+  double pickFast_ = 0, pickSlow_ = 0, pickFastA_ = 0, pickSlowA_ = 0;
   int holdoff_ = 0;
 };
 
