@@ -1,9 +1,10 @@
-// Chi ospita il core nel browser: scheda audio, MIDI e file. L'interfaccia parla solo con
-// questa classe, così nelle app native basta sostituirla.
+// Chi ospita il core nel browser: scheda audio, MIDI e file. L'interfaccia ci arriva da
+// platform.js; nelle app native il posto di questa classe lo prende NativeHost (native.js).
 //
 // Da spento risponde una copia del core nella pagina; da acceso quella nel thread audio.
 // Lo stato passa dall'una all'altra, quindi l'interfaccia non vede differenza.
 import { GuitAmpCore } from '../../core/web/guitamp-core.js';
+import { BUILT_IN, DEMO, best } from './devices.js';
 
 const url = (path) => new URL(`../../${path}`, import.meta.url);
 async function get(path, kind = 'arrayBuffer') {
@@ -13,12 +14,6 @@ async function get(path, kind = 'arrayBuffer') {
 }
 
 const LATENCY = { min: 0, interactive: 'interactive', safe: 'balanced' };
-const INTERFACE = [
-  /focusrite|scarlett|clarett|vocaster/i,
-  /audio interface|usb audio|umc|behringer|steinberg|\bur\d|presonus|audiobox|motu|audient|\bid\d|evo ?\d|universal audio|\bvolt\b|apollo|minifuse|arturia|komplete|native instruments|irig|zoom|tascam|roland|rubix|ssl|m-audio|m-track|line 6|helix|hx stomp/i,
-];
-const BUILT_IN = /built-?in|integrat|internal|macbook|webcam|camera|facetime|array|headset|cuffie|airpods/i;
-export const DEMO = 'demo'; // al posto di un ingresso: la chitarra registrata
 
 export class Host extends EventTarget {
   constructor() {
@@ -27,6 +22,8 @@ export class Host extends EventTarget {
     this.ir = null; // IR dell'utente nel motore: { sha, name, bytes }
     this.list = [];
     this.midiAccess = null;
+    navigator.mediaDevices?.addEventListener?.('devicechange', () => this._emit('devices'));
+    document.addEventListener('visibilitychange', () => this.wakeLock());
   }
 
   _emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
@@ -44,7 +41,7 @@ export class Host extends EventTarget {
   }
 
   /** I valori che un preset imposta, per sapere se il suono è stato modificato. */
-  presetValues(text) {
+  async presetValues(text) {
     this.scratch.loadPreset(text);
     const values = this.scratch.values();
     const i = this.scratch.index.get('cab.model');
@@ -96,7 +93,8 @@ export class Host extends EventTarget {
     return done;
   }
 
-  restore(state) {
+  /** Rimette uno stato salvato da snapshot(). */
+  async restore(state) {
     this._restore((name, ...args) => this.local[name](...args), state);
     this._emit('state', { ...this.local.state(), channel: 0 });
   }
@@ -108,6 +106,7 @@ export class Host extends EventTarget {
     return { inputs: pick('audioinput'), outputs: pick('audiooutput') };
   }
   get canPickOutput() { return 'setSinkId' in AudioContext.prototype; }
+  get sampleRate() { return this.ctx?.sampleRate ?? 0; }
 
   /** Accende. options: { input, output, latency, channel }; restituisce i dispositivi scelti. */
   async powerOn(options) {
@@ -120,6 +119,8 @@ export class Host extends EventTarget {
       return used;
     } catch (err) {
       await this.powerOff();
+      if (err.name === 'NotAllowedError') throw new Error('il browser non può usare l\'ingresso audio. Consenti il microfono per questo sito e riprova');
+      if (err.name === 'NotFoundError') throw new Error('nessun ingresso audio trovato. Collega la scheda e riprova');
       throw err;
     }
   }
@@ -206,14 +207,13 @@ export class Host extends EventTarget {
     }
     // I nomi si leggono solo dopo il permesso.
     const { inputs, outputs } = await this.devices();
-    const best = (list) => INTERFACE.map((r) => list.find((d) => r.test(d.label))).find(Boolean)?.deviceId ?? '';
     if (!input && best(inputs)) {
-      input = best(inputs);
+      input = best(inputs).deviceId;
       this.stopStream();
       await open(input);
     }
     if (!outputs.some((d) => d.deviceId === output)) output = '';
-    return { input, output: output || best(outputs) };
+    return { input, output: output || (best(outputs)?.deviceId ?? '') };
   }
 
   get usingBuiltIn() { return BUILT_IN.test(this.stream?.getAudioTracks()[0]?.label ?? ''); }
@@ -286,12 +286,14 @@ export class Host extends EventTarget {
 
   // ---------- MIDI ----------
   get hasMidi() { return 'requestMIDIAccess' in navigator; }
+  get midiConnected() { return this.midiAccess !== null; }
   /** Vero se il permesso c'è già, e quindi ci si può collegare senza domande. */
   async midiAllowed() {
     return this.hasMidi && (await navigator.permissions?.query({ name: 'midi' }).catch(() => null))?.state === 'granted';
   }
   async connectMidi() {
-    this.midiAccess ??= await navigator.requestMIDIAccess();
+    if (!this.hasMidi) throw new Error('questo browser non supporta il MIDI. Prova con Chrome, Edge o Firefox');
+    try { this.midiAccess ??= await navigator.requestMIDIAccess(); } catch { throw new Error('il browser non ha dato il permesso per il MIDI'); }
     const connect = () => {
       const inputs = [...this.midiAccess.inputs.values()].filter((i) => i.state === 'connected');
       for (const i of inputs) i.onmidimessage = (e) => this.call('midi', [...e.data], e.timeStamp).catch(() => {});

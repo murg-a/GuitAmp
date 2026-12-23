@@ -36,17 +36,37 @@ constexpr int kCabs = static_cast<int>(Cab::Count);
 constexpr double kAmpBypassDb = -3.5;
 // Senza cassa il suono è molto più forte e aspro: stessa correzione del prototipo.
 constexpr double kCabBypassGain = 0.25;
-// Il prototipo raddoppia il segnale nella protezione finale: qui è esplicito, così i volumi
-// restano gli stessi.
-constexpr float kMakeup = 2;
+// L'ultima protezione. Quando il segnale supera il tetto abbassa il volume di tutti e due i
+// canali e lo riporta su con calma: chi esagera con Master o Output sente un suono che non cresce
+// più, non un'altra distorsione. Agisce all'istante, quindi non aggiunge ritardo.
+class Limiter {
+public:
+  static constexpr float kCeiling = 0.89125094f;  // -1 dBFS
+  void prepare(double fs) {
+    hold_ = static_cast<int>(0.030 * fs);  // più di un periodo del Mi basso: il volume non trema
+    release_ = static_cast<float>(1 - std::exp(-1 / (0.150 * fs)));
+    level_ = kCeiling;
+    left_ = 0;
+  }
+  float gain(float l, float r) {
+    const float peak = std::max(std::abs(l), std::abs(r));
+    if (peak >= level_) {
+      level_ = peak;
+      left_ = hold_;
+    } else if (peak > 0.97f * level_) {
+      left_ = hold_;  // quasi alla stessa altezza: è la stessa nota, il volume resta fermo
+    } else if (left_ > 0) {
+      --left_;
+    } else {
+      level_ += release_ * (std::max(peak, kCeiling) - level_);
+    }
+    return level_ > kCeiling ? kCeiling / level_ : 1;
+  }
 
-// Lineare fino a -3 dBFS, poi arrotonda: l'uscita non supera mai 0 dBFS.
-float protect(float x) {
-  constexpr float knee = 0.70794578f;
-  const float a = std::abs(x);
-  if (a <= knee) return x;
-  return std::copysign(knee + (1 - knee) * std::tanh((a - knee) / (1 - knee)), x);
-}
+private:
+  float level_ = kCeiling, release_ = 1;
+  int hold_ = 0, left_ = 0;
+};
 
 // I numeri denormali rallentano molto il processore durante il silenzio.
 class FlushDenormals {
@@ -115,6 +135,7 @@ struct Engine::Impl {
   dsp::Delay delay;
   dsp::Plate plate;
   dsp::Tuner tuner;
+  Limiter limiter;
 
   dsp::Ramp inLevel, bendDry, bendWet, ampGain, master, dynGain, condGain, outLevel;
   double dynTo = 1, condTo = 0;
@@ -206,6 +227,7 @@ void Engine::prepare(double sampleRate) {
   d.delay.prepare(sampleRate);
   d.plate.prepare(sampleRate);
   d.tuner.prepare(sampleRate);
+  d.limiter.prepare(sampleRate);
   for (auto* f : {&d.bendOn, &d.dropOn, &d.ampOn, &d.cabOn, &d.eqOn, &d.chorusOn, &d.delayOn, &d.reverbOn, &d.bypass, &d.mute})
     f->prepare(sampleRate, kSwitch);
   if (changed) {
@@ -463,8 +485,12 @@ void Engine::Impl::block(const float* in, float* l, float* r, int n) {
   for (int i = 0; i < n; ++i) {
     const float s = static_cast<float>(from + step * (i + 1));
     const float by = bypass.next(), quiet = 1 - mute.next();
-    x[i] = protect(kMakeup * quiet * (x[i] * s + by * (key[i] - x[i] * s)));
-    y[i] = protect(kMakeup * quiet * (y[i] * s + by * (key[i] - y[i] * s)));
+    x[i] = quiet * (x[i] * s + by * (key[i] - x[i] * s));
+    y[i] = quiet * (y[i] * s + by * (key[i] - y[i] * s));
+    const float g = limiter.gain(x[i], y[i]);
+    // Il taglio toglie solo l'arrotondamento dell'ultima cifra.
+    x[i] = std::clamp(x[i] * g, -Limiter::kCeiling, Limiter::kCeiling);
+    y[i] = std::clamp(y[i] * g, -Limiter::kCeiling, Limiter::kCeiling);
     pl = std::max(pl, std::abs(x[i]));
     pr = std::max(pr, std::abs(y[i]));
   }
