@@ -17,23 +17,41 @@ const TUBE = `<svg width="46" height="160" viewBox="0 0 46 160" aria-hidden="tru
   <path d="M14 50H32V122H14Z" fill="#2c292d" stroke="#6e6972"/><path class="glow" d="M18 122V54M23 122V54M28 122V54" stroke="#ffb27a" stroke-width="1.8"/>
   <rect x="4" y="142" width="38" height="18" fill="#5e5a63"/></svg>`;
 
-export function ampView({ store, set, ui }) {
+// Le valvole: un minimo quando l'ampli è acceso, poi più luce con la chitarra e con il gain.
+// Ogni gradino ridisegna solo le valvole, e solo quando cambia: così pesa poco anche senza scheda video.
+const GLOW = { idle: 0.34, steps: 10, every: 60, release: 0.72 };
+function tubeGlow(head, store, host) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let level = 0;
+  let drawn = -1;
+  let last = 0;
+  const draw = () => {
+    const step = Math.round(level * GLOW.steps);
+    if (step === drawn) return;
+    drawn = step;
+    head.style.setProperty('--glow', (GLOW.idle + (1 - GLOW.idle) * step / GLOW.steps).toFixed(2));
+  };
+  host.on('state', (s) => {
+    const now = performance.now();
+    if (now - last < GLOW.every || host.power !== 'on' || !head.offsetParent) return;
+    last = now;
+    const db = 20 * Math.log10(s.input + 1e-9) + (store.get('amp.gain') - 5) * 3;
+    const drive = still.matches || !s.gateOpen ? 0 : Math.min(1, Math.max(0, (db + 45) / 40));
+    level = Math.max(drive, level * GLOW.release);
+    draw();
+  });
+  host.on('power', () => { level = 0; draw(); });
+  draw();
+}
+
+export function ampView({ store, set, ui, host }) {
   const picks = AMPS.map((a, i) => h('button', { class: 'pill', onclick: () => set('amp.model', i) }, `${a.name} `, h('small', {}, a.kind)));
   const motif = svg(`<svg viewBox="0 0 1000 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path/></svg>`);
   const name = h('div', { class: 'amp-name' });
   const tubes = h('div', { class: 'tubes' }, [1, 2, 3, 4].map(() => svg(TUBE)));
   const head = h('div', { class: 'amp' },
     h('div', { class: 'grille' }, motif, name, tubes),
-    h('div', { class: 'amp-panel' }, AMP_KNOBS.map(([id, label]) => ui.knob(id, label, id === 'gate.threshold' ? {
-      // Una manopola sola: tutta a sinistra il gate è spento.
-      onSet: (v) => {
-        set(id, v);
-        const on = v > store.param(id).min;
-        if (on !== store.on('gate.on')) set('gate.on', on ? 1 : 0);
-      },
-    } : {}))));
-  const gate = head.querySelector('.amp-panel .knob');
-  store.watch(['gate.on'], () => gate.classList.toggle('off', !store.on('gate.on')));
+    h('div', { class: 'amp-panel' }, AMP_KNOBS.map(([id, label]) => ui.knob(id, label))));
   store.watch(['amp.model'], () => {
     const m = store.get('amp.model');
     picks.forEach((b, i) => pressed(b, i === m));
@@ -41,7 +59,7 @@ export function ampView({ store, set, ui }) {
     motif.firstElementChild.setAttribute('d', MOTIFS[m]);
   });
   store.watch(['amp.on'], () => head.classList.toggle('off', !store.on('amp.on')));
-  store.watch(['amp.gain'], () => head.style.setProperty('--glow', (0.12 + store.get('amp.gain') * 0.085).toFixed(3)));
+  tubeGlow(head, store, host);
   return h('section', { class: 'view amp-view', 'aria-label': 'Ampli' },
     h('div', { class: 'row' }, h('div', { class: 'pills', role: 'group', 'aria-label': 'Ampli' }, picks), ui.toggle('amp.on', ['Ampli acceso', 'Ampli escluso'])),
     head);
@@ -191,17 +209,17 @@ export function cabView({ store, set, ui, host, actions }) {
     const b = Math.round(store.get('cab.blend'));
     slider.disabled = !(d && c);
     if (!slider.matches(':active')) slider.value = b;
-    text(mixText, d && c ? `${100 - b} / ${b}` : d ? 'solo dinamico' : 'solo cond.');
+    text(mixText, d && c ? `${100 - b} / ${b}` : d ? 'solo din.' : 'solo cond.');
   });
 
   const list = h('div', { class: 'cabs' });
   const row = (name, note, on, pick, remove) => h('div', { class: 'cab-row' },
-    h('button', { class: 'cab', 'aria-pressed': String(on), onclick: pick }, h('span', {}, name), h('small', {}, note)),
+    h('button', { class: 'cab', 'aria-pressed': String(on), onclick: pick }, h('span', {}, name), note && h('small', {}, note)),
     remove && h('button', { class: 'cab-remove', 'aria-label': `Togli ${name}`, title: 'Togli dal computer', onclick: remove }, '×'));
   const drawList = () => {
     const m = store.get('cab.model');
     list.replaceChildren(
-      ...CABS.map((c, i) => row(c.name, c.note, m === i, () => set('cab.model', i))),
+      ...CABS.map((name, i) => row(name, '', m === i, () => set('cab.model', i))),
       ...actions.irs().map((ir) => {
         const on = m === USER_CAB && host.ir?.sha === ir.sha;
         return row(ir.name.replace(/\.wav$/i, ''), 'la tua IR', on, () => actions.useIr(ir), on ? null : () => actions.removeIr(ir));
@@ -212,8 +230,8 @@ export function cabView({ store, set, ui, host, actions }) {
   host.on('ir', drawList);
 
   const help = h('p');
-  store.watch(['cab.link', 'amp.model'], () => text(help, store.on('cab.link')
-    ? `In link con ${AMPS[store.get('amp.model')].name}. Quello che cambi qui resta abbinato a questo ampli.`
+  store.watch(['cab.link'], () => text(help, store.on('cab.link')
+    ? 'Link acceso: ogni ampli ha la sua cassa e i suoi microfoni.'
     : 'Link spento. Se cambi ampli, cassa e microfoni restano questi.'));
   const left = h('div', { class: 'cab-left' }, h('div', { class: 'cone' }, cone),
     h('div', { class: 'mic-cards' }, cards.dyn, cards.cond,
@@ -221,8 +239,7 @@ export function cabView({ store, set, ui, host, actions }) {
   store.watch(['cab.on'], () => left.classList.toggle('off', !store.on('cab.on')));
   return h('section', { class: 'view cab-view', 'aria-label': 'Cassa' }, left,
     h('div', { class: 'cab-right' }, ui.toggle('cab.on', ['Cassa accesa', 'Cassa esclusa']), list,
-      h('div', { class: 'cab-help' }, help, h('p', {}, 'Trascina un microfono: su e giù cambia la posizione, avanti e indietro la distanza.'),
-        h('button', { class: 'plain', onclick: () => host.call('recommendedCab') }, 'Torna al consigliato'))));
+      h('div', { class: 'cab-help' }, help, h('p', {}, 'Trascina un microfono: su e giù cambia la posizione, avanti e indietro la distanza.'))));
 }
 
 // ---------- EQ ----------

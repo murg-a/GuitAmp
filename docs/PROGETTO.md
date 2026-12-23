@@ -72,11 +72,13 @@ di livello a sinistra di Input e a destra di Output.
 |---|---|
 | **Pitch** | Pedale tipo whammy (nome da trovare) e drop tune: un pedale semplice per abbassare l'accordatura, con un solo comando per i semitoni |
 | **Distorsioni** | Green Scream e Blue Drive a sinistra, Chainsaw Grit e Wizard Fuzz a destra. Ordine fisso, manopole tutte uguali. Chainsaw Grit su due righe: Low, High / Dist, Tight, Level |
-| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli. Noise gate sul pannello, prima del Gain **[proposta]** |
+| **Ampli** | Lagoon (clean), Vulcan (crunch), Eclipse (lead). Bypass dell'ampli. Le valvole sono accese con l'ampli e si illuminano di più quando si suona |
+| **Gate** | Uno solo, nella barra in alto accanto ai preset |
 | **Cassa** | Due microfoni da trascinare davanti al cono, un dinamico e un condensatore, con cursore di bilanciamento **[proposta]**. Bypass della cassa (IR), separato da quello dell'ampli. Si può caricare una propria IR in `.wav` |
 | **EQ** | EQ a bande in una schermata sua. Nel mockup le bande sono 8 **[proposta]** |
 | **Effetti** | Un riquadro unico: chorus (Slow Tide **[proposta]**), delay (Midnight Echo), riverbero (Marble Plate) |
-| **Audio** | Scheda, canale, latenza e qualità leggera, per i computer meno potenti |
+| **Audio** | Un riquadro che si apre e si chiude dal suo pulsante: scheda, canale, latenza e qualità leggera, per i computer meno potenti |
+| **Catena** | Un pezzo spento ha solo il bordo del suo colore, acceso è pieno. Le barre di livello diventano rosse solo quando il segnale è al limite |
 | **Accordatore** | A tutto schermo, con l'uscita in muto **[proposta]** |
 
 ### Link tra ampli e cassa
@@ -87,11 +89,16 @@ Un tasto tra i due riquadri. Quando è acceso, cambiando ampli cambiano anche IR
 |---|---|---|
 | **Lagoon** | 1x12 Eminence | Dinamico, 10 cm |
 | **Vulcan** | 2x12 Celestion | Dinamico, 7 cm |
-| **Eclipse** | 4x12 Mesa | Dinamico, 4 cm |
+| **Eclipse** | 4x12 Mesa | Condensatore, 8 cm |
 
 Sono punti di partenza, da rifinire a orecchio. Le modifiche fatte a mano restano abbinate a
-quell'ampli e "Torna al consigliato" le annulla **[proposta]**. Con il link spento, cassa e
+quell'ampli finché non si sceglie un preset, che riparte da zero. Con il link spento, cassa e
 microfoni non si muovono.
+
+Il primo preset, **Default**, è il punto di partenza: Eclipse con le manopole a metà, la 4x12 e il
+condensatore. Cambiando ampli si trova la sua cassa con i suoi microfoni, quindi vale come tre preset.
+
+Un doppio clic su un pezzo della catena lo accende o lo spegne.
 
 ### Knob con il mouse
 
@@ -233,7 +240,7 @@ e suona senza aiuto.
 |---|---|
 | Nuovo nome per il pedale tipo whammy | Prima di pubblicarlo |
 | Il delay resta analogico (Midnight Echo) o diventa digitale? | Fase 2 |
-| Conferma del nome Slow Tide e del gate sull'ampli | Prima delle app installabili |
+| Conferma del nome Slow Tide | Prima delle app installabili |
 | Marchi nei nomi di casse e preset (Mesa, Celestion, "JCM800 spinto") | Prima delle app installabili |
 | Provenienza dei tre modelli NAM e delle tre IR, oggi non documentata fino in fondo (vedi il documento tecnico) | Fase 4, prima delle app installabili |
 | Tecnologia delle app native | Fase 4 |

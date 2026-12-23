@@ -1,0 +1,28 @@
+{
+  "format": "guitamp-preset",
+  "version": 1,
+  "name": "Default",
+  "author": "GuitAmp",
+  "params": {
+    "amp.model": "eclipse",
+    "amp.gain": 5,
+    "amp.bass": 5,
+    "amp.middle": 5,
+    "amp.treble": 5,
+    "amp.presence": 5,
+    "amp.master": 5,
+    "cab.model": "mesa",
+    "cab.link": true,
+    "cab.dyn.on": false,
+    "cab.dyn.position": 3,
+    "cab.dyn.distance": 4,
+    "cab.cond.on": true,
+    "cab.cond.position": 2,
+    "cab.cond.distance": 8,
+    "cab.blend": 35,
+    "gate.on": true,
+    "gate.threshold": -68,
+    "reverb.on": false
+  },
+  "files": {}
+}
