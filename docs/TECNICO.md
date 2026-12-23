@@ -55,7 +55,7 @@ I file sono identici, byte per byte, a quelli della cartella `library/` di [tone
 |---|---|---|---|---|
 | **Lagoon** (clean) | `nam/deluxe-a2.nam` | Fender Deluxe Reverb | Nel file: "tone3000" | Medio |
 | **Vulcan** (crunch) | `nam/jcm.nam` | Marshall JCM800 | **Nessuno** | Medio |
-| **Eclipse** (lead) | `nam/5153.nam` | EVH 5153 con boost | [pipppriss](https://www.tone3000.com/pipppriss) nei crediti, "tone3000" nel file | **Alto** |
+| **Eclipse** (lead) | `nam/5153.nam` | EVH 5153 con boost | [pipppriss](https://www.tone3000.com/pipppriss) | Basso |
 | Cassa per Lagoon | `ir/eminence.wav` | "Eminence Governor" | **Nessuno** | **Alto** |
 | Cassa per Vulcan | `ir/celestion.wav` | "Celestion G12 Vintage" | **Nessuno** | **Alto** |
 | Cassa per Eclipse | `ir/mesa.wav` | "Mesa 412 OS" | **Nessuno** | **Alto** |
@@ -63,11 +63,18 @@ I file sono identici, byte per byte, a quelli della cartella `library/` di [tone
 
 ### 2.2 Cosa significa
 
-La licenza MIT permette di ridistribuire i file, anche dentro un progetto GPLv3: la Free Software Foundation la considera [compatibile](https://www.gnu.org/licenses/license-list.html). Vale però solo se chi l'ha applicata ne aveva il diritto. Qui restano dei dubbi:
+La licenza MIT permette di ridistribuire i file, anche dentro un progetto GPLv3: la Free Software Foundation la considera [compatibile](https://www.gnu.org/licenses/license-list.html). Vale però solo se chi l'ha applicata ne aveva il diritto. Il 23 dicembre 2026 abbiamo ripetuto la ricerca con le sole fonti pubbliche: metadati, storia del repository, pagine di TONE3000 e confronto del suono tra le versioni dei file.
 
-- **Eclipse.** Nel 2025 il repository conteneva una cattura firmata pipppriss, dal nome interno `EVH5150+KIY_NAM-vs-ToneX`. Sul sito TONE3000 lo stesso autore pubblica una [cattura che sembra la stessa](https://www.tone3000.com/tones/evh-5150-iii-king-in-yellow-nam-36440) con **licenza T3K**, che vieta di ridistribuire il file senza il suo permesso. Il file attuale è una versione riaddestrata da TONE3000 nell'ottobre 2026. Pipppriss è ringraziato come collaboratore, ma il commit che ha aggiunto il file non è suo e non riporta un suo consenso.
-- **Vulcan e Lagoon.** Il file del JCM800 non indica un autore, e nemmeno la versione presente nel repository dal 2025. Quello del Deluxe riporta solo "tone3000".
-- **Le tre casse.** Sono state caricate insieme nel luglio 2025 senza autore, microfono o fonte. [Eminence](https://eminence.com/products/big-ben-15-guitar-impulse-response) e [Celestion](https://www.soundonsound.com/reviews/celestion-speakercab-impulse-responses) vendono IR dei propri coni. Se questi file venissero da lì, probabilmente non si potrebbero ridistribuire: la stessa [policy di TONE3000](https://tone3000.com/policy) ricorda che le IR commerciali in genere lo vietano. Non c'è prova che sia così, ma nemmeno del contrario.
+| File | Accertato | Probabile | Ignoto |
+|---|---|---|---|
+| **Eclipse** | L'originale è di pipppriss: il nome interno `EVH5150+KIY_NAM-vs-ToneX_T3000` è lo stesso di un file sulla [sua pagina](https://www.tone3000.com/tones/evh5150-iii-king-in-yellow-nam-vs-tonex-v110-36440). TONE3000 lo [ringrazia pubblicamente](https://www.tone3000.com/blog/introducing-the-nam-web-player) per aver contribuito con un modello di EVH 5153 | Il file attuale è lo stesso suono riaddestrato in A2 (differenza 1,4%). Il contributo vale come permesso, sotto la licenza MIT del repository | Un consenso scritto da lui: la sua pagina riporta la licenza T3K |
+| **Lagoon** | Stesso suono (differenza 0,4%) del `deluxe.nam` presente nel repository da luglio 2025 | | Chi ha fatto la cattura |
+| **Vulcan** | Non è la cattura del 2023 che c'era prima: il file è stato sostituito il 27 ottobre 2026 ("fix jcm") e il suono è diverso (differenza 38%) | | Chi ha fatto la cattura attuale, e quella precedente |
+| **Le tre casse** | Caricate insieme a luglio 2025, senza autore nei file né nel repository | Per Celestion un indizio, non una prova: 24 bit, 48 kHz e 500 ms sono [uno dei formati](https://celestion.com/our-news/celestion-introduces-their-revolutionary-line-of-impulse-responses-irs/) delle IR commerciali di Celestion | Autore e origine di tutte e tre |
+
+La differenza è l'energia dello scarto tra i due suoni, a parità di volume, misurata sulla DI di prova.
+
+Le IR sono la parte più delicata: [Eminence](https://eminence.com/products/big-ben-15-guitar-impulse-response) e Celestion vendono quelle dei propri coni, e la [policy di TONE3000](https://tone3000.com/policy) ricorda che le IR commerciali in genere non si possono ridistribuire.
 
 Questa è una verifica delle fonti, non un parere legale.
 
@@ -75,15 +82,14 @@ Questa è una verifica delle fonti, non un parere legale.
 
 ### 2.3 Cosa fare prima di distribuire
 
-1. **Chiedere a TONE3000**, con una issue nel loro repository, autore e origine dei sette file.
-2. **Chiedere a pipppriss** una conferma scritta per Eclipse.
-3. **Sostituire** ciò che resta senza risposta. Questo punto blocca la prima versione installabile, non il lavoro sul core.
+1. **Chiedere a TONE3000**, con una issue nel loro repository, autore e origine dei file, Eclipse escluso. In alternativa, passare direttamente alla sostituzione.
+2. **Sostituire** ciò che resta senza risposta. Questo punto blocca la prima versione installabile, non il lavoro sul core.
 
 **Un sostituto trovato per la cassa Mesa.** [Mesa/Boogie 2x12 Vintage 30 di Dark Days](https://www.tone3000.com/tones/messa-boogie-2x12-vintage-30-dark-days-82664) ha licenza **CC BY 4.0**: si può ridistribuire citando l'autore. Contiene 13 IR a 48 kHz registrate con un microfono dinamico (Sennheiser MD421) in posizioni diverse: centro, cono e bordo, a contatto con la tela, a 1 e a 2 pollici. Permetterebbe quindi di spostare il microfono tra registrazioni vere, non solo con i filtri. È però una 2x12, non una 4x12, e il suono va confrontato a orecchio con quello attuale.
 
 Citazione richiesta: *Mesa 2x12 V30 impulse responses by Dark Days, https://darkdays.net (CC BY 4.0)*, indicando se i file sono stati modificati.
 
-**Per gli ampli non c'è ancora un sostituto.** Le otto catture di Deluxe, JCM800 e 5150 III controllate su TONE3000 hanno tutte licenza T3K. La ricerca non è completa. La strada più sicura nel lungo periodo è fare catture nostre, o riceverle da chi le ha fatte con una licenza scritta.
+**Per gli ampli c'è una strada da provare.** Le catture di Deluxe, JCM800 e 5150 III controllate su TONE3000 hanno tutte licenza T3K. Esiste però [NAM_models](https://github.com/pelennor2170/NAM_models), una raccolta di 259 catture della comunità NAM, dichiarata sotto **GPLv3** e con il nome dell'autore in ogni file. Non contiene un Deluxe Reverb né un JCM800, ma ha un Fender Twin (pulito), vari Marshall JCM900 e JCM2000 (crunch) e alcuni 5150 (lead). Sono modelli A1 del 2023: il motore attuale legge solo gli A2, quindi andrebbe esteso o i modelli riaddestrati. Nessuno di questi file coincide con i nostri. La strada più sicura nel lungo periodo è fare catture nostre, o riceverle da chi le ha fatte con una licenza scritta.
 
 ### 2.4 Regola per i nuovi file
 
