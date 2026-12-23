@@ -200,7 +200,7 @@ function findIr(sha) {
   if (ir) run(host.loadIr(ir, false));
   else {
     const name = current < 0 ? '' : JSON.parse(list()[current]).files?.ir?.name;
-    notice(`Questo preset usa una IR che non è su questo computer${name ? ` (${name})` : ''}: suona la cassa consigliata.`, true);
+    notice(`Questo preset usa una IR che non è su questo computer${name ? ` (${name})` : ''}: suona la cassa abbinata all'ampli.`, true);
   }
 }
 
@@ -215,12 +215,22 @@ const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', tit
   const r = presetButton.getBoundingClientRect();
   popAt(menu, r.left + r.width / 2 - 170, r.bottom + 6);
 } }, presetName, presetNote);
+// Un gate solo, per tutta la catena. Tutto a sinistra è spento, e girando la manopola si accende.
+const gate = h('div', { class: 'gate' }, ui.toggle('gate.on', ['Gate', 'Gate'], 'gate-switch'), ui.knob('gate.threshold', 'Gate', {
+  name: 'Soglia del gate',
+  onSet: (v) => {
+    set('gate.threshold', v);
+    const on = v > store.param('gate.threshold').min;
+    if (on !== store.on('gate.on')) set('gate.on', on ? 1 : 0);
+  },
+}));
+store.watch(['gate.on'], () => gate.classList.toggle('off', !store.on('gate.on')));
 const header = h('header', { class: 'top' }, h('div', { class: 'logo' }, 'GuitAmp'),
   h('div', { class: 'preset-box' },
     h('button', { class: 'arrow', 'aria-label': 'Preset precedente', onclick: () => stepPreset(-1) }, '‹'), presetButton,
     h('button', { class: 'arrow', 'aria-label': 'Preset successivo', onclick: () => stepPreset(1) }, '›'),
     h('button', { class: 'save', onclick: askSave }, 'Salva')),
-  h('div', { class: 'tabs' }, tunerButton, audioButton, powerButton));
+  gate, h('div', { class: 'tabs' }, tunerButton, audioButton, powerButton));
 
 // ---------- Pannello audio ----------
 const field = (label, el) => h('label', { class: 'field' }, label, el);
@@ -321,8 +331,8 @@ const levels = { input: meter('in ingresso', -3), output: meter('in uscita', LIM
 const tile = (label, color, watchOn, name) => {
   const box = h('i');
   const title = h('span');
-  const el = h('span', { class: 'mini' }, box, title);
-  if (watchOn) store.watch([watchOn], () => el.classList.toggle('on', store.on(watchOn)));
+  const el = h('span', { class: 'mini', 'data-param': watchOn, title: 'Doppio clic per accendere o spegnere' }, box, title);
+  store.watch([watchOn], () => el.classList.toggle('on', store.on(watchOn)));
   if (color) box.style.background = color;
   if (typeof name === 'function') name(title); else text(title, label);
   return el;
@@ -332,12 +342,17 @@ const SECTIONS = [
   { view: 'pitch', label: 'Pitch', grow: 1.9, items: ['bend', 'drop'].map(pedalTile) },
   { view: 'drives', label: 'Distorsioni', grow: 2.5, items: DRIVES.flat().map(pedalTile), two: true },
   { view: 'amp', label: 'Ampli', grow: 1.3, items: [tile('', 'var(--room)', 'amp.on', (t) => store.watch(['amp.model'], () => text(t, AMPS[store.get('amp.model')].name)))] },
-  { view: 'cab', label: 'Cassa', grow: 1.4, items: [tile('', 'var(--panel)', 'cab.on', (t) => store.watch(['cab.model'], () => text(t, CABS[store.get('cab.model')]?.name ?? 'La tua IR')))] },
+  { view: 'cab', label: 'Cassa', grow: 1.4, items: [tile('', 'var(--panel)', 'cab.on', (t) => store.watch(['cab.model'], () => text(t, CABS[store.get('cab.model')] ?? 'La tua IR')))] },
   { view: 'eq', label: 'EQ', grow: 1, items: [tile('8 bande', '#5b7f86', 'eq.on')] },
   { view: 'effects', label: 'Effetti', grow: 2.3, items: EFFECTS.map(pedalTile) },
 ];
+/** Doppio clic: accende o spegne il pezzo sotto il mouse. Con un pezzo solo vale tutto il riquadro. */
+function flip(section, e) {
+  const el = e.target.closest('.mini') ?? (section.items.length === 1 ? section.items[0] : null);
+  if (el) set(el.dataset.param, store.on(el.dataset.param) ? 0 : 1);
+}
 for (const s of SECTIONS) {
-  s.button = h('button', { class: `tile${s.two ? ' two' : ''}`, style: { '--grow': s.grow }, onclick: () => go(s.view) }, h('b', {}, s.label), h('span', { class: 'minis' }, s.items));
+  s.button = h('button', { class: `tile${s.two ? ' two' : ''}`, style: { '--grow': s.grow }, onclick: () => go(s.view), ondblclick: (e) => flip(s, e) }, h('b', {}, s.label), h('span', { class: 'minis' }, s.items));
 }
 const link = h('button', { class: 'link', 'data-param': 'cab.link', title: 'Cambiando ampli cambiano anche cassa e microfoni', 'aria-label': 'Link tra ampli e cassa', onclick: () => set('cab.link', store.on('cab.link') ? 0 : 1) },
   svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3M8.5 12h7"/></svg>'), h('span', {}, 'Link'));
@@ -476,10 +491,9 @@ const lastIr = irs.find((i) => i.sha === saved.ir);
 if (lastIr) await run(host.loadIr(lastIr, false));
 const find = (p) => (p.mine ? mine.findIndex((t) => nameOf(t) === p.name) + factory.length : factory.findIndex((t) => nameOf(t) === p.name));
 const at = saved.preset ? find(saved.preset) : -1;
-const first = factory.findIndex((t) => nameOf(t) === 'Rock classico');
 await host.restore({
   sound: saved.sound, settings: saved.settings, light: saved.light,
-  preset: saved.sound ? (saved.preset?.mine && at < factory.length ? -1 : at) : first,
+  preset: saved.sound ? (saved.preset?.mine && at < factory.length ? -1 : at) : 0, // al primo avvio il preset Default
 });
 showPreset();
 idleNotice();

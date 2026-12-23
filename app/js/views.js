@@ -24,16 +24,7 @@ export function ampView({ store, set, ui }) {
   const tubes = h('div', { class: 'tubes' }, [1, 2, 3, 4].map(() => svg(TUBE)));
   const head = h('div', { class: 'amp' },
     h('div', { class: 'grille' }, motif, name, tubes),
-    h('div', { class: 'amp-panel' }, AMP_KNOBS.map(([id, label]) => ui.knob(id, label, id === 'gate.threshold' ? {
-      // Una manopola sola: tutta a sinistra il gate è spento.
-      onSet: (v) => {
-        set(id, v);
-        const on = v > store.param(id).min;
-        if (on !== store.on('gate.on')) set('gate.on', on ? 1 : 0);
-      },
-    } : {}))));
-  const gate = head.querySelector('.amp-panel .knob');
-  store.watch(['gate.on'], () => gate.classList.toggle('off', !store.on('gate.on')));
+    h('div', { class: 'amp-panel' }, AMP_KNOBS.map(([id, label]) => ui.knob(id, label))));
   store.watch(['amp.model'], () => {
     const m = store.get('amp.model');
     picks.forEach((b, i) => pressed(b, i === m));
@@ -191,17 +182,17 @@ export function cabView({ store, set, ui, host, actions }) {
     const b = Math.round(store.get('cab.blend'));
     slider.disabled = !(d && c);
     if (!slider.matches(':active')) slider.value = b;
-    text(mixText, d && c ? `${100 - b} / ${b}` : d ? 'solo dinamico' : 'solo cond.');
+    text(mixText, d && c ? `${100 - b} / ${b}` : d ? 'solo din.' : 'solo cond.');
   });
 
   const list = h('div', { class: 'cabs' });
   const row = (name, note, on, pick, remove) => h('div', { class: 'cab-row' },
-    h('button', { class: 'cab', 'aria-pressed': String(on), onclick: pick }, h('span', {}, name), h('small', {}, note)),
+    h('button', { class: 'cab', 'aria-pressed': String(on), onclick: pick }, h('span', {}, name), note && h('small', {}, note)),
     remove && h('button', { class: 'cab-remove', 'aria-label': `Togli ${name}`, title: 'Togli dal computer', onclick: remove }, '×'));
   const drawList = () => {
     const m = store.get('cab.model');
     list.replaceChildren(
-      ...CABS.map((c, i) => row(c.name, c.note, m === i, () => set('cab.model', i))),
+      ...CABS.map((name, i) => row(name, '', m === i, () => set('cab.model', i))),
       ...actions.irs().map((ir) => {
         const on = m === USER_CAB && host.ir?.sha === ir.sha;
         return row(ir.name.replace(/\.wav$/i, ''), 'la tua IR', on, () => actions.useIr(ir), on ? null : () => actions.removeIr(ir));
@@ -212,8 +203,8 @@ export function cabView({ store, set, ui, host, actions }) {
   host.on('ir', drawList);
 
   const help = h('p');
-  store.watch(['cab.link', 'amp.model'], () => text(help, store.on('cab.link')
-    ? `In link con ${AMPS[store.get('amp.model')].name}. Quello che cambi qui resta abbinato a questo ampli.`
+  store.watch(['cab.link'], () => text(help, store.on('cab.link')
+    ? 'Link acceso: ogni ampli ha la sua cassa e i suoi microfoni.'
     : 'Link spento. Se cambi ampli, cassa e microfoni restano questi.'));
   const left = h('div', { class: 'cab-left' }, h('div', { class: 'cone' }, cone),
     h('div', { class: 'mic-cards' }, cards.dyn, cards.cond,
@@ -221,8 +212,7 @@ export function cabView({ store, set, ui, host, actions }) {
   store.watch(['cab.on'], () => left.classList.toggle('off', !store.on('cab.on')));
   return h('section', { class: 'view cab-view', 'aria-label': 'Cassa' }, left,
     h('div', { class: 'cab-right' }, ui.toggle('cab.on', ['Cassa accesa', 'Cassa esclusa']), list,
-      h('div', { class: 'cab-help' }, help, h('p', {}, 'Trascina un microfono: su e giù cambia la posizione, avanti e indietro la distanza.'),
-        h('button', { class: 'plain', onclick: () => host.call('recommendedCab') }, 'Torna al consigliato'))));
+      h('div', { class: 'cab-help' }, help, h('p', {}, 'Trascina un microfono: su e giù cambia la posizione, avanti e indietro la distanza.'))));
 }
 
 // ---------- EQ ----------

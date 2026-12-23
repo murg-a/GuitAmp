@@ -40,6 +40,16 @@ small { font-size: 14px; font-weight: 400; }
 .preset small { font-size: 12px; line-height: 13px; color: #b9b6c0; }
 .preset small:empty { display: none; }
 .save { flex: none; border-left: 1px solid var(--dark); border-radius: 0 8px 8px 0; padding: 0 18px; }
+.gate { display: flex; align-items: center; height: 44px; background: var(--raised); border-radius: 8px; }
+.gate-switch { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 8px 0 16px; }
+.gate .knob { flex-direction: row; gap: 6px; }
+.gate .knob-name { display: none; }
+.gate .dial { width: 42px; --cap: #c9c9ce; --hand: #121214; }
+.gate .dial .hand { stroke-width: 7; }
+.gate .knob-value { width: 58px; font-size: 14px; }
+.gate.off .dial { opacity: .45; }
+.gate.off .knob-value { font-size: 0; }
+.gate.off .knob-value::after { content: 'spento'; font-size: 14px; color: #b9b6c0; }
 .tabs { display: flex; gap: 8px; margin-left: auto; }
 .tab, .power { height: 44px; padding: 0 18px; background: var(--raised); }
 .tab[aria-pressed=true] { background: #fff; color: var(--dark); }
@@ -121,8 +131,6 @@ main { flex: 1; display: grid; place-items: center; padding: 28px 24px; }
 .amp-panel .dial { --cap: var(--body); --hand: var(--mark); }
 .amp-panel .dial:focus-visible { outline-color: var(--dark); }
 .amp.off .amp-panel .knob { opacity: .45; }
-.amp-panel .knob.off .knob-value { font-size: 0; }
-.amp-panel .knob.off .knob-value::after { content: 'spento'; font-size: 15px; }
 
 .pedals-view { max-width: 1200px; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 64px; }
 .pedal-group { flex: 1 1 480px; max-width: calc(var(--n) * 292px - 16px); min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
@@ -175,7 +183,7 @@ main { flex: 1; display: grid; place-items: center; padding: 28px 24px; }
 .cab-right { flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; }
 .cabs { display: grid; gap: 6px; }
 .cab-row { display: flex; gap: 4px; min-width: 0; }
-.cab { flex: 1; min-width: 0; min-height: 64px; padding: 10px 18px; background: rgb(0 0 0 / .42); text-align: left; font-size: 17px; font-weight: 600; }
+.cab { flex: 1; min-width: 0; min-height: 56px; padding: 8px 18px; background: rgb(0 0 0 / .42); text-align: left; font-size: 17px; font-weight: 600; }
 .cab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cab-remove { flex: none; width: 44px; background: rgb(0 0 0 / .42); font-size: 20px; }
 .cab-help { margin-top: auto; padding: 16px 18px; border-radius: 8px; background: var(--dark); font-size: 14px; font-weight: 400; display: grid; gap: 8px; }

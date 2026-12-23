@@ -118,10 +118,10 @@ export class Host extends EventTarget {
   }
   // Il preset scelto prima delle modifiche, come in host.js. La IR è già nel motore.
   async restore({ sound, settings, preset, light, tuner }) {
-    if (settings) await native('loadSettings', settings);
     await native('setPresetList', this.list);
     if (preset >= 0) await native('selectPreset', preset);
     if (sound) await native('loadPreset', sound);
+    if (settings) await native('loadSettings', settings);
     await Promise.all([native('set', 'system.light', light ? 1 : 0), native('set', 'tuner.on', tuner ? 1 : 0)]);
   }
 

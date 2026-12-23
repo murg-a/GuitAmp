@@ -6,14 +6,10 @@ export const AMPS = [
   { id: 'eclipse', name: 'Eclipse', kind: 'lead', cab: 2 },
 ];
 export const AMP_KNOBS = [
-  ['gate.threshold', 'Gate'], ['amp.gain', 'Gain'], ['amp.bass', 'Bass'], ['amp.middle', 'Middle'],
+  ['amp.gain', 'Gain'], ['amp.bass', 'Bass'], ['amp.middle', 'Middle'],
   ['amp.treble', 'Treble'], ['amp.presence', 'Presence'], ['amp.master', 'Master'],
 ];
-export const CABS = [
-  { name: '1x12 Eminence', note: 'consigliata con Lagoon' },
-  { name: '2x12 Celestion', note: 'consigliata con Vulcan' },
-  { name: '4x12 Mesa', note: 'consigliata con Eclipse' },
-];
+export const CABS = ['1x12 Eminence', '2x12 Celestion', '4x12 Mesa'];
 export const USER_CAB = 3;
 
 // rows: le righe di manopole, [parametro, etichetta]
