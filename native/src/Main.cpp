@@ -4,6 +4,12 @@
 #include "Bridge.h"
 #include "BinaryData.h"
 
+#if JUCE_LINUX
+#include <climits>
+#include <cstring>
+#include <unistd.h>
+#endif
+
 namespace {
 
 const juce::Colour kBackground{0xff121214};  // come il fondo di app/style.css
@@ -124,4 +130,23 @@ private:
 
 }  // namespace
 
+#if JUCE_LINUX
+JUCE_CREATE_APPLICATION_DEFINE(App)
+
+int main(int argc, char* argv[]) {
+  // JUCE riavvia questo stesso file per disegnare la pagina, e lo cerca nella cartella corrente se il
+  // comando è solo "guitamp", come dal terminale: in quel caso si riparte con il percorso intero.
+  if (std::strchr(argv[0], '/') == nullptr) {
+    char path[PATH_MAX];
+    if (const auto length = readlink("/proc/self/exe", path, sizeof path - 1); length > 0) {
+      path[length] = 0;
+      argv[0] = path;
+      execv(path, argv);
+    }
+  }
+  juce::JUCEApplicationBase::createInstance = &juce_CreateApplication;
+  return juce::JUCEApplicationBase::main(argc, const_cast<const char**>(argv));
+}
+#else
 START_JUCE_APPLICATION(App)
+#endif

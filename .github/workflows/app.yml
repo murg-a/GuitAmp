@@ -18,8 +18,9 @@ jobs:
         include:
           # Ubuntu 24.04 è la base di Linux Mint 22.
           - { os: ubuntu-24.04, name: linux-deb, pack: DEB, file: '*.deb' }
-          - { os: macos-latest, name: macos, pack: ZIP, file: '*.zip', args: '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' }
-          - { os: windows-latest, name: windows, pack: ZIP, file: '*.zip' }
+          # Un Mac Intel: quelli con chip Apple sono spesso esauriti e GitHub annulla il lavoro. L'app vale per entrambi.
+          - { os: macos-26-intel, name: macos, pack: DragNDrop, file: '*.dmg', args: '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' }
+          - { os: windows-latest, name: windows, pack: INNOSETUP, file: 'GuitAmp-*.exe' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -49,3 +50,53 @@ jobs:
           name: guitamp-${{ matrix.name }}
           path: build/${{ matrix.file }}
           if-no-files-found: error
+
+      # Il pacchetto si installa e il programma resta aperto, con l'interfaccia disegnata.
+      - name: Si apre (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb imagemagick ./build/*.deb
+          Xvfb :9 -screen 0 1440x900x24 & sleep 2
+          DISPLAY=:9 guitamp & app=$!
+          sleep 20
+          DISPLAY=:9 import -window root schermata.png
+          kill -0 $app
+      - name: Si apre (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg build/*.dmg
+          cp -R /tmp/dmg/GuitAmp.app /Applications/
+          codesign --verify --deep --strict --verbose=2 /Applications/GuitAmp.app
+          lipo /Applications/GuitAmp.app/Contents/MacOS/GuitAmp -verify_arch arm64 x86_64
+          open /Applications/GuitAmp.app
+          sleep 20
+          screencapture -x schermata.png
+          pgrep -x GuitAmp
+      - name: Si apre (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Start-Process (Get-Item build/GuitAmp-*.exe) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { throw "Installazione fallita: $($setup.ExitCode)" }
+          (New-Object -ComObject Shell.Application).MinimizeAll() # le finestre della macchina di prova
+          $app = Start-Process "$env:LOCALAPPDATA/Programs/GuitAmp/GuitAmp.exe" -PassThru
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $image.Save("$PWD/schermata.png")
+          if ($app.HasExited) { throw "GuitAmp si è chiuso: $($app.ExitCode)" }
+      - name: L'interfaccia si vede
+        shell: bash
+        env: { PIP_BREAK_SYSTEM_PACKAGES: 1 }
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" -m pip install --quiet pillow
+          "$python" native/tests/schermata.py schermata.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermata-${{ matrix.name }}
+          path: schermata.png
+          if-no-files-found: ignore
