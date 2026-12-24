@@ -19,6 +19,7 @@
 #include "dsp/Convolver.h"
 #include "dsp/Drives.h"
 #include "dsp/Effects.h"
+#include "dsp/Gate.h"
 #include "dsp/NamAmp.h"
 #include "dsp/PitchShifter.h"
 #include "dsp/Resampler.h"
@@ -356,6 +357,52 @@ void pitch() {
     CHECK_BELOW(latest * std::pow(2.0, -st / 12.0), 6);
     CHECK_BELOW(-weakest, 2);
   }
+}
+
+void gate() {
+  const double fs = 48000;
+  const auto run = [&](const Audio& key, double threshold) {
+    dsp::Gate g;
+    g.prepare(fs);
+    g.set(true, threshold);
+    Audio gain(key.size(), 1.f);
+    g.process(key.data(), gain.data(), static_cast<int>(key.size()));
+    return gain;
+  };
+  std::mt19937 random(5);
+  std::normal_distribution<float> hiss(0, 1e-4f);
+
+  // Corde fermate di colpo, con il fruscio che resta: il gate chiude subito.
+  for (const double threshold : {-60.0, -68.0}) {
+    const size_t stop = 48000;
+    Audio x = di(0, 96000);
+    for (size_t i = stop; i < x.size(); ++i) x[i] *= static_cast<float>(std::exp(-static_cast<double>(i - stop) / (0.012 * fs)));
+    for (auto& v : x) v += hiss(random);
+    const auto g = run(x, threshold);
+    size_t closed = stop;
+    while (closed < g.size() && g[closed] > 0.001f) ++closed;
+    const double closedMs = static_cast<double>(closed - stop) / 48;
+    CHECK_BELOW(closedMs, 160);
+    CHECK(*std::min_element(g.begin() + 4800, g.begin() + stop) > 0.999f);  // mentre si suona resta aperto
+  }
+
+  // Una nota lunga che si spegne da sola: una chiusura sola, dolce, quando è già sotto soglia.
+  const auto string = sine(82.4, fs, 480000, 0.25);
+  Audio ring(string.size());
+  for (size_t i = 0; i < ring.size(); ++i) ring[i] = string[i] * static_cast<float>(std::exp(-static_cast<double>(i) / (1.2 * fs)));
+  const auto g = run(ring, -60);
+  size_t from = 4800;
+  while (from < g.size() && g[from] > 0.99f) ++from;
+  size_t to = from;
+  while (to < g.size() && g[to] > 0.03f) ++to;
+  CHECK(to < g.size());
+  const double levelAtClose = db(0.25 * std::exp(-static_cast<double>(from) / (1.2 * fs)));
+  const double fadeMs = static_cast<double>(to - from) / 48;
+  CHECK_BELOW(levelAtClose, -60);
+  CHECK_BELOW(-fadeMs, -200);
+  bool falling = true;
+  for (size_t i = from + 1; i < g.size(); ++i) falling &= g[i] <= g[i - 1];
+  CHECK(falling);  // non sfarfalla
 }
 
 void effects() {
@@ -750,7 +797,7 @@ void load() {
 
 int main(int argc, char** argv) {
   const std::map<std::string, std::function<void()>> groups = {
-      {"drives", drives}, {"amps", amps},     {"cab", cab},         {"pitch", pitch}, {"effects", effects},
+      {"drives", drives}, {"amps", amps},     {"cab", cab},         {"pitch", pitch}, {"gate", gate}, {"effects", effects},
       {"engine", engine}, {"limiter", limiter}, {"params", params}, {"presets", presets}, {"midi", midi},   {"load", load}};
   if (argc < 3 || !groups.count(argv[1])) return 2;
   repo = argv[2];
