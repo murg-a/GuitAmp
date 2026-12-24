@@ -79,12 +79,17 @@ small { font-size: 14px; font-weight: 400; }
 .meter::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 calc(20% - 2px), var(--dark) calc(20% - 2px) 20%); }
 .tile { position: relative; flex: var(--grow) 1 0; min-width: 0; background: #1c1b1f; box-shadow: inset 0 0 0 1px #35343a; padding: 10px; text-align: left; align-self: stretch; display: flex; flex-direction: column; }
 .tile[aria-current] { background: #2c2b30; box-shadow: inset 0 0 0 2px var(--panel); }
-.tile b { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.tile b { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .minis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px 6px; }
 .two .minis { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 .mini { min-width: 0; font-size: 13px; line-height: 16px; color: #aaa7b0; text-align: center; white-space: nowrap; }
-.mini i { display: block; height: 52px; margin-bottom: 4px; border-radius: 4px; border: 2px solid var(--color); transition: background-color .35s; }
-.two .mini i { height: 12px; }
+.mini i { position: relative; overflow: hidden; display: block; height: 52px; margin-bottom: 4px; border-radius: 4px; border: 2px solid var(--color); transition: background-color .35s; }
+.two .minis { gap: 4px 6px; }
+.two .mini { line-height: 15px; }
+.two .mini i { height: 20px; margin-bottom: 2px; }
+.mini svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--color); stroke-width: 1.6; stroke-linejoin: round; opacity: .6; }
+.mini path, .art path { vector-effect: non-scaling-stroke; }
+.mini.on svg { stroke: var(--dark); opacity: .55; }
 .mini.on i { background: var(--color); }
 .mini.on { color: #fff; }
 .link { position: relative; flex: none; align-self: flex-start; width: 44px; margin: 37px -4px 0; font-size: 13px; line-height: 16px; color: #aaa7b0; }
@@ -107,7 +112,7 @@ small { font-size: 14px; font-weight: 400; }
 .end .dial { --cap: #c9c9ce; --hand: #121214; }
 
 /* ---------- Schermate ---------- */
-main { flex: 1; display: grid; place-items: center; padding: 28px 24px; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px; }
 .view { width: 100%; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
 .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -135,9 +140,15 @@ main { flex: 1; display: grid; place-items: center; padding: 28px 24px; }
 
 .pedals-view { max-width: 1200px; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 64px; }
 .pedal-group { flex: 1 1 480px; max-width: calc(var(--n) * 292px - 16px); min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
-.pedal { background: var(--color); color: var(--ink); border-radius: 10px; padding: 20px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; box-shadow: 0 10px 0 -4px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .25); }
-.pedal.on > .led { background: var(--lamp); }
-.pedal-body { width: 100%; height: 214px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.pedal { background: var(--color); color: var(--ink); border-radius: 10px; padding: 14px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; box-shadow: 0 10px 0 -4px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .25); }
+/* Il motivo. Nelle finestre basse si accorcia lui, così il pedale si vede intero. */
+.art { --cut: color-mix(in srgb, #000 20%, var(--color)); position: relative; width: 100%; height: clamp(140px, 100vh - 578px, 225px); border-radius: 6px; overflow: hidden; background: var(--cut); }
+.on .art { --cut: color-mix(in srgb, #000 26%, var(--color)); }
+.art > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: color-mix(in srgb, var(--ink) 62%, var(--color)); stroke-width: 2.2; stroke-linejoin: round; opacity: .55; }
+.on .art > svg { opacity: 1; }
+.art .led { position: absolute; top: 12px; right: 12px; }
+.on .art .led { background: var(--lamp); }
+.art .knobs { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 10px 12px 8px; border-radius: 10px 10px 0 0; background: var(--cut); }
 .pedal h2 { font-size: 22px; }
 .note { margin-top: -8px; font-size: 14px; }
 .knobs { display: flex; justify-content: center; }
@@ -148,16 +159,16 @@ main { flex: 1; display: grid; place-items: center; padding: 28px 24px; }
 .footswitch { width: 100%; height: 64px; margin-top: auto; border-radius: 6px; background: rgb(0 0 0 / .22); display: flex; align-items: center; justify-content: center; gap: 12px; }
 .footswitch i { width: 44px; height: 44px; border-radius: 50%; background: #c9c9ce; box-shadow: inset 0 0 0 6px #9a9aa1, 0 3px 0 rgb(0 0 0 / .35); }
 .footswitch:active i { transform: translateY(2px); box-shadow: inset 0 0 0 6px #9a9aa1, 0 1px 0 rgb(0 0 0 / .35); }
-.shape { display: block; width: 100%; height: 88px; border-radius: 6px; background: #0c0b0d; padding: 10px 12px; fill: #e9e9ec; }
 
 .pitch-view { max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
-.pitch-view .pedal { padding: 24px 22px 22px; gap: 14px; }
-.pitch-view .pedal-body { height: auto; flex: 1; justify-content: flex-start; gap: 14px; }
+.pitch-view .pedal { padding: 14px 22px 22px; }
+.pitch-view .art { height: clamp(130px, 100vh - 620px, 180px); }
+.pitch-view .knobs { width: 100%; }
 .pitch-view .hold { width: 50%; font-size: 15px; }
 .pitch-view .hold .dial { width: 96px; }
 .pitch-view h2 { font-size: 26px; }
 .pitch-view .footswitch { height: 76px; }
-.screen { background: #0c0b0d; color: #fff; border-radius: 6px; padding: 14px 8px; font-size: 14px; }
+.screen { position: absolute; left: 0; bottom: 0; padding: 14px 24px 12px 18px; border-radius: 0 12px 0 0; background: var(--cut); text-align: left; font-size: 14px; }
 .screen b { display: block; font-size: 64px; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 
 .cab-view { max-width: 1160px; display: flex; flex-wrap: wrap; gap: 16px; }
