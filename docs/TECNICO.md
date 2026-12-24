@@ -12,7 +12,7 @@ Input ─ Pitch Bend ─ Drop Tune ─ Distorsioni ─ Gate ─ Ampli ─ Cassa 
 Il segnale è mono fino all'EQ, stereo dal chorus in poi.
 
 - **Pitch** sta prima delle distorsioni: le note si riconoscono meglio sul suono pulito.
-- **Gate** ascolta la chitarra pulita ma taglia subito prima dell'ampli, così toglie anche il fruscio dei pedali.
+- **Gate** ascolta la chitarra pulita ma taglia subito prima dell'ampli, così toglie anche il fruscio dei pedali. Se le corde vengono fermate chiude in circa un decimo di secondo; se la nota si spegne da sola sfuma piano, senza tagliare la coda.
 - **Protezione** è sempre attiva: quando l'uscita supera -1 dBFS abbassa il volume, senza distorcere.
 
 ## 2. Ampli e casse
