@@ -4,6 +4,7 @@ import { AMPS } from './catalog.js';
 import { signalChain } from './chain.js';
 import { DEMO } from './devices.js';
 import { Store, h, pressed, text } from './dom.js';
+import { number, t, tError, useLanguage } from './i18n.js';
 import { midiMenu } from './midi-menu.js';
 import { Host, myPresets, session } from './platform.js';
 import { presetBox } from './presets.js';
@@ -15,28 +16,30 @@ import { Widgets } from './widgets.js';
 const host = new Host();
 window.guitamp = host; // per il debug dalla console
 const saved = session.load();
+let language = useLanguage(saved.language);
+document.documentElement.lang = language;
 const audio = { input: '', output: '', channel: 'auto', latency: 'interactive', midi: false, ...saved.audio };
 
 const root = document.getElementById('app');
 let factory;
 try { factory = await host.init(); } catch (err) {
-  root.replaceChildren(h('p', { class: 'loading' }, `GuitAmp non si avvia: ${err.message}. Prova a ricaricare la pagina.`));
+  root.replaceChildren(h('p', { class: 'loading' }, t('GuitAmp cannot start: {message}. Try reloading the page.', { message: tError(err.message) })));
   throw err;
 }
 const mine = [];
-for (const t of myPresets.load()) {
-  try { await host.presetValues(t); mine.push(t); } catch { /* un preset illeggibile non si mostra */ }
+for (const p of myPresets.load()) {
+  try { await host.presetValues(p); mine.push(p); } catch { /* un preset illeggibile non si mostra */ }
 }
 
 // ---------- I pezzi ----------
 const store = new Store(host.params);
 const status = statusLine({ host, audio });
 const { notice } = status;
-const run = (promise) => Promise.resolve(promise).catch((err) => notice(`Errore: ${err.message}`, true));
+const run = (promise) => Promise.resolve(promise).catch((err) => notice(t('Error: {message}', { message: tError(err.message) }), true));
 const set = (id, value) => run(host.call('set', id, value));
 const ui = new Widgets(store, set);
 /** Quello che serve a ogni pezzo dell'interfaccia. */
-const app = { host, store, set, run, ui, notice, save, audio, status };
+const app = { host, store, set, run, ui, notice, save, audio, status, language, changeLanguage };
 
 const presets = presetBox(app, factory, mine);
 const irs = await userIrs(app, presets.now);
@@ -47,19 +50,20 @@ const midi = midiMenu(app, sound.connectMidi);
 const numbers = h('span', { class: 'numbers' });
 
 // ---------- Intestazione ----------
-const tunerButton = h('button', { class: 'tab', 'data-param': 'tuner.on', onclick: () => set('tuner.on', store.on('tuner.on') ? 0 : 1) }, 'Accorda');
+const tunerButton = h('button', { class: 'tab', 'data-param': 'tuner.on', onclick: () => set('tuner.on', store.on('tuner.on') ? 0 : 1) }, t('Tuner'));
 // Un gate solo, per tutta la catena. Tutto a sinistra è spento, e girando la manopola si accende.
-const gate = h('div', { class: 'gate' }, ui.toggle('gate.on', ['Gate', 'Gate'], 'gate-switch'), ui.knob('gate.threshold', 'Gate', {
-  name: 'Soglia del gate',
+const gate = h('div', { class: 'gate' }, ui.toggle('gate.on', [t('Gate'), t('Gate')], 'gate-switch'), ui.knob('gate.threshold', t('Gate'), {
+  name: t('Gate threshold'),
   onSet: (v) => {
     set('gate.threshold', v);
     const on = v > store.param('gate.threshold').min;
     if (on !== store.on('gate.on')) set('gate.on', on ? 1 : 0);
   },
 }));
+gate.querySelector('.knob-value').dataset.off = t('off');
 store.watch(['gate.on'], () => gate.classList.toggle('off', !store.on('gate.on')));
 const header = h('header', { class: 'top' }, h('div', { class: 'logo' }, 'GuitAmp'), presets.el, gate,
-  h('div', { class: 'tabs' }, tunerButton, sound.audioButton, sound.powerButton));
+  h('div', { class: 'tabs' }, tunerButton, sound.optionsButton, sound.powerButton));
 
 // ---------- Schermate ----------
 const tuner = tunerView(app);
@@ -92,8 +96,8 @@ host.on('power', (power) => {
   tuner.draw(0);
   status.idle();
 });
-host.on('lost', (why) => notice(why, true));
-host.on('notice', (message) => notice(message, true));
+host.on('lost', (why) => notice(tError(why), true));
+host.on('notice', (message) => notice(tError(message), true));
 
 let lastNumbers = 0;
 host.on('state', (s) => {
@@ -111,8 +115,8 @@ host.on('state', (s) => {
   const now = performance.now();
   if (now - lastNumbers > 1000) {
     lastNumbers = now;
-    const input = audio.channel === 'auto' && audio.input !== DEMO ? `ingresso ${s.channel + 1} · ` : '';
-    text(numbers, `${input}${(host.sampleRate / 1000).toLocaleString('it-IT')} kHz · ritardo circa ${Math.round(host.latency())} ms`);
+    const input = audio.channel === 'auto' && audio.input !== DEMO ? `${t('input {n}', { n: s.channel + 1 })} · ` : '';
+    text(numbers, input + t('{rate} kHz · latency about {ms} ms', { rate: number(host.sampleRate / 1000), ms: Math.round(host.latency()) }));
   }
 });
 
@@ -121,14 +125,22 @@ let ready = false;
 function save() {
   if (!ready) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    try {
-      await session.save({
-        ...await host.snapshot(), preset: presets.remember(),
-        light: store.get('system.light'), ir: host.ir?.sha, view, audio,
-      });
-    } catch (err) { console.warn('Sessione non salvata:', err); }
-  }, 400);
+  saveTimer = setTimeout(saveNow, 400);
+}
+async function saveNow() {
+  try {
+    await session.save({
+      ...await host.snapshot(), preset: presets.remember(),
+      light: store.get('system.light'), ir: host.ir?.sha, view, audio, language,
+    });
+  } catch (err) { console.warn('Sessione non salvata:', err); }
+}
+/** I testi si scrivono una volta sola, all'avvio: per cambiare lingua si riapre la pagina, con lo stesso suono. */
+async function changeLanguage(code) {
+  language = code;
+  await saveNow();
+  await host.powerOff();
+  location.reload();
 }
 
 // ---------- Avvio ----------

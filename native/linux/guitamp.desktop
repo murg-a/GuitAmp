@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=GuitAmp
-Comment=Amp simulator per chitarra
+Comment=Guitar amp simulator
+Comment[it]=Amp simulator per chitarra
 Exec=guitamp
 Icon=guitamp
 Terminal=false
 Categories=AudioVideo;Audio;Music;
-Keywords=chitarra;guitar;amp;effetti;
+Keywords=guitar;amp;effects;
+Keywords[it]=chitarra;ampli;effetti;
 StartupWMClass=GuitAmp

@@ -172,19 +172,19 @@ Engine::~Engine() = default;
 
 std::string Engine::loadAmp(Amp amp, std::string_view nam) {
   Json root;
-  if (!Json::parse(nam, root)) return "il file .nam non è un JSON valido";
+  if (!Json::parse(nam, root)) return "the .nam file is not valid JSON";
   std::vector<float> full, lite;
   // Un modello A2 contiene la rete leggera e quella completa: si riconoscono dal numero di pesi.
   for (const auto& sub : root["config"]["submodels"].items()) {
     const auto& model = sub["model"];
-    if (model["sample_rate"].number(48000) != 48000) return "il modello non è a 48 kHz";
+    if (model["sample_rate"].number(48000) != 48000) return "the model is not at 48 kHz";
     std::vector<float> w;
     for (const auto& x : model["weights"].items()) w.push_back(static_cast<float>(x.number()));
     if (w.size() == 12146) full = std::move(w);
     else if (w.size() == 1871) lite = std::move(w);
   }
-  if (full.empty() || lite.empty()) return "serve un modello NAM A2 con le due qualità";
-  if (!d_->amp.setWeights(static_cast<int>(amp), full, lite)) return "i pesi del modello non sono validi";
+  if (full.empty() || lite.empty()) return "a NAM A2 model with both qualities is needed";
+  if (!d_->amp.setWeights(static_cast<int>(amp), full, lite)) return "the model weights are not valid";
   return {};
 }
 

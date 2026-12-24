@@ -1,7 +1,7 @@
 {
   "format": "guitamp-preset",
   "version": 1,
-  "name": "Clean cristallino",
+  "name": "Crystal clean",
   "author": "GuitAmp",
   "params": {
     "amp.model": "lagoon",

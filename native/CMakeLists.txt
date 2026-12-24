@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # niente DLL da installare
-project(GuitAmp VERSION 0.2.0 LANGUAGES C CXX)
+project(GuitAmp VERSION 0.3.0 LANGUAGES C CXX)
 if(APPLE)
   enable_language(OBJCXX)
 endif()
@@ -41,7 +41,7 @@ juce_add_gui_app(guitamp
   NEEDS_WEB_BROWSER TRUE
   NEEDS_WEBVIEW2 TRUE
   MICROPHONE_PERMISSION_ENABLED TRUE
-  MICROPHONE_PERMISSION_TEXT "GuitAmp ascolta la chitarra collegata alla scheda audio.")
+  MICROPHONE_PERMISSION_TEXT "GuitAmp listens to the guitar connected to your audio interface.")
 target_sources(guitamp PRIVATE src/Main.cpp src/Bridge.cpp src/AudioHost.cpp)
 target_compile_definitions(guitamp PRIVATE
   JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_ASIO=1 JUCE_JACK=$<PLATFORM_ID:Linux> JUCE_JACK_CLIENT_NAME="GuitAmp"
@@ -62,7 +62,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   install(FILES copyright DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/guitamp COMPONENT app)
 else()
   install(TARGETS guitamp BUNDLE DESTINATION . COMPONENT app RUNTIME DESTINATION . COMPONENT app)
-  install(FILES copyright DESTINATION . RENAME LICENZE.txt COMPONENT app)
+  install(FILES copyright DESTINATION . RENAME LICENSES.txt COMPONENT app)
   if(APPLE)
     # Senza certificato di Apple, ma almeno intera: i Mac con chip Apple non aprono un'app senza firma.
     install(CODE [[execute_process(COMMAND codesign --force --deep --sign -
@@ -74,7 +74,7 @@ set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};GuitAmp;app;/")
 set(CPACK_PACKAGE_NAME guitamp)
 set(CPACK_PACKAGE_VENDOR "GuitAmp")
 set(CPACK_PACKAGE_CONTACT "GuitAmp <https://github.com/murg-a/guitamp>")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Amp simulator per chitarra")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Guitar amp simulator")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 if(NOT APPLE) # toglierebbe la firma
   set(CPACK_STRIP_FILES ON)
@@ -95,7 +95,7 @@ if(WIN32)
   set(CPACK_PACKAGE_EXECUTABLES GuitAmp GuitAmp)
   set(CPACK_CREATE_DESKTOP_LINKS GuitAmp)
   set(CPACK_INNOSETUP_RUN_EXECUTABLES GuitAmp)
-  set(CPACK_INNOSETUP_LANGUAGES italian english)
+  set(CPACK_INNOSETUP_LANGUAGES english italian)
   set(CPACK_INNOSETUP_PROGRAM_MENU_FOLDER .)
   set(CPACK_INNOSETUP_IGNORE_LICENSE_PAGE ON)
   set(CPACK_INNOSETUP_USE_MODERN_WIZARD ON)

@@ -104,7 +104,7 @@ juce::String AudioHost::open(const Setup& s) {
 
   manager_.setCurrentAudioDeviceType(s.type, true);
   auto* type = manager_.getCurrentDeviceTypeObject();
-  if (type == nullptr || type->getTypeName() != s.type) return juce::String::fromUTF8("questo tipo di scheda audio non c'è");
+  if (type == nullptr || type->getTypeName() != s.type) return "this type of audio device is not available";
   type->scanForDevices();
 
   juce::AudioDeviceManager::AudioDeviceSetup setup;
@@ -117,7 +117,7 @@ juce::String AudioHost::open(const Setup& s) {
   setup.outputChannels.setRange(0, 2, true);
   juce::String error = manager_.initialise(s.demo ? 0 : 2, 2, nullptr, false, {}, &setup);
   auto* device = manager_.getCurrentAudioDevice();
-  if (error.isEmpty() && (device == nullptr || !device->isOpen())) error = "la scheda audio non si apre";
+  if (error.isEmpty() && (device == nullptr || !device->isOpen())) error = "the audio interface does not open";
   if (error.isNotEmpty()) {
     manager_.closeAudioDevice();
     return error;

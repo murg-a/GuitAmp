@@ -49,7 +49,7 @@ small { font-size: 14px; font-weight: 400; }
 .gate .knob-value { width: 58px; font-size: 14px; }
 .gate.off .dial { opacity: .45; }
 .gate.off .knob-value { font-size: 0; }
-.gate.off .knob-value::after { content: 'spento'; font-size: 14px; color: #b9b6c0; }
+.gate.off .knob-value::after { content: attr(data-off); font-size: 14px; color: #b9b6c0; }
 .tabs { display: flex; gap: 8px; margin-left: auto; }
 .tab, .power { height: 44px; padding: 0 18px; background: var(--raised); }
 .tab[aria-pressed=true] { background: #fff; color: var(--dark); }
@@ -58,7 +58,7 @@ small { font-size: 14px; font-weight: 400; }
 [data-power=on] .power { background: var(--raised); color: #fff; }
 [data-power=on] .power .led { background: var(--lamp); box-shadow: 0 0 0 3px var(--dark); }
 
-.menu.audio-panel { padding: 20px; overflow-y: auto; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.menu.audio-panel { height: max-content; align-content: start; padding: 20px; overflow-y: auto; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .audio-panel:popover-open { display: grid; }
 .field { display: grid; gap: 6px; align-content: start; font-size: 14px; min-width: 0; }
 .field select, .field .plain { width: 100%; height: 44px; border: 0; border-radius: 8px; padding: 0 12px; background: var(--dark); font-size: 16px; font-weight: 500; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

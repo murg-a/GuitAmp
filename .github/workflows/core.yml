@@ -32,6 +32,9 @@ jobs:
       - name: Browser e app offrono le stesse cose all'interfaccia
         if: matrix.os == 'ubuntu-latest'
         run: node app/tests/hosts.mjs
+      - name: Ogni testo è tradotto
+        if: matrix.os == 'ubuntu-latest'
+        run: node app/tests/language.mjs
       - name: L'interfaccia nel browser
         if: matrix.os == 'ubuntu-latest'
         run: |

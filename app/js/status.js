@@ -1,6 +1,7 @@
 // La riga in basso: avvisi, stato e cosa non va nel segnale.
 import { DEMO } from './devices.js';
 import { h, text } from './dom.js';
+import { t } from './i18n.js';
 
 // La protezione finale del motore tiene l'uscita a -1 dBFS: da qui in su sta già lavorando.
 export const LIMIT = -1.2;
@@ -26,17 +27,17 @@ export function statusLine({ host, audio }) {
     if (s && 20 * Math.log10(Math.max(s.left, s.right) + 1e-9) > LIMIT) limitedAt = now;
     if (now < noticeUntil) return;
     const db = 20 * Math.log10(loudest + 1e-9);
-    let message = 'Collega la chitarra, metti le cuffie e premi Accendi.';
+    let message = t('Plug in your guitar, put on your headphones and press Turn on.');
     let warn = false;
-    if (host.power === 'starting') message = 'Accendo…';
+    if (host.power === 'starting') message = t('Turning on…');
     else if (host.power === 'on') {
       warn = true;
-      if (audio.input === DEMO) { message = 'Suona la chitarra registrata. Per la tua, apri Audio e scegli l\'ingresso.'; warn = false; }
-      else if (db < -80) message = 'Non arriva segnale: controlla il cavo, il tasto INST della scheda e il canale in Audio.';
-      else if (db > -1) message = 'Segnale troppo forte: abbassa il gain sulla scheda audio.';
-      else if (now - limitedAt < 3000) message = 'Volume al massimo: abbassa Output, Master o Level dei pedali.';
-      else if (host.usingBuiltIn) message = 'Stai usando il microfono del computer: metti le cuffie, o può fischiare.';
-      else { message = 'Acceso.'; warn = false; }
+      if (audio.input === DEMO) { message = t('Playing the recorded guitar. For yours, open Options and choose the input.'); warn = false; }
+      else if (db < -80) message = t('No signal: check the cable, the INST button on your audio interface and the channel in Options.');
+      else if (db > -1) message = t('Signal too loud: turn down the gain on your audio interface.');
+      else if (now - limitedAt < 3000) message = t('Volume at the limit: turn down Output, Master or the Level of the pedals.');
+      else if (host.usingBuiltIn) message = t('You are using the computer\'s microphone: wear headphones, or it may squeal.');
+      else { message = t('On.'); warn = false; }
     }
     show(message, warn);
   }

@@ -5,11 +5,12 @@
 // Lo stato passa dall'una all'altra, quindi l'interfaccia non vede differenza.
 import { GuitAmpCore, libraryFiles } from '../../core/web/guitamp-core.js';
 import { BUILT_IN, DEMO, best } from './devices.js';
+import { t } from './i18n.js';
 
 const url = (path) => new URL(`../../${path}`, import.meta.url);
 async function get(path, kind = 'arrayBuffer') {
   const r = await fetch(url(path));
-  if (!r.ok) throw new Error(`non riesco a scaricare ${path} (errore ${r.status})`);
+  if (!r.ok) throw new Error(t('cannot download {path} (error {status})', { path, status: r.status }));
   return r[kind]();
 }
 
@@ -119,8 +120,8 @@ export class Host extends EventTarget {
       return used;
     } catch (err) {
       await this.powerOff();
-      if (err.name === 'NotAllowedError') throw new Error('il browser non può usare l\'ingresso audio. Consenti il microfono per questo sito e riprova');
-      if (err.name === 'NotFoundError') throw new Error('nessun ingresso audio trovato. Collega la scheda e riprova');
+      if (err.name === 'NotAllowedError') throw new Error(t('the browser cannot use the audio input. Allow the microphone for this site and try again'));
+      if (err.name === 'NotFoundError') throw new Error(t('no audio input found. Connect your audio interface and try again'));
       throw err;
     }
   }
@@ -129,11 +130,11 @@ export class Host extends EventTarget {
     let source;
     let rate;
     if (input !== DEMO) {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('questo browser non apre l\'ingresso audio. Usa Chrome da un indirizzo https o localhost');
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error(t('this browser cannot open the audio input. Use Chrome from an https address or localhost'));
       ({ input, output } = await this._choose(input, output));
       const track = this.stream.getAudioTracks()[0];
       rate = track.getSettings().sampleRate;
-      track.onended = () => this._lost('La scheda audio è stata scollegata.');
+      track.onended = () => this._lost(t('The audio interface was disconnected.'));
     }
     // Stessa frequenza della scheda: altrimenti il browser ricampiona, e su Mac crepita.
     const base = { latencyHint: LATENCY[latency] ?? 'interactive' };
@@ -156,8 +157,8 @@ export class Host extends EventTarget {
     this.lastId = 0;
     await new Promise((resolve, reject) => {
       node.onprocessorerror = () => {
-        reject(new Error('il motore audio non parte in questo browser'));
-        if (this.node === node) this._lost('Il motore audio si è fermato.');
+        reject(new Error(t('the audio engine does not start in this browser')));
+        if (this.node === node) this._lost(t('The audio engine has stopped.'));
       };
       node.port.onmessage = ({ data }) => {
         if (data.ready) resolve();
@@ -248,7 +249,7 @@ export class Host extends EventTarget {
       const snap = await Promise.race([this.snapshot().catch(() => null), late]);
       const s = this.lastState;
       this.node = null;
-      for (const w of this.waiting.values()) w.reject(new Error('audio spento'));
+      for (const w of this.waiting.values()) w.reject(new Error(t('audio turned off')));
       this.waiting.clear();
       if (snap && s) {
         const at = (id) => s.values[this.local.index.get(id)];
@@ -292,8 +293,8 @@ export class Host extends EventTarget {
     return this.hasMidi && (await navigator.permissions?.query({ name: 'midi' }).catch(() => null))?.state === 'granted';
   }
   async connectMidi() {
-    if (!this.hasMidi) throw new Error('questo browser non supporta il MIDI. Prova con Chrome, Edge o Firefox');
-    try { this.midiAccess ??= await navigator.requestMIDIAccess(); } catch { throw new Error('il browser non ha dato il permesso per il MIDI'); }
+    if (!this.hasMidi) throw new Error(t('this browser does not support MIDI. Try Chrome, Edge or Firefox'));
+    try { this.midiAccess ??= await navigator.requestMIDIAccess(); } catch { throw new Error(t('the browser did not allow MIDI')); }
     const connect = () => {
       const inputs = [...this.midiAccess.inputs.values()].filter((i) => i.state === 'connected');
       for (const i of inputs) i.onmidimessage = (e) => this.call('midi', [...e.data], e.timeStamp).catch(() => {});
