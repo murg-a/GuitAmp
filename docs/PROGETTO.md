@@ -26,6 +26,7 @@ Fuori dal progetto, per ora: plugin per DAW, pedale fisico, catalogo online, acc
 | File dell'utente | Le IR si possono caricare, i modelli `.nam` no: gli ampli li sceglie il progetto |
 | Marchi | Nessun marchio altrui come nome di un pedale o di un ampli |
 | Distorsioni | Ordine fisso: Green Scream, Blue Drive, Chainsaw Grit, Wizard Fuzz |
+| Motivi | Ogni pedale ha un motivo a linee ispirato a quello che fa al suono, ripetuto in piccolo nella catena. Quelli degli effetti seguono le manopole |
 | Bypass | Separati per ampli e cassa |
 | Gate | Uno solo, in alto accanto ai preset |
 | Link | Cambiando ampli cambiano cassa e microfoni; le modifiche a mano restano con quell'ampli fino al prossimo preset |

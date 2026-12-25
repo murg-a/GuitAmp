@@ -3,15 +3,11 @@ import { AMPS, AMP_KNOBS, BANDS, CABS, DRIVES, EFFECTS, PEDALS, USER_CAB, noteNa
 import { h, pressed, svg, text } from './dom.js';
 import { later, t } from './i18n.js';
 import { toNorm } from './knob.js';
+import { AMP_MOTIFS, pedalMotif } from './motifs.js';
 
 const all = (id) => PEDALS[id].rows.flat().map(([k]) => `${id}.${k}`);
 
 // ---------- Ampli ----------
-const MOTIFS = [
-  (i) => `M-20 ${i * 9 - 14}${' q62 -34 125 0 t125 0'.repeat(5)}`,
-  (i) => `M-50 ${270 + i * 11}L430 ${i * 11 - 30}L1050 ${270 + i * 11}`,
-  (i) => { const r = 34 + i * 12; return `M${470 - r} 115a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`; },
-].map((line) => Array.from({ length: 30 }, (_, i) => line(i)).join(''));
 const TUBE = `<svg width="46" height="160" viewBox="0 0 46 160" aria-hidden="true">
   <g class="glow"><ellipse cx="23" cy="88" rx="20" ry="52" fill="#d9481c" opacity=".3"/><ellipse cx="23" cy="88" rx="15" ry="38" fill="#f0843f" opacity=".5"/></g>
   <path d="M4 150V36Q4 18 18 13L23 4L28 13Q42 18 42 36V150Z" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
@@ -57,7 +53,7 @@ export function ampView({ store, set, ui, host }) {
     const m = store.get('amp.model');
     picks.forEach((b, i) => pressed(b, i === m));
     text(name, AMPS[m].name);
-    motif.firstElementChild.setAttribute('d', MOTIFS[m]);
+    motif.firstElementChild.setAttribute('d', AMP_MOTIFS[m]);
   });
   store.watch(['amp.on'], () => head.classList.toggle('off', !store.on('amp.on')));
   tubeGlow(head, store, host);
@@ -67,13 +63,20 @@ export function ampView({ store, set, ui, host }) {
 }
 
 // ---------- Pedali ----------
-function pedal({ store, ui }, id, extra) {
+/** screen: quello che si legge nell'angolo del motivo. */
+function pedal({ store, ui }, id, screen) {
   const p = PEDALS[id];
+  const rows = p.rows.map((row) => h('div', { class: 'knobs' },
+    row.map(([k, label]) => ui.knob(`${id}.${k}`, t(label), { value: 'hold', name: `${p.name}, ${t(label)}` }))));
+  const motif = pedalMotif(id);
+  if (motif.move) {
+    const ids = all(id);
+    store.watch(ids, () => motif.move(ids.map((k) => 10 * toNorm(store.param(k), store.get(k)))));
+  }
+  // Con due righe di manopole la prima sta dentro il motivo: così i riquadri sono tutti alti uguali.
   const el = h('section', { class: 'pedal', 'aria-label': p.name, style: { '--color': p.color, '--ink': p.ink ?? '#fff' } },
-    h('i', { class: 'led' }),
-    h('div', { class: 'pedal-body' }, extra, p.rows.map((row) => h('div', { class: 'knobs' },
-      row.map(([k, label]) => ui.knob(`${id}.${k}`, t(label), { value: 'hold', name: `${p.name}, ${t(label)}` }))))),
-    h('h2', {}, p.name), h('span', { class: 'note' }, t(p.note)),
+    h('div', { class: 'art' }, motif.el, screen, rows.slice(0, -1), h('i', { class: 'led' })),
+    rows.at(-1), h('h2', {}, p.name), h('span', { class: 'note' }, t(p.note)),
     ui.footswitch(`${id}.on`, p.name));
   store.watch([`${id}.on`], () => el.classList.toggle('on', store.on(`${id}.on`)));
   return el;
@@ -99,46 +102,8 @@ export function pitchView(app) {
 export const drivesView = (app) => h('section', { class: 'view pedals-view', 'aria-label': t('Drives') },
   DRIVES.map((pair) => h('div', { class: 'pedal-group', style: { '--n': pair.length } }, pair.map((id) => pedal(app, id)))));
 
-// Il disegno di ogni effetto nel tempo, dalle posizioni (0–10) delle sue manopole.
-const SHAPES = {
-  chorus([rate, depth, mix]) {
-    const wave = (shift, w) => {
-      const y = (x) => 100 + shift * 0.4 + 55 * Math.sin(x / (62 - rate * 4.4) + shift / 18);
-      let a = '';
-      let b = '';
-      for (let x = 0; x <= 500; x += 5) {
-        a += `${x ? 'L' : 'M'}${x} ${(y(x) - w).toFixed(1)}`;
-        b = `L${x} ${(y(x) + w).toFixed(1)}${b}`;
-      }
-      return `${a}${b}Z`;
-    };
-    return wave(0, 4) + (mix > 0 ? wave(4 + depth * 4, 0.5 + mix * 0.35) : '');
-  },
-  delay([time, repeats, mix]) {
-    let d = 'M0 200V10h10V200z';
-    const step = 30 + time * 14;
-    let high = mix * 18;
-    for (let i = 1; i * step < 490 && high > 4; i++) {
-      d += `M${i * step} 200v${-high}h22v${high}z`;
-      high *= repeats * 0.09;
-    }
-    return d;
-  },
-  reverb([decay, , mix]) {
-    const end = 80 + decay * 41;
-    const top = mix * 18;
-    return `M0 200V10h10V${200 - top}C${end * 0.25} ${200 - top * 0.65} ${end * 0.6} 196 ${end} 200z`;
-  },
-};
-export function effectsView(app) {
-  const { store } = app;
-  return h('section', { class: 'view pedals-view', 'aria-label': t('Effects') }, h('div', { class: 'pedal-group', style: { '--n': 3 } }, EFFECTS.map((id) => {
-    const shape = svg('<svg class="shape" viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true"><path/></svg>');
-    const ids = all(id);
-    store.watch(ids, () => shape.firstElementChild.setAttribute('d', SHAPES[id](ids.map((k) => 10 * toNorm(store.param(k), store.get(k))))));
-    return pedal(app, id, shape);
-  })));
-}
+export const effectsView = (app) => h('section', { class: 'view pedals-view', 'aria-label': t('Effects') },
+  h('div', { class: 'pedal-group', style: { '--n': EFFECTS.length } }, EFFECTS.map((id) => pedal(app, id))));
 
 // ---------- Cassa ----------
 // Coordinate del disegno: 1–31 cm in orizzontale, dal centro (0) al bordo (10) in verticale.

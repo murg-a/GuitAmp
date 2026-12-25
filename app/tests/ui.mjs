@@ -68,6 +68,18 @@ test('una manopola cambia il suono', async () => {
   await until('Gain a 10', async () => await value('amp.gain') === 10);
 });
 
+test('il disegno di un effetto segue le sue manopole', async () => {
+  await page.click('.tile:has(b:text-is("Effects"))');
+  for (const id of ['chorus.rate', 'chorus.depth', 'delay.time', 'delay.repeats', 'delay.mix', 'reverb.decay', 'reverb.mix']) {
+    const drawn = () => page.evaluate((i) => document.querySelector(`.dial[data-param="${i}"]`).closest('.pedal').querySelector('.art svg').innerHTML, id);
+    const old = await drawn();
+    await page.focus(`.dial[data-param="${id}"]`);
+    await page.keyboard.press('End');
+    await until(`disegno nuovo per ${id}`, async () => await drawn() !== old);
+  }
+  await page.click('.tile:has(b:text-is("Amp"))');
+});
+
 test('il link porta la cassa insieme all\'ampli', async () => {
   await page.click('.pill:has-text("Lagoon")');
   await until('cassa di Lagoon', async () => await value('cab.model') === 'eminence');

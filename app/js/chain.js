@@ -2,6 +2,7 @@
 import { AMPS, CABS, DRIVES, EFFECTS, PEDALS } from './catalog.js';
 import { h, pressed, svg, text } from './dom.js';
 import { t } from './i18n.js';
+import { AMP_TILES, CAB_TILES, ampTile, cabTile, tileMotif } from './motifs.js';
 import { LIMIT } from './status.js';
 
 const CHAIN_WIDTH = 1190; // come min-width di .chain-in
@@ -25,8 +26,8 @@ function meter(label, hot) {
 export function signalChain({ store, set, ui }, go) {
   const levels = { input: meter(t('Input level'), -3), output: meter(t('Output level'), LIMIT) };
 
-  const tile = (label, color, watchOn, name) => {
-    const box = h('i');
+  const tile = (label, color, watchOn, motif, name) => {
+    const box = h('i', {}, motif);
     const title = h('span');
     const el = h('span', { class: 'mini', 'data-param': watchOn, title: t('Double-click to turn on or off') }, box, title);
     store.watch([watchOn], () => el.classList.toggle('on', store.on(watchOn)));
@@ -34,13 +35,19 @@ export function signalChain({ store, set, ui }, go) {
     if (typeof name === 'function') name(title); else text(title, label);
     return el;
   };
-  const pedalTile = (id) => tile(t(PEDALS[id].short ?? PEDALS[id].name), PEDALS[id].tile ?? PEDALS[id].color, `${id}.on`);
+  const pedalTile = (id) => tile(t(PEDALS[id].short ?? PEDALS[id].name), PEDALS[id].tile ?? PEDALS[id].color, `${id}.on`, tileMotif(id));
+  /** Un riquadro che cambia nome e disegno col modello. */
+  const modelTile = (color, id, motif, look) => tile('', color, `${id}.on`, motif, (title) => store.watch([`${id}.model`], () => {
+    const [name, d] = look(store.get(`${id}.model`));
+    text(title, name);
+    motif.firstElementChild.setAttribute('d', d);
+  }));
   const SECTIONS = [
     { view: 'pitch', label: t('Pitch'), grow: 1.9, items: ['bend', 'drop'].map(pedalTile) },
     { view: 'drives', label: t('Drives'), grow: 2.5, items: DRIVES.flat().map(pedalTile), two: true },
-    { view: 'amp', label: t('Amp'), grow: 1.3, items: [tile('', 'var(--motif)', 'amp.on', (el) => store.watch(['amp.model'], () => text(el, AMPS[store.get('amp.model')].name)))] },
-    { view: 'cab', label: t('Cab'), grow: 1.4, items: [tile('', 'var(--panel)', 'cab.on', (el) => store.watch(['cab.model'], () => text(el, CABS[store.get('cab.model')] ?? t('Your IR'))))] },
-    { view: 'eq', label: t('EQ'), grow: 1, items: [tile(t('8 bands'), '#5b7f86', 'eq.on')] },
+    { view: 'amp', label: t('Amp'), grow: 1.3, items: [modelTile('var(--motif)', 'amp', ampTile(), (m) => [AMPS[m].name, AMP_TILES[m]])] },
+    { view: 'cab', label: t('Cab'), grow: 1.4, items: [modelTile('var(--panel)', 'cab', cabTile(), (m) => [CABS[m] ?? t('Your IR'), CAB_TILES[m]])] },
+    { view: 'eq', label: t('EQ'), grow: 1, items: [tile(t('8 bands'), '#5b7f86', 'eq.on', tileMotif('eq'))] },
     { view: 'effects', label: t('Effects'), grow: 2.3, items: EFFECTS.map(pedalTile) },
   ];
   /** Doppio clic: accende o spegne il pezzo sotto il mouse. Con un pezzo solo vale tutto il riquadro. */
