@@ -124,7 +124,7 @@ void PitchShifter::search() {
     urgency = 1 - (delay_ - lower) / (0.2 * maxLag_);
   }
   // Scendendo non si salta finché c'è corsa: ogni salto in meno è un difetto in meno.
-  if (longest < minLag_ || (down && urgency < 0.6)) return;
+  if (longest < minLag_ || (down && urgency < 0.3)) return;
   if (!down && urgency < 0) return;
 
   const int l0 = std::max(1, minLag_ / dec_);
@@ -191,14 +191,17 @@ bool PitchShifter::detectAttack(double x) {
     return false;
   }
   const bool louder = fast_ > 0.002 && fast_ > 3.0 * slow_;
-  const bool picked = pickFast_ > 4e-7 && pickFast_ > 2.5 * pickSlow_;
+  const bool picked = pickFast_ > 4e-7 && pickFast_ > 4.0 * pickSlow_;
   if (!louder && !picked) return false;
-  holdoff_ = static_cast<int>(0.050 * fs_);
+  holdoff_ = static_cast<int>(0.100 * fs_);  // un falso allarme rovina la nota più di una pennata persa
   return true;
 }
 
 // Salta poco prima della pennata, nel punto che continua meglio la nota che sta suonando.
 void PitchShifter::jumpToAttack() {
+  // Un salto appena iniziato si annulla: la testina nuova non si sente ancora, e porterebbe il
+  // colpo in uscita a mezza dissolvenza.
+  if (fading_ && 2 * fadePos_ < fadeLen_) delay_ = oldDelay_;
   const int margin = std::max(1, attackMin_ / 2);
   if (delay_ <= attackMin_ + margin) return;  // la testina è già lì
   const double limit = std::min<double>(attackMax_, delay_ - margin);

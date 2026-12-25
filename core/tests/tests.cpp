@@ -357,6 +357,20 @@ void pitch() {
     CHECK_BELOW(latest * std::pow(2.0, -st / 12.0), 6);
     CHECK_BELOW(-weakest, 2);
   }
+
+  // Un secondo colpo subito dopo una pennata non riporta la testina al presente: a ogni ritorno
+  // la nota si spezza, e i falsi allarmi rovinano il suono.
+  Audio twice = sine(45, fs, 36000);  // troppo grave per i salti normali
+  for (const size_t at : {size_t{24000}, size_t{27000}})
+    for (size_t i = 0; i < 96; ++i) twice[at + i] += 0.05f * static_cast<float>(std::sin(dsp::kPi * static_cast<double>(i) / 96) * std::sin(2 * dsp::kPi * 3500 * static_cast<double>(i) / fs));
+  p.reset();
+  p.setRatio(std::pow(2.0, -2 / 12.0));
+  Audio out(twice.size());
+  p.process(twice.data(), out.data(), 24480);
+  const double afterFirst = p.delay();
+  p.process(&twice[24480], &out[24480], 3000);
+  CHECK_BELOW(afterFirst, 0.0045 * fs);
+  CHECK(p.delay() > afterFirst + 200);
 }
 
 void gate() {
