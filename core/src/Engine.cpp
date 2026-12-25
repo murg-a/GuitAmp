@@ -150,6 +150,7 @@ struct Engine::Impl {
   std::atomic<float> inPeak{0}, outPeakL{0}, outPeakR{0}, tunerHz{0};
   std::atomic<bool> gateOpen{true};
   std::atomic<float> latency{0};
+  double pitchDelay = 0;
 
   float v(P p) const { return value[static_cast<size_t>(index(p))]; }
   bool on(P p) const { return v(p) >= 0.5f; }
@@ -373,9 +374,11 @@ void Engine::Impl::configure() {
     bendDry.snap(1 - v(P::BendMix) / 100);
     bendWet.snap(v(P::BendMix) / 100);
   }
-  latency.store(static_cast<float>((dropOn.idle() ? 0 : drop.delay()) + (bendOn.idle() ? 0 : bend.delay()) +
-                                   (ampOn.idle() ? 0 : amp.latencySamples())),
-                std::memory_order_relaxed);
+  // Il ritardo dei pitch va su e giù di continuo: chi lo mostra vuole la media dell'ultimo secondo.
+  const double pitch = (dropOn.idle() ? 0 : drop.delay()) + (bendOn.idle() ? 0 : bend.delay());
+  if (snap || pitch == 0 || pitchDelay == 0) pitchDelay = pitch;
+  pitchDelay += (pitch - pitchDelay) * kBlock / fs;
+  latency.store(static_cast<float>(pitchDelay + (ampOn.idle() ? 0 : amp.latencySamples())), std::memory_order_relaxed);
 }
 
 void Engine::Impl::block(const float* in, float* l, float* r, int n) {

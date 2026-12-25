@@ -26,7 +26,7 @@ public:
     // Dove atterra la testina su una pennata nuova. Il minimo copre il tempo che serve per
     // riconoscerla: più vicino al presente, l'inizio del colpo andrebbe perso.
     double attackMinMs = 1.5;
-    double attackMaxMs = 5.0;
+    double attackMaxMs = 3.0;
   };
 
   PitchShifter() = default;
