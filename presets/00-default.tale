@@ -1,8 +1,8 @@
 {
-  "format": "guitamp-preset",
+  "format": "tale-preset",
   "version": 1,
   "name": "Default",
-  "author": "GuitAmp",
+  "author": "TALE",
   "params": {
     "amp.model": "eclipse",
     "amp.gain": 5,

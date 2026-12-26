@@ -1,6 +1,7 @@
-# GuitAmp: documento tecnico
+# TALE: documento tecnico
 
-Come funziona GuitAmp oggi: catena, suoni, parametri, preset, MIDI e manopole. Obiettivi e decisioni sono
+Come funziona TALE oggi: catena, suoni, parametri, preset, MIDI e manopole. Nel codice il motore si chiama ancora
+`guitamp`, il primo nome del progetto. Obiettivi e decisioni sono
 in [PROGETTO.md](PROGETTO.md), il codice del motore in [core/README.md](../core/README.md).
 
 ## 1. Catena del segnale
@@ -185,11 +186,11 @@ passano inosservati.
 
 ## 6. Preset
 
-Un file JSON con estensione `.guitamp`:
+Un file JSON con estensione `.tale`:
 
 ```json
 {
-  "format": "guitamp-preset",
+  "format": "tale-preset",
   "version": 1,
   "name": "Tight Eclipse",
   "author": "",
@@ -198,6 +199,7 @@ Un file JSON con estensione `.guitamp`:
 }
 ```
 
+- Si aprono anche i file `.guitamp` di prima del cambio di nome (`"format": "guitamp-preset"`).
 - I parametri mancanti prendono il valore predefinito. Salvando si scrivono tutti.
 - Quelli sconosciuti si ignorano, ma si conservano salvando di nuovo.
 - Con una IR dell'utente, `files.ir` contiene solo nome e SHA-256: il file potrebbe non essere
@@ -206,7 +208,7 @@ Un file JSON con estensione `.guitamp`:
 
 ## 7. MIDI
 
-GuitAmp ascolta tutti i canali. La mappa di partenza:
+TALE ascolta tutti i canali. La mappa di partenza:
 
 | Messaggio | Comando |
 |---|---|

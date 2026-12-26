@@ -245,12 +245,12 @@ void Bridge::addFileCalls() {
     const auto name = juce::File::createLegalFileName(a[0].toString());
     const auto text = a[1].toString();
     chooser_ = std::make_unique<juce::FileChooser>(
-        a[2].toString(), juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(name), "*.guitamp");
+        a[2].toString(), juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(name), "*.tale");
     chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
                           [this, text](const juce::FileChooser& c) {
                             const auto f = c.getResult();
                             if (f == juce::File()) return;
-                            const auto target = f.hasFileExtension("guitamp") ? f : f.withFileExtension("guitamp");
+                            const auto target = f.hasFileExtension("tale") ? f : f.withFileExtension("tale");
                             if (!target.replaceWithText(text)) emit("notice", "cannot write: " + target.getFullPathName());
                           });
     return {};

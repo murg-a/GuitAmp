@@ -1,6 +1,8 @@
-# GuitAmp
+# TALE
 
-An open source guitar amp simulator. Plug in your guitar, choose a preset and play.
+<img src="docs/logo.svg" alt="TALE: Tone, Amp & Loudspeaker Emulator" width="560">
+
+A free and open source guitar amp simulator. Plug in your guitar, choose a preset and play.
 
 - **In the browser:** <https://murg-a.github.io/GuitAmp/>, with Google Chrome or Edge. Nothing to install.
 - **Apps for Linux, macOS and Windows:** test versions, [how to install them](native/README.md). They have
@@ -31,7 +33,7 @@ Click a box in the chain to open its screen, double-click an item to turn it on 
 - **Link:** changing the amp also changes the cab and the mics.
 - **Cab:** drag the mics in front of the cone, or load your own IR as a `.wav` file.
 - **Gate:** at the top, one for the whole chain. All the way to the left is off.
-- **Presets:** click the name for the list. Yours stay on your computer and are exported as `.guitamp` files.
+- **Presets:** click the name for the list. Yours stay on your computer and are exported as `.tale` files.
 - **MIDI:** **Options → MIDI → Connect**. There is a [ready-made map](docs/TECNICO.md#7-midi) (in Italian);
   to change it, right-click a control and choose **Assign MIDI**.
 
@@ -72,5 +74,5 @@ The code comments and these documents are in Italian:
 
 ## License
 
-GuitAmp is distributed under the [GNU GPL version 3](LICENSE). The third-party components in
+TALE is distributed under the [GNU GPL version 3](LICENSE). The third-party components in
 `core/third_party/`, `app/fonts/` and `assets/` keep their own licenses, stated in their folders.

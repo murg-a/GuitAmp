@@ -106,7 +106,7 @@ test('un preset si salva, si esporta e si ritrova riaprendo', async () => {
   const saved = await value('gate.threshold');
   await page.click('.preset');
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('.presets-menu button:text-is("Export")')]);
-  assert.equal(file.suggestedFilename(), 'Prova.guitamp');
+  assert.equal(file.suggestedFilename(), 'Prova.tale');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(600); // la sessione si salva poco dopo l'ultima modifica
   await page.reload();

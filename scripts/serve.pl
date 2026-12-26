@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Server web statico minimo per GuitAmp, solo moduli standard di Perl
+# Server web statico minimo per TALE, solo moduli standard di Perl
 # (Perl è già installato su macOS: non serve installare nulla).
 # Uso: perl scripts/serve.pl [porta] [cartella]
 # Accetta connessioni solo da questo computer (127.0.0.1).
@@ -26,7 +26,7 @@ my %mime = (
   wasm => 'application/wasm',
   nam  => 'application/json',
   woff2 => 'font/woff2',
-  guitamp => 'application/json',
+  tale => 'application/json',
 );
 
 my $server = IO::Socket::INET->new(

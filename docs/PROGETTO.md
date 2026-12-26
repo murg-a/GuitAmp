@@ -1,11 +1,11 @@
-# GuitAmp: il progetto
+# TALE: il progetto
 
-Cosa vuole essere GuitAmp, cosa è deciso e cosa manca. Il funzionamento è nel [documento tecnico](TECNICO.md).
+Cosa vuole essere TALE, cosa è deciso e cosa manca. Il funzionamento è nel [documento tecnico](TECNICO.md).
 
 ## Obiettivo
 
 Un amp simulator per chitarra, open source, per Windows, macOS e soprattutto Linux. Amp sim liberi per
-Linux esistono già; GuitAmp vuole aggiungere la sensazione di un **prodotto finito**: colleghi la
+Linux esistono già; TALE vuole aggiungere la sensazione di un **prodotto finito**: colleghi la
 chitarra, scegli un preset, suoni e funziona. Il riferimento per solidità è Neural DSP, senza la pretesa
 di competere.
 
@@ -21,6 +21,8 @@ Fuori dal progetto, per ora: plugin per DAW, pedale fisico, catalogo online, acc
 
 | Tema | Decisione |
 |---|---|
+| Nome | TALE: Tone, Amp & Loudspeaker Emulator. Fino a dicembre 2026 si chiamava GuitAmp |
+| Logo | Cerchi di un cono con la lancetta di una manopola; scritta in Archivo stretto |
 | Licenza | GPLv3; i componenti di terzi mantengono la propria |
 | Tecnologia | Core in C++, anche in WebAssembly. App native con JUCE e la stessa interfaccia del browser |
 | File dell'utente | Le IR si possono caricare, i modelli `.nam` no: gli ampli li sceglie il progetto |
@@ -35,7 +37,7 @@ Fuori dal progetto, per ora: plugin per DAW, pedale fisico, catalogo online, acc
 | Aspetto | Flat e sobrio. Pezzo spento solo bordo, acceso pieno. Rosso solo quando il segnale è al limite |
 | Manopole | Rigide e precise. I valori sono confermati e non si cambiano |
 | Lingua | Interfaccia inglese di partenza, italiano nelle opzioni, altre lingue più avanti. In inglese anche README e guida all'installazione; gli altri documenti in italiano |
-| Versione online | Resta, per provare GuitAmp senza installarlo |
+| Versione online | Resta, per provare TALE senza installarlo |
 
 ## A che punto siamo
 
@@ -48,7 +50,7 @@ Fuori dal progetto, per ora: plugin per DAW, pedale fisico, catalogo online, acc
 - [ ] Preset di fabbrica: li sceglie Andre, quando ampli e casse sono definitivi
 - [ ] Prima versione pubblica, con guida all'installazione e per chi vuole contribuire
 
-**È finita quando**, su ognuno dei tre sistemi, una persona che non conosce il progetto installa GuitAmp
+**È finita quando**, su ognuno dei tre sistemi, una persona che non conosce il progetto installa TALE
 e suona senza aiuto.
 
 ## Da decidere

@@ -1,8 +1,8 @@
 {
-  "format": "guitamp-preset",
+  "format": "tale-preset",
   "version": 1,
   "name": "Clean with delay",
-  "author": "GuitAmp",
+  "author": "TALE",
   "params": {
     "amp.model": "lagoon",
     "cab.model": "eminence",

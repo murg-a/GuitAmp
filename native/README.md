@@ -1,32 +1,38 @@
-# GuitAmp for Linux, Windows and macOS
+# TALE for Linux, Windows and macOS
 
 The native [core](../core/README.md), with the interface from [`app/`](../app/) in a window. The program
 itself handles the audio interface, MIDI and files, so the latency does not depend on a browser.
 
-The window and the audio use [JUCE](https://juce.com) (AGPLv3, compatible with GuitAmp's GPLv3).
+The window and the audio use [JUCE](https://juce.com) (AGPLv3, compatible with TALE's GPLv3).
 
 ## Install on Linux Mint 22
 
-Download `guitamp-linux-deb` from the latest successful run of
+Download `tale-linux-deb` from the latest successful run of
 [App](https://github.com/murg-a/guitamp/actions/workflows/app.yml) (you need a GitHub account), extract the
 file and open it with a double click, or run:
 
 ```sh
-sudo apt install ./guitamp_*_amd64.deb
+sudo apt install ./tale-amp_*_amd64.deb
 ```
 
 Then: connect the audio interface, turn INST on and Direct Monitor off, put on your headphones and press
 **Turn on**. The interface starts in English; to change it, **Options → Language**.
 
+## If you already had GuitAmp
+
+TALE is the new name of GuitAmp. The first time it opens, it takes over your settings, presets and IRs, and
+`.guitamp` presets still open. On Linux the new package replaces the old one. On Windows and macOS, close
+GuitAmp before you open TALE, then remove it.
+
 ## Install on Windows and macOS
 
-From the same page, `guitamp-windows` or `guitamp-macos`. The packages are not signed, so the system asks
+From the same page, `tale-windows` or `tale-macos`. The packages are not signed, so the system asks
 for confirmation the first time.
 
-- **Windows 10 and 11.** Open `GuitAmp-*-Windows.exe`. If "Windows protected your PC" appears: More info,
+- **Windows 10 and 11.** Open `TALE-*-Windows.exe`. If "Windows protected your PC" appears: More info,
   Run anyway. You do not need to be an administrator. For low latency, install the ASIO driver of your
   audio interface.
-- **macOS 11 or later, Intel and Apple chips.** Open `GuitAmp-*-macOS.dmg` and drag GuitAmp to
+- **macOS 11 or later, Intel and Apple chips.** Open `TALE-*-macOS.dmg` and drag TALE to
   Applications. macOS blocks it the first time: go to System Settings, Privacy & Security, and choose Open
   Anyway. Then allow the microphone, which for macOS includes the audio interface.
 
@@ -57,8 +63,8 @@ version or the app version. Only `Main.cpp` and `AudioHost.cpp` depend on JUCE's
 - **Linux.** It goes through PipeWire with its JACK library, without taking the audio away from other
   programs. ALSA is used directly only if PipeWire and JACK are missing.
 - **Windows.** ASIO first, if there is an audio interface with its own driver, then low-latency Windows Audio.
-- **Settings, presets and IRs.** Linux: `~/.config/GuitAmp`. macOS:
-  `~/Library/Application Support/GuitAmp`. Windows: `%APPDATA%\GuitAmp`.
+- **Settings, presets and IRs.** Linux: `~/.config/TALE`. macOS:
+  `~/Library/Application Support/TALE`. Windows: `%APPDATA%\TALE`.
 - **Latency.** Lowest 64 samples, Balanced 128, Safe 256.
 
 ## Measurements

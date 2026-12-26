@@ -2,7 +2,7 @@
 // graffe restano uguali. app/tests/language.mjs controlla che non manchi niente.
 export default {
   // Avvio ed errori
-  'GuitAmp cannot start: {message}. Try reloading the page.': 'GuitAmp non si avvia: {message}. Prova a ricaricare la pagina.',
+  'TALE cannot start: {message}. Try reloading the page.': 'TALE non si avvia: {message}. Prova a ricaricare la pagina.',
   'Error: {message}': 'Errore: {message}',
 
   // Intestazione
@@ -166,7 +166,7 @@ export default {
   Reset: 'Azzera',
 
   // Accordatore
-  'Turn on GuitAmp to tune.': 'Accendi GuitAmp per accordare.',
+  'Turn on TALE to tune.': 'Accendi TALE per accordare.',
   'The output is muted.': 'L\'uscita è in muto.',
   'Play one string at a time.': 'Suona una corda alla volta.',
   'In tune.': 'Accordata.',
@@ -189,9 +189,9 @@ export default {
 
   // Messaggi del motore (core/src) e delle app (native/src)
   'the file is not valid JSON': 'il file non è un JSON valido',
-  'the file is not a GuitAmp preset': 'il file non è un preset di GuitAmp',
+  'the file is not a TALE preset': 'il file non è un preset di TALE',
   'the format version is missing': 'manca la versione del formato',
-  'the preset was made with a newer version of GuitAmp': 'il preset è stato creato con una versione più recente di GuitAmp',
+  'the preset was made with a newer version of TALE': 'il preset è stato creato con una versione più recente di TALE',
   'the file is not a readable .wav': 'il file non è un .wav leggibile',
   'the IR is empty': 'la IR è vuota',
   'unknown amp': 'ampli sconosciuto',

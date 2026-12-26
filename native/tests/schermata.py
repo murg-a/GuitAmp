@@ -1,4 +1,4 @@
-"""Controlla che in una schermata si veda l'interfaccia di GuitAmp e non una finestra vuota.
+"""Controlla che in una schermata si veda l'interfaccia di TALE e non una finestra vuota.
 
 Alla prima apertura c'è il preset Default: fondo viola di Eclipse e la fascia chiara delle manopole.
 I confronti sono larghi, perché ogni sistema mostra i colori un po' a modo suo.

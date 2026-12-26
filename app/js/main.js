@@ -3,7 +3,7 @@ import { audioPanel } from './audio-panel.js';
 import { AMPS } from './catalog.js';
 import { signalChain } from './chain.js';
 import { DEMO } from './devices.js';
-import { Store, h, pressed, text } from './dom.js';
+import { Store, h, pressed, svg, text } from './dom.js';
 import { number, t, tError, useLanguage } from './i18n.js';
 import { midiMenu } from './midi-menu.js';
 import { Host, myPresets, session } from './platform.js';
@@ -23,7 +23,7 @@ const audio = { input: '', output: '', channel: 'auto', latency: 'interactive', 
 const root = document.getElementById('app');
 let factory;
 try { factory = await host.init(); } catch (err) {
-  root.replaceChildren(h('p', { class: 'loading' }, t('GuitAmp cannot start: {message}. Try reloading the page.', { message: tError(err.message) })));
+  root.replaceChildren(h('p', { class: 'loading' }, t('TALE cannot start: {message}. Try reloading the page.', { message: tError(err.message) })));
   throw err;
 }
 const mine = [];
@@ -62,7 +62,11 @@ const gate = h('div', { class: 'gate' }, ui.toggle('gate.on', [t('Gate'), t('Gat
 }));
 gate.querySelector('.knob-value').dataset.off = t('off');
 store.watch(['gate.on'], () => gate.classList.toggle('off', !store.on('gate.on')));
-const header = h('header', { class: 'top' }, h('div', { class: 'logo' }, 'GuitAmp'), presets.el, gate,
+const logo = svg(`<svg viewBox="0 0 100 100" aria-hidden="true">
+  <mask id="logo-cut"><path d="M0 0H100V100H0Z" fill="#fff"/><path d="M50 44V-10" transform="rotate(45 50 50)" stroke="#000" stroke-width="27"/></mask>
+  <g mask="url(#logo-cut)" fill="none" stroke="currentColor" stroke-width="8"><circle cx="50" cy="50" r="14"/><circle cx="50" cy="50" r="29"/><circle cx="50" cy="50" r="44"/></g>
+  <path d="M50 40V2" transform="rotate(45 50 50)" stroke="#ff6a4d" stroke-width="13"/></svg>`);
+const header = h('header', { class: 'top' }, h('div', { class: 'logo' }, logo, 'TALE'), presets.el, gate,
   h('div', { class: 'tabs' }, tunerButton, sound.optionsButton, sound.powerButton));
 
 // ---------- Schermate ----------

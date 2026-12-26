@@ -1,5 +1,5 @@
 // guitamp-render: la catena completa da riga di comando.
-//   guitamp-render <cartella del repo> ingresso.wav uscita.wav [preset.guitamp] [parametro=valore ...]
+//   guitamp-render <cartella del repo> ingresso.wav uscita.wav [preset.tale] [parametro=valore ...]
 //   guitamp-render <cartella del repo> --measure     correzioni di volume degli ampli
 #include <cmath>
 #include <cstdio>
@@ -22,7 +22,7 @@ double rmsDb(const std::vector<float>& x, size_t from) {
 
 int run(int argc, char** argv) {
   if (argc < 3) {
-    std::fprintf(stderr, "uso: guitamp-render <repo> ingresso.wav uscita.wav [preset.guitamp] [parametro=valore ...]\n");
+    std::fprintf(stderr, "uso: guitamp-render <repo> ingresso.wav uscita.wav [preset.tale] [parametro=valore ...]\n");
     return 1;
   }
   const std::string repo = argv[1];
