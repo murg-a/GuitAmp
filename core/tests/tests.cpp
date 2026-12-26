@@ -121,7 +121,7 @@ struct Rig {
 std::vector<std::pair<std::string, Preset>> factory() {
   std::vector<std::pair<std::string, Preset>> all;
   for (const auto& e : std::filesystem::directory_iterator(repo + "/presets")) {
-    if (e.path().extension() != ".guitamp") continue;
+    if (e.path().extension() != ".tale") continue;
     const auto name = e.path().filename().string();
     const auto b = file("presets/" + name);
     Preset p;
@@ -606,6 +606,8 @@ void params() {
   const auto saved = c.saveSettings();
   Controller again(e);
   CHECK(again.loadSettings(saved) && !again.loadSettings("{}"));
+  CHECK(again.loadSettings(R"({"format":"guitamp-settings","version":1})")); // il primo nome del progetto
+  CHECK(again.loadSettings(saved));
   again.setParameter(P::AmpModel, 0);
   again.setParameter(P::AmpModel, 2);
   CHECK(again.parameter(P::CabDynPosition) == 8);
@@ -690,15 +692,19 @@ void presets() {
   }
   // Mancanti, sconosciuti, fuori intervallo, del tipo sbagliato.
   Preset p;
-  CHECK(Preset::parse(R"({"format":"guitamp-preset","version":1,"name":"Prova \u00e8 \"si\"","params":
+  CHECK(Preset::parse(R"({"format":"tale-preset","version":1,"name":"Prova \u00e8 \"si\"","params":
       {"amp.gain":99,"amp.bass":"alto","amp.model":"eclipse","futuro.x":{"a":[1,2.5]},"system.light":true}})", p).empty());
   CHECK(p.value(P::AmpGain) == 10 && p.value(P::AmpBass) == 5 && p.value(P::AmpModel) == 2 && p.value(P::SystemLight) == 0);
   Preset q;
   CHECK(Preset::parse(p.dump(), q).empty());
   CHECK(q.name == p.name && q.unknown.size() == 1 && q.unknown == p.unknown);
-  for (const char* bad : {"", "{", "[]", "{\"format\":\"altro\"}", "{\"format\":\"guitamp-preset\"}",
-                          "{\"format\":\"guitamp-preset\",\"version\":2}", "{\"format\":\"guitamp-preset\",\"version\":1,}"})
+  for (const char* bad : {"", "{", "[]", "{\"format\":\"altro\"}", "{\"format\":\"tale-preset\"}",
+                          "{\"format\":\"tale-preset\",\"version\":2}", "{\"format\":\"tale-preset\",\"version\":1,}"})
     CHECK(!Preset::parse(bad, q).empty());
+  // I file di quando il progetto si chiamava GuitAmp si aprono, e si salvano con il nome nuovo.
+  Preset old;
+  CHECK(Preset::parse(R"({"format":"guitamp-preset","version":1,"name":"Vecchio","params":{"amp.gain":7}})", old).empty());
+  CHECK(old.name == "Vecchio" && old.value(P::AmpGain) == 7 && old.dump().find("\"tale-preset\"") != std::string::npos);
   // Un preset batte il link.
   p.set(P::CabModel, 0);
   rig.controller.applyPreset(p);

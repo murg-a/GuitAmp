@@ -242,7 +242,7 @@ void Controller::tap(double t) {
 
 std::string Controller::saveSettings() const {
   Json root = Json::object(), map = Json::array(), cabs = Json::object();
-  root.set("format", Json("guitamp-settings"));
+  root.set("format", Json("tale-settings"));
   root.set("version", Json(1.0));
   for (const auto& b : map_) {
     Json j = Json::object();
@@ -272,7 +272,8 @@ std::string Controller::saveSettings() const {
 
 bool Controller::loadSettings(std::string_view text) {
   Json root;
-  if (!Json::parse(text, root) || root["format"].string() != "guitamp-settings") return false;
+  if (!Json::parse(text, root)) return false;
+  if (const auto format = root["format"].string(); format != "tale-settings" && format != "guitamp-settings") return false;
   if (root["midi"].isArray()) {
     std::vector<MidiBinding> map;
     for (const auto& j : root["midi"].items()) {

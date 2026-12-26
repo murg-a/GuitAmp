@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=GuitAmp
-Comment=Guitar amp simulator
+Name=TALE
+Comment=Tone, Amp & Loudspeaker Emulator
 Comment[it]=Amp simulator per chitarra
-Exec=guitamp
-Icon=guitamp
+Exec=tale-amp
+Icon=tale-amp
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 Keywords=guitar;amp;effects;
 Keywords[it]=chitarra;ampli;effetti;
-StartupWMClass=GuitAmp
+StartupWMClass=TALE

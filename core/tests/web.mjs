@@ -52,9 +52,9 @@ const compare = (name, preset, params = {}) => {
   check(db < -80, `${name} suona diverso`);
 };
 
-for (const file of readdirSync(join(repo, 'presets')).filter((f) => f.endsWith('.guitamp')).sort()) compare(file, file);
+for (const file of readdirSync(join(repo, 'presets')).filter((f) => f.endsWith('.tale')).sort()) compare(file, file);
 // Quello che nessun preset di fabbrica usa.
-const DEFAULT = '00-default.guitamp';
+const DEFAULT = '00-default.tale';
 compare('Pitch Bend', DEFAULT, { 'bend.on': 1, 'bend.position': 70, 'bend.mix': 60 });
 compare('Drop Tune', DEFAULT, { 'drop.on': 1, 'drop.semitones': 5 });
 compare('EQ', DEFAULT, { 'eq.on': 1, 'eq.80': 6, 'eq.640': -8, 'eq.5000': 5 });

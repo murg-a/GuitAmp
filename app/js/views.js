@@ -232,7 +232,7 @@ export function tunerView({ host }) {
     const now = performance.now();
     if (host.power !== 'on') {
       text(note, '–');
-      text(hint, t('Turn on GuitAmp to tune.'));
+      text(hint, t('Turn on TALE to tune.'));
       el.classList.remove('heard', 'good');
       return;
     }

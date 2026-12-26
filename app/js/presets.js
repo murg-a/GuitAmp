@@ -3,7 +3,7 @@ import { h, popAt, text } from './dom.js';
 import { t } from './i18n.js';
 import { myPresets } from './platform.js';
 
-/** factory e mine sono testi .guitamp: quelli di fabbrica e quelli dell'utente. */
+/** factory e mine sono testi .tale: quelli di fabbrica e quelli dell'utente. */
 export function presetBox({ host, store, run, notice }, factory, mine) {
   const presetName = h('span', { class: 'preset-name' });
   const presetNote = h('small');
@@ -91,7 +91,7 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
     return b;
   }
   async function importPreset() {
-    const file = await host.openFile('.guitamp,application/json');
+    const file = await host.openFile('.tale,.guitamp,application/json');
     if (!file) return;
     menu.hidePopover();
     const content = await file.text();
@@ -100,8 +100,8 @@ export function presetBox({ host, store, run, notice }, factory, mine) {
     notice(t('Preset opened: {name}', { name: nameOf(content) }));
   }
   async function exportPreset() {
-    const name = current < 0 ? 'GuitAmp' : shownName(current);
-    host.saveFile(`${name.replace(/[\\/:*?"<>|]/g, '-')}.guitamp`, await host.call('savePreset', name));
+    const name = current < 0 ? 'TALE' : shownName(current);
+    host.saveFile(`${name.replace(/[\\/:*?"<>|]/g, '-')}.tale`, await host.call('savePreset', name));
   }
 
   const presetButton = h('button', { class: 'preset', 'aria-haspopup': 'true', title: t('All presets'), onclick: () => {

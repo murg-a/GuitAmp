@@ -11,10 +11,12 @@ Preset::Preset() : values{} {
 std::string Preset::parse(std::string_view text, Preset& out) {
   Json root;
   if (!Json::parse(text, root) || !root.isObject()) return "the file is not valid JSON";
-  if (root["format"].string() != "guitamp-preset") return "the file is not a GuitAmp preset";
+  // "guitamp-preset": i file salvati quando il progetto si chiamava GuitAmp.
+  if (const auto format = root["format"].string(); format != "tale-preset" && format != "guitamp-preset")
+    return "the file is not a TALE preset";
   const double version = root["version"].number();
   if (version < 1) return "the format version is missing";
-  if (version > kVersion) return "the preset was made with a newer version of GuitAmp";
+  if (version > kVersion) return "the preset was made with a newer version of TALE";
 
   Preset p;
   p.name = root["name"].string();
@@ -66,7 +68,7 @@ std::string Preset::dump() const {
     files.set("ir", std::move(ir));
   }
   Json root = Json::object();
-  root.set("format", Json("guitamp-preset"));
+  root.set("format", Json("tale-preset"));
   root.set("version", Json(static_cast<double>(kVersion)));
   root.set("name", Json(name));
   root.set("author", Json(author));

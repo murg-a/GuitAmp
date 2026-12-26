@@ -1,8 +1,8 @@
 {
-  "format": "guitamp-preset",
+  "format": "tale-preset",
   "version": 1,
   "name": "Lead with delay",
-  "author": "GuitAmp",
+  "author": "TALE",
   "params": {
     "amp.model": "eclipse",
     "cab.model": "mesa",

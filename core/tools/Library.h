@@ -1,4 +1,4 @@
-// Gli ampli e le casse di GuitAmp per i programmi da riga di comando e i test. Quale file va con
+// Gli ampli e le casse di TALE per i programmi da riga di comando e i test. Quale file va con
 // quale ampli lo dice assets/library.json, lo stesso elenco usato dal browser e dall'app.
 #pragma once
 #include <cstdint>

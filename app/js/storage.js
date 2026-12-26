@@ -6,9 +6,10 @@ const write = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { console.warn('Non riesco a salvare:', err); }
 };
 
+// Le chiavi hanno ancora il primo nome del progetto: cambiandole si perderebbe quello che è già salvato.
 export const session = { load: () => read('guitamp.app.session', {}), save: (s) => write('guitamp.app.session', s) };
 
-/** I preset dell'utente, come testi .guitamp. A differenza della sessione, un errore qui si vede. */
+/** I preset dell'utente, come testi .tale. A differenza della sessione, un errore qui si vede. */
 export const myPresets = {
   load: () => read('guitamp.app.presets', []).filter((t) => typeof t === 'string'),
   save: (list) => localStorage.setItem('guitamp.app.presets', JSON.stringify(list)),

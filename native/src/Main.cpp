@@ -42,7 +42,7 @@ const char* mimeType(const juce::String& path) {
 class Browser final : public juce::WebBrowserComponent {
 public:
   using WebBrowserComponent::WebBrowserComponent;
-  // Solo l'interfaccia di GuitAmp: può comandare il programma, quindi nessun altro sito.
+  // Solo l'interfaccia di TALE: può comandare il programma, quindi nessun altro sito.
   bool pageAboutToLoad(const juce::String& url) override {
     return url.startsWith(getResourceProviderRoot()) || url == "about:blank";
   }
@@ -89,7 +89,7 @@ private:
 
 class Window final : public juce::DocumentWindow {
 public:
-  explicit Window(const juce::File& folder) : DocumentWindow("GuitAmp", kBackground, allButtons) {
+  explicit Window(const juce::File& folder) : DocumentWindow("TALE", kBackground, allButtons) {
     setUsingNativeTitleBar(true);
     setContentOwned(new Content(folder), true);
     setResizable(true, false);
@@ -116,7 +116,10 @@ public:
 #else
     const auto root = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
 #endif
-    window_ = std::make_unique<Window>(root.getChildFile("GuitAmp"));
+    // Chi usava il programma quando si chiamava GuitAmp ritrova impostazioni, preset e IR.
+    const auto folder = root.getChildFile("TALE"), old = root.getChildFile("GuitAmp");
+    if (!folder.exists() && old.isDirectory()) old.moveFileTo(folder);
+    window_ = std::make_unique<Window>(folder);
   }
   void anotherInstanceStarted(const juce::String&) override {
     if (window_) window_->toFront(true);
@@ -135,7 +138,7 @@ JUCE_CREATE_APPLICATION_DEFINE(App)
 
 int main(int argc, char* argv[]) {
   // JUCE riavvia questo stesso file per disegnare la pagina, e lo cerca nella cartella corrente se il
-  // comando è solo "guitamp", come dal terminale: in quel caso si riparte con il percorso intero.
+  // comando è solo "tale-amp", come dal terminale: in quel caso si riparte con il percorso intero.
   if (std::strchr(argv[0], '/') == nullptr) {
     char path[PATH_MAX];
     if (const auto length = readlink("/proc/self/exe", path, sizeof path - 1); length > 0) {

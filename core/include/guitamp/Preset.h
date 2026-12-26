@@ -1,4 +1,4 @@
-// Formato unico dei preset (.guitamp), valido con ogni interfaccia: docs/TECNICO.md, sezione 6.
+// Formato unico dei preset (.tale), valido con ogni interfaccia: docs/TECNICO.md, sezione 6.
 #pragma once
 #include <array>
 #include <string>

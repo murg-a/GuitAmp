@@ -1,5 +1,5 @@
 #!/bin/bash
-# Doppio clic su questo file (macOS) per avviare GuitAmp in locale.
+# Doppio clic su questo file (macOS) per avviare TALE in locale.
 cd "$(dirname "$0")" || exit 1
 PORT=8000
 URL="http://localhost:$PORT"
@@ -18,7 +18,7 @@ open_browser() {
   (sleep 1 && { open -a "Google Chrome" "$URL" 2>/dev/null || open "$URL"; }) &
 }
 
-echo "GuitAmp in esecuzione su $URL"
+echo "TALE in esecuzione su $URL"
 echo "Per fermarlo chiudi questa finestra (o premi Ctrl+C)."
 echo
 
